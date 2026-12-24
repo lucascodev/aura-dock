@@ -52,6 +52,7 @@ if ($setup.Count -ne 1) { throw "One installer was expected in dist, and there a
 Assert-True ((Invoke-Silently $setup[0].FullName) -eq 0) 'installs without asking anything'
 Assert-True (Test-Path $executable) 'the program is in the folder of the account'
 Assert-True (Test-Path (Join-Path $installFolder 'wallpapers\*.jpg')) 'the wallpapers are included'
+Assert-True (Test-Path (Join-Path $installFolder 'licenses\*NOTICES*')) 'the licenses of .NET are included'
 Assert-True (Test-Path $shortcut) 'the shortcut is in the Start menu'
 
 $dock = Start-FakeDock
@@ -59,6 +60,8 @@ Assert-True ((Invoke-Silently $setup[0].FullName) -eq 0) 'installs over an exist
 Assert-True (Test-WasAskedToQuit $dock) 'asks the open dock to quit before updating'
 
 $dock = Start-FakeDock
+# A new account does not have this key yet.
+if (-not (Test-Path $runKey)) { New-Item $runKey | Out-Null }
 Set-ItemProperty $runKey -Name 'AuraDock' -Value "`"$executable`""
 Assert-True ((Invoke-Silently $uninstaller) -eq 0) 'uninstalls without asking anything'
 Assert-True (Test-WasAskedToQuit $dock) 'asks the open dock to quit before removing'
