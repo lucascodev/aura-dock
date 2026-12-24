@@ -390,12 +390,15 @@ internal sealed class ShellController : IDisposable
     // The windows get a moment to follow the new free area by themselves.
     private void ClearSide()
     {
-        if (dockReservation is null) return;
-        var isHonored = dockReservation.IsHonored(out var freeArea);
+        if (dockReservation is null || topBarReservation is null) return;
+        var isBarHonored = topBarReservation.IsHonored(out _);
+        var isDockHonored = dockReservation.IsHonored(out var freeArea);
+        var isHonored = isBarHonored && isDockHonored;
         if (!isHonored && renewals < MaximumRenewals)
         {
             renewals++;
-            dockReservation.Renew();
+            if (!isBarHonored) topBarReservation.Renew();
+            if (!isDockHonored) dockReservation.Renew();
             clearanceTimer.Start();
             return;
         }
