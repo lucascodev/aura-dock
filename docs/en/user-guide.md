@@ -26,7 +26,7 @@ In **Customize theme** > **System style**, or in the menu of the dock, choose be
 
 - **macOS** has a clear bar, colored window buttons on the left, a dock that magnifies, the apps in a panel in the middle of the screen, and quick settings in loose pieces of glass.
 - **GNOME** has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, and the calendar next to the notifications.
-- **KDE** has a single panel at the bottom, with the menu, the apps, the tray, the clock and a button that shows the desktop. The menu has the categories beside the apps, and the window buttons are arrows.
+- **KDE** has a single panel at the bottom, with the menu, the apps, the tray, the clock and a button that shows the desktop. It floats, and goes to the edge of the screen while a window touches it. The menu has the categories beside the apps, and the window buttons are arrows.
 
 GNOME and KDE also open the **Activities** screen, with every open window and the search, when the mouse touches the top left corner. On macOS, turn it on in **Customize theme** > **Top bar**.
 

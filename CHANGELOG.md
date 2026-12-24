@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The macOS and GNOME styles are closer to the current versions of those systems. To see it in a style you already use, choose one of its variations in **Customize theme**.
 - On macOS, the apps open in a panel in the middle of the screen, and `Win+Space`, `Win+M`, `Win+H` and `Win+Q` now do what Command does on a Mac. In GNOME, `Win+A`, `Win+S` and `Win+H` also follow the system. To go back, choose **Windows** in **Customize theme** > **Shortcuts** > **Same keys as in**.
 
+### Fixed
+
+- After changing the style or the size of the dock, maximized windows no longer stay under it.
+
 ## [0.2.0] - 2026-12-24
 
 The interface is now also in English.

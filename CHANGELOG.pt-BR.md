@@ -21,6 +21,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Os estilos macOS e GNOME estão mais próximos das versões atuais desses sistemas. Para ver isso em um estilo que você já usa, escolha uma das variações dele em **Personalizar tema**.
 - No macOS, os apps abrem em um painel no meio da tela, e `Win+Espaço`, `Win+M`, `Win+H` e `Win+Q` agora fazem o que a Command faz no Mac. No GNOME, `Win+A`, `Win+S` e `Win+H` também seguem o sistema. Para voltar atrás, escolha **Windows** em **Personalizar tema** > **Atalhos** > **Mesmas teclas do**.
 
+### Corrigido
+
+- Depois de trocar o estilo ou o tamanho do dock, as janelas maximizadas não ficam mais embaixo dele.
+
 ## [0.2.0] - 2026-12-24
 
 A interface agora também está em inglês.

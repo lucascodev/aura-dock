@@ -26,7 +26,7 @@ Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha en
 
 - O **macOS** traz barra transparente, botões coloridos à esquerda da janela, dock com ampliação, os apps em um painel no meio da tela e ajustes rápidos em peças de vidro soltas.
 - O **GNOME** traz barra preta com relógio no centro, botões da janela à direita, dock sem ampliação com o botão Apps no fim e calendário ao lado das notificações.
-- O **KDE** traz um painel só, embaixo, com o menu, os apps, a bandeja, o relógio e um botão que mostra a área de trabalho. O menu tem as categorias ao lado dos apps, e os botões da janela são setas.
+- O **KDE** traz um painel só, embaixo, com o menu, os apps, a bandeja, o relógio e um botão que mostra a área de trabalho. Ele flutua, e encosta na borda da tela enquanto uma janela toca nele. O menu tem as categorias ao lado dos apps, e os botões da janela são setas.
 
 GNOME e KDE também abrem a tela **Atividades**, com todas as janelas abertas e a busca, quando o mouse encosta no canto superior esquerdo. No macOS, ligue em **Personalizar tema** > **Barra superior**.
 

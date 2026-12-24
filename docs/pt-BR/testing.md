@@ -50,6 +50,8 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Um jogo ou vídeo em tela cheia esconde o dock
 - [ ] Trocar para cada estilo (macOS, GNOME e KDE) e voltar
 - [ ] No KDE, a barra fica sobre o painel, e os dois somem e voltam juntos com **Esconder automaticamente**
+- [ ] No KDE, o painel encosta na borda ao maximizar uma janela, e volta a flutuar ao restaurar ou minimizar
+- [ ] Com uma janela maximizada, trocar o estilo e o tamanho dos ícones: a janela nunca fica embaixo do dock
 - [ ] No KDE, encostar no canto superior esquerdo da tela, e usar duas vezes o botão que mostra a área de trabalho
 - [ ] Em cada estilo, testar a lista em **Personalizar tema** > **Atalhos** > **Atalhos em uso**
 - [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
