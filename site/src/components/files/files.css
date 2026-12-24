@@ -1,0 +1,72 @@
+.win.files {
+  --l: 41%;
+  --t: 15%;
+  --w: min(780px,50%);
+  --h: min(520px,calc(100% - 210px));
+  z-index: 5;
+}
+
+.files .place .g {
+  color: var(--glyph);
+}
+
+.files .place[aria-current] {
+  background: var(--select);
+}
+
+.files .toolbar {
+  border-bottom: 1px solid rgb(var(--rgb)/.12);
+}
+
+.foot {
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-top: 1px solid rgb(var(--rgb)/.12);
+  white-space: nowrap;
+}
+
+.foot span {
+  opacity: .7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-style=gnome] .files .toolbar {
+  padding-right: 112px;
+}
+
+@container (max-width: 960px) {
+  .win.files {
+    --l: 26%;
+    --t: 34%;
+    --w: 70%;
+    --h: calc(66% - 96px);
+  }
+
+  .files .deco {
+    display: none;
+  }
+}
+
+@container (max-width: 620px) {
+  .win.files {
+    --l: 3%;
+    --t: 30px;
+    --w: 94%;
+    --h: calc(100% - 130px);
+  }
+
+  .files .toolbar .round {
+    width: 112px;
+  }
+
+  [data-style=gnome] .files .toolbar {
+    padding-right: 12px;
+  }
+}

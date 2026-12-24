@@ -1,0 +1,120 @@
+.keys {
+  background: var(--ground);
+  color: #fff;
+  padding: clamp(56px,7vw,104px) 0 0;
+  overflow: hidden;
+  transition: background .3s;
+}
+
+.say {
+  padding: 0 var(--edge);
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(34px,4vw,56px);
+}
+
+.say p {
+  max-width: 36em;
+  font-size: 19px;
+}
+
+.board {
+  width: 100%;
+  margin-left: calc(var(--edge) - 16px);
+  padding: 16px 16px 0;
+  background: rgb(0 0 0/.3);
+  border-radius: 22px 0 0 0;
+  display: grid;
+  gap: 8px;
+  margin-bottom: -34px;
+}
+
+.board>div {
+  display: flex;
+  gap: 8px;
+}
+
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(58px,6.4vw,92px);
+  padding: 10px 12px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.15;
+  color: rgb(255 255 255/.72);
+  background: rgb(255 255 255/.09);
+  box-shadow: inset 0 -4px rgb(0 0 0/.26);
+  overflow: hidden;
+}
+
+.key b,
+.key small {
+  display: block;
+}
+
+.key small {
+  font-size: 14px;
+  margin-top: clamp(4px,.9vw,14px);
+  white-space: nowrap;
+}
+
+.lit {
+  background: var(--lit);
+  color: #20100a;
+  box-shadow: inset 0 -4px rgb(0 0 0/.2);
+}
+
+.lit b {
+  font-size: 20px;
+}
+
+.held {
+  color: var(--lit);
+  box-shadow: inset 0 0 0 2px var(--lit);
+}
+
+button.lit:hover {
+  background: #ff9672;
+}
+
+button.lit:active {
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+.shortcuts {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .board {
+    display: none;
+  }
+
+  .keys {
+    padding-bottom: 64px;
+  }
+
+  .shortcuts {
+    display: grid;
+    padding: 0 var(--edge);
+  }
+
+  .shortcuts button {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 0;
+    text-align: left;
+    border-top: 1px solid rgb(255 255 255/.24);
+  }
+
+  .shortcuts b {
+    color: var(--lit);
+    flex: 0 0 9.5em;
+  }
+}

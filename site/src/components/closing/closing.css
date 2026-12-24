@@ -1,0 +1,25 @@
+.leave {
+  padding: clamp(72px,9vw,140px) var(--edge);
+}
+
+.leave p {
+  font-size: clamp(21px,2.15vw,30px);
+  line-height: 1.42;
+  letter-spacing: -.01em;
+  max-width: 35em;
+  margin: 28px 0 32px;
+}
+
+.leave button {
+  font-weight: 700;
+  font-size: 18px;
+  min-height: 48px;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #e4572e;
+}
+
+.leave button:hover {
+  color: #b83c17;
+}

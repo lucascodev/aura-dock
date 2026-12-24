@@ -35,10 +35,36 @@ Rode na pasta do projeto. Se o PowerShell bloquear scripts, ponha `powershell -E
 | `installer` | Script do instalador | Sim |
 | `assets/brand` | Símbolo, logo, ícone e banners | Sim |
 | `wallpapers` | Papéis de parede do projeto | Sim |
-| `app`, `dist` | O que os scripts compilam | Não |
+| `site` | Página do projeto | Sim |
+| `app`, `dist`, `site/dist` | O que os scripts compilam | Não |
 | `config` | Suas configurações, histórico e registro | Não, é pessoal |
 
 Crie uma pasta `config` vazia para separar as configurações de desenvolvimento das que ficam em `%APPDATA%\Aura Dock`.
+
+## Página do projeto
+
+Precisa do [Node](https://nodejs.org) 22 ou mais novo, e de nenhum pacote. Rode na pasta `site`:
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Abre a página em `http://localhost:4173` e monta de novo a cada mudança |
+| `npm test` | Monta a página e confere arquivos, links, traduções e regras |
+| `npm run build` | Monta em `site\dist` |
+
+Cada parte da página é uma pasta em `site\src\components`:
+
+| Arquivo | O que tem |
+|---|---|
+| `*.view.js` | O HTML |
+| `*.data.js` | Textos e listas que o HTML repete |
+| `*.css` | O estilo. Um arquivo novo também entra em `src\styles\styles.js` |
+| `*.client.js` | O que roda no navegador, iniciado pelo `src\main.client.js` |
+
+- **Textos.** Escreva em inglês com `t('…')` e ponha o português em `src\languages\pt-BR.json`. A montagem falha se faltar ou sobrar um. Quando a mesma palavra tem duas traduções, use um contexto: `t('On', 'light')` é `light|On`.
+- **Ordem das seções.** Está em `src\page.js`.
+- **Papel de parede novo.** Ponha `nome.webp` e `nome-small.webp` em `public\wallpapers`, e uma linha em `wallpapers.data.js`.
+
+A página vai ao ar quando chega na `main`. Os motivos estão no [ADR 0007](adr/0007-page-in-components.md).
 
 ## Achar um problema
 
