@@ -35,10 +35,36 @@ Run them in the folder of the project. If PowerShell blocks scripts, put `powers
 | `installer` | Script of the installer | Yes |
 | `assets/brand` | Symbol, logo, icon and banners | Yes |
 | `wallpapers` | Wallpapers of the project | Yes |
-| `app`, `dist` | What the scripts build | No |
+| `site` | Page of the project | Yes |
+| `app`, `dist`, `site/dist` | What the scripts build | No |
 | `config` | Your settings, history and log | No, it is personal |
 
 Create an empty `config` folder to keep the settings of development apart from the ones in `%APPDATA%\Aura Dock`.
+
+## Page of the project
+
+It needs [Node](https://nodejs.org) 22 or newer, and no package. Run these in the `site` folder:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Opens the page at `http://localhost:4173` and builds it again at each change |
+| `npm test` | Builds the page and checks files, links, translations and rules |
+| `npm run build` | Builds into `site\dist` |
+
+Each part of the page is a folder in `site\src\components`:
+
+| File | What it has |
+|---|---|
+| `*.view.js` | The HTML |
+| `*.data.js` | Texts and lists that the HTML repeats |
+| `*.css` | The style. A new file also goes in `src\styles\styles.js` |
+| `*.client.js` | What runs in the browser, started by `src\main.client.js` |
+
+- **Texts.** Write them in English with `t('…')`, and add the Portuguese to `src\languages\pt-BR.json`. The build fails if one is missing or left over. When the same word has two translations, use a context: `t('On', 'light')` is `light|On`.
+- **Order of the sections.** It is in `src\page.js`.
+- **New wallpaper.** Put `name.webp` and `name-small.webp` in `public\wallpapers`, and a line in `wallpapers.data.js`.
+
+The page goes online when it reaches `main`. The reasons are in [ADR 0007](adr/0007-page-in-components.md).
 
 ## Find a problem
 

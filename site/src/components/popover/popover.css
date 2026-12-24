@@ -1,0 +1,23 @@
+.pop {
+  position: absolute;
+  top: calc(var(--bar) + 6px);
+  z-index: 70;
+  border-radius: 12px;
+  background: var(--popup);
+  backdrop-filter: blur(45px) saturate(1.5);
+  box-shadow: 0 0 0 1px rgb(255 255 255/.24),0 18px 44px -10px rgb(0 0 0/.65);
+  transform-origin: 50% 0;
+  animation: grow .16s ease-out;
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(.94);
+  }
+}
+
+[data-style=gnome] .pop {
+  border-radius: 16px;
+  backdrop-filter: none;
+}

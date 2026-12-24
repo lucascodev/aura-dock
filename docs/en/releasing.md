@@ -58,6 +58,8 @@ gh attestation verify AuraDock-0.1.0-win-x64-setup.exe --repo lucascodev/aura-do
 
 [SignPath Foundation](https://signpath.org) signs open source projects for free, but only the ones that already have a release. The request comes after the first version, and needs a page with the signing policy. The publisher that Windows shows will be SignPath Foundation. The warning of SmartScreen goes away as the signed files gain reputation, not right after signing.
 
+The rules are in the [Code signing policy](code-signing.md). SignPath asks for a link to it in the notes of each release.
+
 ## Take a version back
 
 Mark the release as a pre-release, say why in the notes, and publish a correction with a new number. Never replace the file of a published version.

@@ -65,6 +65,10 @@ To close this version by command, run `.\app\AuraDock.exe --quit`.
 - [Sponsor the development](https://github.com/sponsors/lucascodev) on GitHub Sponsors.
 - [Report a problem or send an idea](https://github.com/lucascodev/aura-dock/issues/new/choose).
 
+## Code signing policy
+
+The releases are not signed yet. Who approves them, what will be signed and how to check a file are in the [Code signing policy](docs/en/code-signing.md).
+
 ## License
 
 [MIT](LICENSE). Aura Dock is an independent project, inspired by macOS and GNOME, with no connection to Apple, Microsoft or the GNOME Foundation. The trademarks and the licenses of what comes in the download are in [Notices](NOTICE.md).

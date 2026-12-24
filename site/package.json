@@ -1,0 +1,11 @@
+{
+  "name": "aura-dock-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build/build.js",
+    "dev": "node build/serve.js",
+    "test": "node --test"
+  }
+}

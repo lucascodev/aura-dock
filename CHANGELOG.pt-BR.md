@@ -4,6 +4,16 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Adicionado
+
+- Quatro papéis de parede: Aura Day, Aura Night, D20 e Keyboard.
+
+### Mudado
+
+- Oito papéis de parede foram redesenhados: Circuit, Code Rain, Servers, Monitor, Breeze, Dunes, Jade e Silk.
+
 ## [0.1.0] - 2026-12-23
 
 Primeira versão pública.

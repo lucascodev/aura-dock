@@ -1,0 +1,20 @@
+.win.trash {
+  --l: 28%;
+  --t: 70px;
+  --w: min(560px,60%);
+  --h: min(330px,calc(100% - 170px));
+}
+
+@container (max-width: 960px) {
+  .win.trash {
+    --l: 16%;
+    --w: 70%;
+  }
+}
+
+@container (max-width: 620px) {
+  .win.trash {
+    --l: 5%;
+    --w: 90%;
+  }
+}

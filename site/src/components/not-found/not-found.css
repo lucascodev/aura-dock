@@ -1,0 +1,16 @@
+.lost {
+  min-height: 100vh;
+  padding: 48px var(--edge);
+  display: grid;
+  align-content: center;
+  gap: 48px;
+  background: var(--ground);
+  color: #fff;
+}
+
+.lost h1 {
+  font-size: clamp(28px,3.4vw,44px);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-bottom: 14px;
+}

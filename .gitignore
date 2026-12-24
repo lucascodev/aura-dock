@@ -3,6 +3,7 @@ bin/
 obj/
 /app/
 /dist/
+/site/dist/
 /artifacts/
 /backup/
 /TestResults/

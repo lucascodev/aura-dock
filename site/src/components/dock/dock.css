@@ -1,0 +1,144 @@
+.tile {
+  display: block;
+  border-radius: 24%;
+}
+
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 68px;
+  padding: 0 10px 12px;
+  border-radius: 24px;
+  background: rgb(255 255 255/.22);
+  backdrop-filter: blur(45px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255/.4),0 8px 24px -8px rgb(0 0 0/.45);
+  z-index: 60;
+}
+
+.dock button {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 13px;
+}
+
+.dock .tile {
+  width: 100%;
+  height: 100%;
+}
+
+.dock button::before {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(43 43 48/.9);
+  box-shadow: 0 0 0 1px rgb(255 255 255/.3);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dock button:hover::before,
+.dock button:focus-visible::before {
+  opacity: 1;
+}
+
+.dock button.open::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dock hr {
+  width: 1px;
+  height: 42px;
+  margin: 0 1px 4px;
+  border: 0;
+  background: rgb(255 255 255/.4);
+  flex: none;
+}
+
+[data-style=gnome] .desk .dock {
+  background: rgb(42 42 45/.94);
+  backdrop-filter: none;
+  border-radius: 22px;
+  height: 66px;
+  bottom: 8px;
+  gap: 10px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255/.08);
+}
+
+[data-style=gnome] .desk .dock button {
+  width: 48px;
+  height: 48px;
+}
+
+[data-style=gnome] .dock [data-app=apps] {
+  order: 9;
+}
+
+.dock .hop .tile {
+  animation: hop .56s ease-in-out 3;
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-22px);
+  }
+}
+
+@media (max-width: 640px) {
+  .desk .dock {
+    gap: 6px!important;
+    padding: 0 8px 11px;
+    height: 60px!important;
+    border-radius: 20px;
+  }
+
+  .desk .dock button,
+  [data-style=gnome] .desk .dock button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dock hr {
+    height: 34px;
+    margin: 0 0 4px;
+  }
+
+  .dock .wide {
+    display: none;
+  }
+}
+
+@container (max-width: 380px) {
+  .desk .dock {
+    gap: 4px!important;
+    padding-inline: 6px!important;
+  }
+
+  .desk .dock button,
+  [data-style=gnome] .desk .dock button {
+    width: 38px!important;
+    height: 38px!important;
+  }
+}
