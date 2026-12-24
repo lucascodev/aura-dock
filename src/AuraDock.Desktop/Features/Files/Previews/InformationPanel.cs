@@ -2,7 +2,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Places;
@@ -16,27 +15,23 @@ internal sealed class InformationPanel : ScrollViewer
 {
     private const int ThumbnailWidth = 480;
     private const int MaximumTextLength = 1200;
-    private const long MaximumPreviewBytes = 60 * 1024 * 1024;
-    // Going through a list with the arrows does not read every file on the way.
-    private static readonly TimeSpan ReadDelay = TimeSpan.FromMilliseconds(150);
 
     private readonly IFileTools tools;
     private readonly StackPanel body = new() { Margin = new Thickness(16, 18, 16, 18) };
-    private readonly DispatcherTimer reading = new() { Interval = ReadDelay };
-    private CancellationTokenSource cancellation = new();
+    private readonly PreviewReader previews;
+    private readonly DelayedRead reading = new();
     private IReadOnlyList<FileItem> shown = [];
     private string shownFolder = "";
     private string shownSummary = "";
-    private Func<Task>? next;
 
     public InformationPanel(IFileTools tools)
     {
         this.tools = tools;
+        previews = new PreviewReader(tools);
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Focusable = false;
         Content = body;
-        reading.Tick += OnReading;
     }
 
     public void Show(IReadOnlyList<FileItemViewModel> selection, FilesViewModel folder)
@@ -55,13 +50,9 @@ internal sealed class InformationPanel : ScrollViewer
         }
     }
 
-    // Nothing that is still being read will be shown.
     public void Clear()
     {
-        reading.Stop();
-        next = null;
-        cancellation.Cancel();
-        cancellation = new CancellationTokenSource();
+        reading.Cancel();
         shown = [];
         shownFolder = "";
         body.Children.Clear();
@@ -73,7 +64,7 @@ internal sealed class InformationPanel : ScrollViewer
         AddHeading(CreateIcon(folder.FolderIcon), folder.Title);
         AddRow(T("Content"), folder.Summary);
         var path = folder.CurrentPath;
-        if (LocationPath.AcceptsFiles(path)) ReadLater(() => ReadAsync(path, null, null, cancellation.Token));
+        if (LocationPath.AcceptsFiles(path)) reading.Start(cancelled => ReadAsync(path, null, null, cancelled));
     }
 
     private void ShowItem(FileItemViewModel item)
@@ -83,7 +74,7 @@ internal sealed class InformationPanel : ScrollViewer
         if (item.Icon is null) icon.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding(nameof(FileItemViewModel.Icon)) { Source = item });
         var preview = new ContentControl { Content = icon, Focusable = false };
         AddHeading(preview, item.Name);
-        if (LocationPath.AcceptsFiles(item.Item.FullPath) && !item.Item.IsLocation) ReadLater(() => ReadAsync(item.Item.FullPath, item, preview, cancellation.Token));
+        if (LocationPath.AcceptsFiles(item.Item.FullPath) && !item.Item.IsLocation) reading.Start(cancelled => ReadAsync(item.Item.FullPath, item, preview, cancelled));
     }
 
     private void ShowSeveral(IReadOnlyList<FileItem> items, ImageSource icon)
@@ -93,30 +84,6 @@ internal sealed class InformationPanel : ScrollViewer
         var folders = items.Count - files.Count;
         if (files.Count > 0) AddRow(T("Files"), $"{files.Count} ({FileSizeFormatter.Format(files.Sum(file => file.Size))})");
         if (folders > 0) AddRow(T("Folders"), $"{folders}");
-    }
-
-    private void ReadLater(Func<Task> read)
-    {
-        next = read;
-        reading.Start();
-    }
-
-    private async void OnReading(object? sender, EventArgs arguments)
-    {
-        reading.Stop();
-        if (next is not { } read) return;
-        next = null;
-        try
-        {
-            await read();
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
-        {
-            // What the list already knew stays on the screen when the item cannot be read.
-        }
     }
 
     private async Task ReadAsync(string path, FileItemViewModel? item, ContentControl? preview, CancellationToken cancelled)
@@ -130,22 +97,17 @@ internal sealed class InformationPanel : ScrollViewer
         AddRow(T("Modified on"), RegionalDisplay.Current.FormatMoment(details.ModifiedAt));
         AddRow(T("Created on"), RegionalDisplay.Current.FormatMoment(details.CreatedAt));
         if (details.IsReadOnly) AddRow(T("Access"), T("Read only"));
-        if (details.IsOnlineOnly) AddRow(T("Preview"), T("This file is only online. Open it to download."));
-        else if (preview is not null && item is { Item: { IsFolder: false, Size: > 0 and <= MaximumPreviewBytes } }) await ShowPreviewAsync(path, preview, cancelled);
+        if (item is null || preview is null) return;
+        if (item.Item.IsOnlineOnly) AddRow(T("Preview"), T("This file is only online. Open it to download."));
+        else await ShowPreviewAsync(item.Item, preview, cancelled);
     }
 
-    private async Task ShowPreviewAsync(string path, ContentControl preview, CancellationToken cancelled)
+    private async Task ShowPreviewAsync(FileItem item, ContentControl preview, CancellationToken cancelled)
     {
-        if (PreviewTypes.IsImage(path))
-        {
-            var image = await ThumbnailLoader.LoadAsync(path, ThumbnailWidth);
-            cancelled.ThrowIfCancellationRequested();
-            if (image is not null) preview.Content = new Image { Source = image, MaxHeight = 220, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
-            return;
-        }
-        var text = await tools.ReadTextAsync(path, MaximumTextLength);
+        var read = await previews.ReadAsync(item, ThumbnailWidth, MaximumTextLength);
         cancelled.ThrowIfCancellationRequested();
-        if (!string.IsNullOrWhiteSpace(text)) preview.Content = CreateTextPreview(text);
+        if (read.Image is not null) preview.Content = new Image { Source = read.Image, MaxHeight = 220, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
+        else if (read.Text is not null) preview.Content = CreateTextPreview(read.Text);
     }
 
     // Measuring a large folder uses the disk a lot, so it waits until someone asks.
@@ -154,7 +116,7 @@ internal sealed class InformationPanel : ScrollViewer
         var button = new Button { Style = (Style)FindResource("TextButton"), Content = T("Calculate"), HorizontalAlignment = HorizontalAlignment.Left, FontSize = 13 };
         button.SetResourceReference(ForegroundProperty, "Accent");
         var value = new ContentControl { Content = button, Focusable = false };
-        var cancelled = cancellation.Token;
+        var cancelled = reading.Cancellation;
         button.Click += async (_, _) => await MeasureAsync(path, value, cancelled);
         AddRow(T("Size"), value);
     }

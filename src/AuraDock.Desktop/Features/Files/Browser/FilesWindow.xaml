@@ -50,6 +50,7 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="11" Height="11" Margin="2,0,-13,0" Fill="{Binding TagBrush}" />
                             <TextBlock Text="{Binding Glyph}"
                                        Width="26"
                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -74,7 +75,7 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="NewFolderButton" Style="{StaticResource ToolButton}" Content="&#xE8F4;" IsEnabled="{Binding AcceptsFiles}" ToolTip="{languages:Text 'New folder'}" />
                         <Button x:Name="SortButton" Style="{StaticResource ToolButton}" Content="&#xE8CB;" ToolTip="{languages:Text Sort}" />
-                        <Button x:Name="ViewButton" Style="{StaticResource ToolButton}" Content="&#xEA37;" ToolTip="{languages:Text 'Switch between grid and list'}" />
+                        <Button x:Name="ViewButton" Style="{StaticResource ToolButton}" Content="&#xEA37;" ToolTip="{languages:Text 'Choose the view'}" />
                         <Button x:Name="ConnectButton" Style="{StaticResource ToolButton}" Content="&#xE968;" ToolTip="{languages:Text 'Connect to server'}" />
                         <Button x:Name="MoreButton" Style="{StaticResource ToolButton}" Content="&#xE712;" ToolTip="{languages:Text 'More tools'}" />
                         <Border Width="190" Height="30" Margin="8,0,0,0" CornerRadius="15" Background="{DynamicResource Fill}">

@@ -1,5 +1,6 @@
 using System.IO;
 using AuraDock.Desktop.Features.Files.Browser;
+using AuraDock.Desktop.Features.Files.Tags;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Domain.Files.Places;
 
@@ -32,6 +33,8 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(new MenuEntry(T("Delete permanently…"), () => commands.DeletePermanently(selection), "Shift+Delete"));
         entries.Add(MenuEntry.Separator);
 
+        entries.Add(TagEntry.Create(selection, commands));
+        entries.Add(MenuEntry.Separator);
         if (single is not null) AddTools(entries, single);
         entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyPaths(selection), "Ctrl+Shift+C"));
         if (single is not null) AddDetails(entries, single);
@@ -58,7 +61,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
     private void AddTools(List<MenuEntry> entries, FileItemViewModel item)
     {
         var path = item.Item.FullPath;
-        if (folder.IsShowingSearch) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
+        if (folder.IsShowingSearch || LocationPath.IsTag(folder.CurrentPath)) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
         if (item.Item.IsFolder)
         {
             entries.Add(CreateFavoriteEntry(path));

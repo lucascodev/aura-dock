@@ -40,6 +40,16 @@ public sealed class JsonFolderViewRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void RemembersTheLayoutAndTheGroups()
+    {
+        repository.Save(new FolderViewSettings { Layout = FolderLayout.Gallery, Grouping = FileGrouping.Modified });
+
+        var settings = repository.Load();
+        Assert.Equal(FolderLayout.Gallery, settings.Layout);
+        Assert.Equal(FileGrouping.Modified, settings.Grouping);
+    }
+
+    [Fact]
     public void AZoomWrittenByHandStaysInsideTheLimits()
     {
         repository.Save(new FolderViewSettings { Zoom = 90 });

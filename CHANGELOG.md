@@ -11,6 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Two folders side by side in the file manager with `F3`, and `Shift+F5` and `Shift+F6` to copy or move from one to the other.
 - Information panel in the file manager with `F11`: preview, type, size and dates of what is selected.
 - Terminal in the file manager with `F4`. The shell follows the folder on the screen, and the folder follows the shell.
+- Columns and gallery in the file manager, besides icons and list, with `Ctrl+1` to `Ctrl+4`. In columns, each folder opens beside the previous one. In the gallery, a large preview stays above the other files.
+- Groups by type, date or size in the file manager. The view and the groups are kept for the next time.
+- Color tags for files and folders, with `Alt+1` to `Alt+7` or the menu, and a section for them in the sidebar.
+
+### Fixed
+
+- In the file manager, what is selected stays selected when something else changes in the folder.
 
 ## [0.3.0] - 2026-12-24
 

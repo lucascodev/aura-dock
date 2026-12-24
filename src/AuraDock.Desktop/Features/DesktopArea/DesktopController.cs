@@ -41,6 +41,7 @@ internal sealed class DesktopController : IDisposable
         this.widgets = widgets;
         readDesktop = new ReadDesktop(services.Files, new BrowseFolder(services.Files));
         watcher.Changed += () => refreshTimer.Dispatcher.BeginInvoke(RestartRefresh);
+        services.Tags.Changed += () => refreshTimer.Dispatcher.BeginInvoke(() => viewModel?.UpdateTags());
         refreshTimer.Tick += (_, _) =>
         {
             refreshTimer.Stop();
@@ -97,7 +98,7 @@ internal sealed class DesktopController : IDisposable
             page => SettingsRequested?.Invoke(page),
             system.OpenSettings,
             () => WallpapersRequested?.Invoke());
-        viewModel = new DesktopViewModel(readDesktop, services.Files, layouts, icons, files.Actions);
+        viewModel = new DesktopViewModel(readDesktop, services.Files, layouts, services.Tags, icons, files.Actions);
         window = new DesktopWindow(viewModel, services, theme, files.Actions, actions, widgets, nativeDesktop);
         window.Apply(theme, SystemParameters.WorkArea);
         window.Show();

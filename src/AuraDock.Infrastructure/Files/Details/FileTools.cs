@@ -11,10 +11,6 @@ namespace AuraDock.Infrastructure.Files.Details;
 public sealed class FileTools : IFileTools
 {
     private const uint FilePathObject = 2;
-    // The content of these files is in the cloud, and reading them would download it.
-    private const FileAttributes RecallOnOpen = (FileAttributes)0x40000;
-    private const FileAttributes RecallOnRead = (FileAttributes)0x400000;
-    private const FileAttributes OnlineOnly = FileAttributes.Offline | RecallOnOpen | RecallOnRead;
     private static readonly string Terminal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\wt.exe");
     private readonly string codeEditor = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Microsoft VS Code\Code.exe");
 
@@ -87,8 +83,7 @@ public sealed class FileTools : IFileTools
             info.CreationTime,
             info.LastWriteTime,
             isFolder,
-            info.Attributes.HasFlag(FileAttributes.ReadOnly) && !isFolder,
-            (info.Attributes & OnlineOnly) != 0);
+            info.Attributes.HasFlag(FileAttributes.ReadOnly) && !isFolder);
     }
 
     public Task<FolderSize> MeasureAsync(string path, CancellationToken cancellation) => Task.Run(() =>

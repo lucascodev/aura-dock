@@ -1,10 +1,13 @@
 using System.Windows.Input;
 using AuraDock.Desktop.Features.Files.Browser;
+using AuraDock.Domain.Files.Tags;
 
 namespace AuraDock.Desktop.Features.Files.Selection;
 
 internal sealed class ItemShortcuts(FolderCommands commands)
 {
+    private static readonly TagColor[] Tags = Enum.GetValues<TagColor>();
+
     public bool TryRun(ModifierKeys modifiers, Key key, IReadOnlyList<FileItemViewModel> selection) => modifiers switch
     {
         ModifierKeys.None => RunKey(key, selection),
@@ -14,8 +17,11 @@ internal sealed class ItemShortcuts(FolderCommands commands)
         ModifierKeys.Control => RunControlKey(key, selection),
         ModifierKeys.Control | ModifierKeys.Shift => RunControlShiftKey(key, selection),
         ModifierKeys.Alt when key == Key.Enter && selection.Count == 1 => Run(() => commands.ShowInformation(selection[0].Item.FullPath, selection[0])),
+        ModifierKeys.Alt when FindTag(key) is { } tag && selection.Count > 0 => Run(() => commands.ToggleTag(selection, tag)),
         _ => false
     };
+
+    private static TagColor? FindTag(Key key) => key - Key.D1 is >= 0 and var index && index < Tags.Length ? Tags[index] : null;
 
     private bool RunKey(Key key, IReadOnlyList<FileItemViewModel> selection) => key switch
     {
