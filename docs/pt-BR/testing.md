@@ -48,7 +48,11 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Minimizar, restaurar, maximizar e encaixar janelas
 - [ ] Dois monitores, e uma escala diferente de 100%
 - [ ] Um jogo ou vídeo em tela cheia esconde o dock
-- [ ] Trocar de macOS para GNOME e voltar
+- [ ] Trocar para cada estilo (macOS, GNOME e KDE) e voltar
+- [ ] No KDE, a barra fica sobre o painel, e os dois somem e voltam juntos com **Esconder automaticamente**
+- [ ] No KDE, encostar no canto superior esquerdo da tela, e usar duas vezes o botão que mostra a área de trabalho
+- [ ] Em cada estilo, testar a lista em **Personalizar tema** > **Atalhos** > **Atalhos em uso**
+- [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
 - [ ] Abrir todas as páginas das configurações, nos dois idiomas
 - [ ] Trocar o idioma e ver o Aura Dock fechar e abrir de novo
 - [ ] Extrair um zip, excluir e restaurar da Lixeira

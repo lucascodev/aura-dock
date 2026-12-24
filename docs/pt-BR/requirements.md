@@ -6,7 +6,7 @@ O que o Aura Dock precisa fazer. Um pull request que muda um destes itens muda e
 
 ## Para quem é
 
-Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar várias ferramentas separadas nem mexer em arquivos do sistema.
+Quem usa o Windows 11 e prefere o jeito do macOS, do GNOME ou do KDE, sem instalar várias ferramentas separadas nem mexer em arquivos do sistema.
 
 ## O que ele faz
 
@@ -15,7 +15,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | F01 | Mostrar apps fixados e abertos em um dock, e abrir, alternar e fechar cada um |
 | F02 | Mostrar uma barra superior com menus dos apps, ícones da bandeja, relógio e estado do PC |
 | F03 | Achar e abrir qualquer app instalado digitando parte do nome, com ou sem acento |
-| F04 | Responder aos atalhos comuns do Windows com janelas próprias, cada um opcional |
+| F04 | Responder aos atalhos do Windows, do macOS, do GNOME ou do KDE com janelas próprias, cada um opcional |
 | F05 | Dar às janelas dos outros apps os botões e o header do estilo escolhido |
 | F06 | Encaixar janelas nos lados e ajustar as vizinhas juntas |
 | F07 | Mostrar todas as janelas abertas de uma vez, para escolher |
@@ -24,7 +24,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | F10 | Mostrar e encerrar os programas em execução |
 | F11 | Mudar as configurações do PC que o Windows deixa outros programas mudarem |
 | F12 | Mostrar e limpar as notificações do Windows, e ligar e desligar o Não perturbe |
-| F13 | Trocar entre os estilos macOS e GNOME sem fechar, mantendo os ajustes de cada um |
+| F13 | Trocar entre os estilos macOS, GNOME e KDE sem fechar, mantendo os ajustes de cada um |
 | F14 | Mudar o visual e desfazer cada mudança |
 | F15 | Procurar versão nova, instalar quando confirmado e abrir de novo |
 | F16 | Mostrar a interface no idioma do Windows, ou em outro que a pessoa escolher |

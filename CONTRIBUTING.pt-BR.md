@@ -62,6 +62,6 @@ O escopo é o nome do contexto: `files`, `terminal`, `windowing`, `docking`, `th
 - Conte como testou, com a versão do Windows e as telas. Boa parte do app só se confere olhando.
 - O que as pessoas vão notar entra na lista de mudanças.
 
-Não copie logos, ícones, fontes, imagens nem código do macOS, do GNOME, do Windows ou de outro produto. Se usar algo de outra pessoa, a licença precisa permitir, e isso entra em [Avisos](NOTICE.pt-BR.md).
+Não copie logos, ícones, fontes, imagens nem código do macOS, do GNOME, do KDE, do Windows ou de outro produto. Se usar algo de outra pessoa, a licença precisa permitir, e isso entra em [Avisos](NOTICE.pt-BR.md).
 
 Ao contribuir, você concorda que o seu código segue a [licença MIT](LICENSE) do projeto.

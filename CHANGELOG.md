@@ -10,6 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Rename several files at once, in the file manager and on the desktop: replace a text, add a text, or give a name with a number. The window shows the names before and after.
 - `Ctrl+Z` undoes the last renaming, of one item or of several.
+- KDE style, with a single panel at the bottom, the menu with categories, a button that shows the desktop, and light, dark and attached versions.
+- Each style has the shortcuts of its system, such as `Win+Space` for the search on macOS, `Win+A` for the apps in GNOME and `Win+W` for the open windows in KDE. The keys of another system can be used without changing the look, and the settings list the ones in use.
+- `Win+1` to `Win+9` open the apps of the dock.
+- Mouse options: the wheel and the middle button over the icons of the dock, minimizing by clicking the icon of the window in use, and the volume with the wheel over the sound.
+- New options in the theme: place of the bar, date format, corners of the panels, and quick settings in loose pieces.
+
+### Changed
+
+- The macOS and GNOME styles are closer to the current versions of those systems. To see it in a style you already use, choose one of its variations in **Customize theme**.
+- On macOS, the apps open in a panel in the middle of the screen, and `Win+Space`, `Win+M`, `Win+H` and `Win+Q` now do what Command does on a Mac. In GNOME, `Win+A`, `Win+S` and `Win+H` also follow the system. To go back, choose **Windows** in **Customize theme** > **Shortcuts** > **Same keys as in**.
 
 ## [0.2.0] - 2026-12-24
 
