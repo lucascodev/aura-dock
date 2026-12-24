@@ -4,6 +4,16 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- Four wallpapers: Aura Day, Aura Night, D20 and Keyboard.
+
+### Changed
+
+- Eight wallpapers were drawn again: Circuit, Code Rain, Servers, Monitor, Breeze, Dunes, Jade and Silk.
+
 ## [0.1.0] - 2026-12-23
 
 First public version.
