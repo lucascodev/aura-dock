@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Shell;
 using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Common.Tabs;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Terminal.Tabs;
@@ -22,18 +23,19 @@ internal sealed class TerminalWindow : Window
 
     private readonly TerminalServices services;
     private readonly TerminalActions actions;
-    private readonly List<TerminalTab> tabs = [];
     private readonly StackPanel tools = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 6, 0, 0) };
     private readonly TabStrip strip;
+    private readonly TabGroup<TerminalTab> tabs;
     private readonly Grid content = new();
     private readonly DockPanel layout = new();
-    private TerminalTab? selected;
 
     public TerminalWindow(TerminalServices services, TerminalActions actions, ShellTheme theme)
     {
         this.services = services;
         this.actions = actions;
         strip = new TabStrip(tools);
+        tabs = new TabGroup<TerminalTab>(strip);
+        tabs.Selected += ShowPane;
         Title = "Terminal";
         Width = 980;
         Height = 600;
@@ -69,14 +71,12 @@ internal sealed class TerminalWindow : Window
     public void AddTab(TerminalProfile profile, string folder)
     {
         var pane = new TerminalPane(profile, folder, services, actions);
-        TerminalTab? tab = null;
-        tab = new TerminalTab(pane, () => Select(tab!), () => CloseTab(tab!, true));
+        var tab = new TerminalTab(pane);
+        tab.CloseRequested += () => CloseTab(tab, true);
         pane.Ended += () => CloseTab(tab, false);
-        tabs.Add(tab);
-        tab.Dragged += position => MoveTab(tab, strip.GetIndexAt(position));
-        strip.Show(tabs);
         content.Children.Add(pane);
-        Select(tab);
+        tabs.Add(tab);
+        tabs.Select(tab);
     }
 
     private Border CreateHeader(ShellTheme theme)
@@ -107,46 +107,26 @@ internal sealed class TerminalWindow : Window
         return header;
     }
 
-    private void Select(TerminalTab tab)
+    private void ShowPane(TerminalTab tab)
     {
-        selected = tab;
         // Hidden tabs keep their size, and their shells keep running.
-        foreach (var other in tabs) other.Pane.Visibility = other == tab ? Visibility.Visible : Visibility.Hidden;
-        UpdateTabs();
+        foreach (var other in tabs.Tabs) other.Pane.Visibility = other == tab ? Visibility.Visible : Visibility.Hidden;
         FocusTerminal();
-    }
-
-    private void MoveTab(TerminalTab tab, int index)
-    {
-        if (tabs.IndexOf(tab) == index) return;
-        tabs.Remove(tab);
-        tabs.Insert(index, tab);
-        strip.Show(tabs);
-        UpdateTabs();
-    }
-
-    private void UpdateTabs()
-    {
-        for (var i = 0; i < tabs.Count; i++) tabs[i].SetState(tabs[i] == selected, tabs[i] != selected && (i + 1 == tabs.Count || tabs[i + 1] != selected));
     }
 
     private void CloseTab(TerminalTab tab, bool asksFirst)
     {
-        var index = tabs.IndexOf(tab);
-        if (index < 0 || (asksFirst && tab.Pane.IsBusy && !Confirm(T($"\"{tab.Pane.Title}\" is still running. Close it anyway?")))) return;
-        tabs.RemoveAt(index);
-        strip.Show(tabs);
+        if (!tabs.Tabs.Contains(tab) || (asksFirst && tab.Pane.IsBusy && !Confirm(T($"\"{tab.Pane.Title}\" is still running. Close it anyway?")))) return;
         content.Children.Remove(tab.Pane);
+        tabs.Remove(tab);
         tab.Pane.Close();
-        if (tabs.Count == 0) Close();
-        else if (selected == tab) Select(tabs[Math.Min(index, tabs.Count - 1)]);
-        else UpdateTabs();
+        if (tabs.Tabs.Count == 0) Close();
     }
 
     private void AddDefaultTab()
     {
         var profile = TerminalProfiles.GetDefault(services);
-        AddTab(profile, selected is { } current && !current.Pane.Profile.IsLinux && !profile.IsLinux ? current.Pane.Folder : TerminalProfiles.Home);
+        AddTab(profile, tabs.Current is { } current && !current.Pane.Profile.IsLinux && !profile.IsLinux ? current.Pane.Folder : TerminalProfiles.Home);
     }
 
     private void ShowProfiles()
@@ -164,29 +144,24 @@ internal sealed class TerminalWindow : Window
         switch (arguments.Key, Keyboard.Modifiers)
         {
             case (Key.T, both): AddDefaultTab(); break;
-            case (Key.W, both) when selected is not null: CloseTab(selected, true); break;
-            case (Key.Tab, ModifierKeys.Control): Move(1); break;
-            case (Key.Tab, both): Move(-1); break;
+            case (Key.W, both) when tabs.Current is { } tab: CloseTab(tab, true); break;
+            case (Key.Tab, ModifierKeys.Control): tabs.SelectNext(1); break;
+            case (Key.Tab, both): tabs.SelectNext(-1); break;
             case (Key.OemComma, ModifierKeys.Control): actions.OpenSettings(); break;
             default: return;
         }
         arguments.Handled = true;
     }
 
-    private void Move(int step)
-    {
-        if (selected is not null) Select(tabs[(tabs.IndexOf(selected) + step + tabs.Count) % tabs.Count]);
-    }
-
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs arguments)
     {
-        var busy = tabs.Count(tab => tab.Pane.IsBusy);
+        var busy = tabs.Tabs.Count(tab => tab.Pane.IsBusy);
         if (busy > 0 && !Confirm(busy == 1 ? T("A command is running. Close anyway?") : T($"{busy} commands are running. Close anyway?")))
         {
             arguments.Cancel = true;
             return;
         }
-        foreach (var tab in tabs) tab.Pane.Close();
+        foreach (var tab in tabs.Tabs) tab.Pane.Close();
     }
 
     private bool Confirm(string question) => Confirmation.Ask(this, question, "Terminal", true);
@@ -195,7 +170,7 @@ internal sealed class TerminalWindow : Window
     {
         ApplyColors();
         WindowGlass.Apply(this, IsDark);
-        foreach (var tab in tabs) tab.Pane.ApplySettings();
+        foreach (var tab in tabs.Tabs) tab.Pane.ApplySettings();
     });
 
     // The window follows the colors of the terminal, which may be light while the rest of the system is dark.
@@ -215,7 +190,7 @@ internal sealed class TerminalWindow : Window
 
     private void FocusTerminal()
     {
-        if (selected is { } tab) Dispatcher.BeginInvoke(() => tab.Pane.Focus());
+        if (tabs.Current is { } tab) Dispatcher.BeginInvoke(() => tab.Pane.Focus());
     }
 
     private void ToggleZoom() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
