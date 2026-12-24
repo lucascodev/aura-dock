@@ -12,4 +12,4 @@ body:
     id: idea
     attributes:
       label: How could it work?
-      description: Pictures of macOS, GNOME or another system help.
+      description: Pictures of macOS, GNOME, KDE or another system help.

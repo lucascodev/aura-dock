@@ -30,7 +30,8 @@ export const createDock = (dock, root) => {
 
   const getTarget = app => {
     const icon = find(app);
-    return icon && !icon.hidden ? icon : dock;
+    // Not every style shows the same icons.
+    return icon?.offsetParent ? icon : dock;
   };
 
   return { settle, hop, mark, getTarget };

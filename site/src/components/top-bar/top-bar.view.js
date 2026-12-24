@@ -18,10 +18,12 @@ export const topBar = ({ t, other }) => html`
   </div>
   <span class="clock only-gnome"></span>
   <div>
-    <span class="deco tray only-mac">${glyph('cloud')}${glyph('music-note')}</span>
+    <span class="deco tray only-mac only-kde">${glyph('cloud')}${glyph('music-note')}</span>
     <button type="button" data-pop="quick" aria-expanded="false" class="pair" aria-label="${t('Network and sound')}">${glyph('volume')}${glyph('computer')}</button>
     <button type="button" class="only-mac" data-app="apps" aria-label="${t('Search')}">${glyph('search')}</button>
     <button type="button" class="only-mac" data-pop="quick" aria-expanded="false" aria-label="${t('Quick settings')}">${glyph('sliders')}</button>
     <span class="clock only-mac"></span>
+    <span class="clock only-kde" data-lines></span>
+    <button type="button" class="only-kde" data-show-desktop aria-label="${t('Show the desktop')}">${glyph('screen')}</button>
   </div>
 </div>`;

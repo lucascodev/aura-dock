@@ -22,6 +22,10 @@ The same tour in the GNOME style, also on Windows:
 
 ![Aura Dock in the GNOME style, opening the terminal, the apps, the quick settings and the wallpapers](assets/demo/aura-dock-gnome-en.gif)
 
+And in the KDE style:
+
+![Aura Dock in the KDE style, with a single panel at the bottom, opening the terminal, the apps, the quick settings and the wallpapers](assets/demo/aura-dock-kde-en.gif)
+
 *Recorded in the [browser demo](https://lucascodev.github.io/aura-dock/), where you can try it before installing.*
 
 ## What it has

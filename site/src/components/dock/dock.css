@@ -96,6 +96,65 @@
   order: 9;
 }
 
+[data-style=kde] .desk .dock {
+  left: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  transform: none;
+  gap: 0;
+  height: var(--panel);
+  padding: 0;
+  border-radius: 5px;
+  background: rgb(32 35 38/.9);
+  backdrop-filter: blur(30px);
+  box-shadow: inset 0 0 0 1px rgb(252 252 252/.2),0 4px 14px -4px rgb(0 0 0/.5);
+}
+
+[data-style=kde] .desk .dock button {
+  width: var(--panel);
+  height: var(--panel);
+  padding: 8px;
+  border-radius: 0;
+}
+
+[data-style=kde] .desk .dock button:hover {
+  background: rgb(252 252 252/.1);
+}
+
+[data-style=kde] .dock button::before {
+  border-radius: 5px;
+}
+
+[data-style=kde] .desk .dock button.open {
+  background: rgb(252 252 252/.14);
+}
+
+[data-style=kde] .dock button.open::after {
+  inset: 0 0 auto;
+  width: auto;
+  height: 2px;
+  margin: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+
+[data-style=kde] .dock [data-app=apps] {
+  order: -1;
+}
+
+[data-style=kde] .desk .dock :is(hr,[data-app=trash]) {
+  display: none;
+}
+
+/* The panel goes to the edge while a window touches it. */
+[data-style=kde] .desk:has(.win.full:not([hidden])) {
+  --gap: 0px;
+}
+
+[data-style=kde] .desk:has(.win.full:not([hidden])) .dock {
+  border-radius: 0;
+}
+
 .dock .hop .tile {
   animation: hop .56s ease-in-out 3;
 }
@@ -107,15 +166,14 @@
 }
 
 @media (max-width: 640px) {
-  .desk .dock {
-    gap: 6px!important;
+  html:not([data-style=kde]) .desk .dock {
+    gap: 6px;
     padding: 0 8px 11px;
-    height: 60px!important;
+    height: 60px;
     border-radius: 20px;
   }
 
-  .desk .dock button,
-  [data-style=gnome] .desk .dock button {
+  html:not([data-style=kde]) .desk .dock button {
     width: 42px;
     height: 42px;
   }
@@ -131,14 +189,18 @@
 }
 
 @container (max-width: 380px) {
-  .desk .dock {
-    gap: 4px!important;
-    padding-inline: 6px!important;
+  html:not([data-style=kde]) .desk .dock {
+    gap: 4px;
+    padding-inline: 6px;
   }
 
-  .desk .dock button,
-  [data-style=gnome] .desk .dock button {
-    width: 38px!important;
-    height: 38px!important;
+  html:not([data-style=kde]) .desk .dock button {
+    width: 38px;
+    height: 38px;
+  }
+
+  [data-style=kde] .desk .dock button {
+    width: 38px;
+    padding-inline: 5px;
   }
 }

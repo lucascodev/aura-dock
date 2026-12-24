@@ -22,6 +22,10 @@ O mesmo passeio no estilo GNOME, também no Windows:
 
 ![Aura Dock no estilo GNOME, abrindo o terminal, os apps, os ajustes rápidos e os papéis de parede](assets/demo/aura-dock-gnome-pt-BR.gif)
 
+E no estilo KDE:
+
+![Aura Dock no estilo KDE, com um painel único embaixo, abrindo o terminal, os apps, os ajustes rápidos e os papéis de parede](assets/demo/aura-dock-kde-pt-BR.gif)
+
 *Gravado na [demonstração do navegador](https://lucascodev.github.io/aura-dock/pt-BR/), onde você pode testar antes de instalar.*
 
 ## O que tem

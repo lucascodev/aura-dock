@@ -100,6 +100,42 @@ html .bar::before {
   transform: translateX(-50%);
 }
 
+/* In KDE the bar is the end of the panel where the apps are. */
+[data-style=kde] .bar {
+  inset: auto var(--gap) var(--gap) auto;
+  height: var(--panel);
+  padding: 0 4px;
+  text-shadow: none;
+  z-index: 61;
+}
+
+[data-style=kde] .bar::before {
+  display: none;
+}
+
+[data-style=kde] .bar :is(button,nav a) {
+  border-radius: 0;
+}
+
+[data-style=kde] .bar>.clock {
+  display: none;
+}
+
+[data-style=kde] .bar [data-lines] {
+  display: block;
+  height: auto;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: center;
+  white-space: pre-line;
+}
+
+[data-style=kde] .bar [data-lines]::first-line {
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .pillmark {
   width: 30px;
   height: 8px;
@@ -144,7 +180,11 @@ html .bar::before {
     display: none;
   }
 
-  [data-style=gnome] .bar .pair {
+  :is([data-style=gnome],[data-style=kde]) .bar .pair {
     display: flex;
+  }
+
+  [data-style=kde] .bar :is(nav,[data-show-desktop]) {
+    display: none;
   }
 }

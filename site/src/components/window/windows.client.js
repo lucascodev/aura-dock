@@ -38,6 +38,15 @@ export const createWindows = ({ stage, getTarget, onChange }) => {
     bring(app);
   };
 
+  // The second time, the windows come back in the order they were.
+  let setAside = [];
+  const toggleDesktop = () => {
+    const open = [...windows.keys()].filter(isOpen).sort((a, b) => level(windows.get(a)) - level(windows.get(b)));
+    if (open.length === 0) return setAside.forEach(show);
+    setAside = open;
+    open.forEach(hide);
+  };
+
   for (const [app, win] of windows) {
     const { zIndex } = getComputedStyle(win);
     win.style.zIndex = zIndex === 'auto' ? 0 : zIndex;
@@ -52,6 +61,6 @@ export const createWindows = ({ stage, getTarget, onChange }) => {
     has: app => windows.has(app),
     get: app => windows.get(app),
     isInFront: app => getFront() === windows.get(app),
-    isOpen, show, hide, announce
+    isOpen, show, hide, toggleDesktop, announce
   };
 };

@@ -135,7 +135,7 @@ fieldset input:focus-visible+span {
   display: block;
 }
 
-.tune .only-gnome {
+.tune [class*=only-]:not(.only-mac) {
   display: none;
 }
 
