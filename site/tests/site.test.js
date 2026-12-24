@@ -45,12 +45,12 @@ test('404: the paths start at the root of the site, and exist', async () => {
 for (const path of [...languages.map(({ folder }) => `${folder}index.html`), '404.html']) {
   test(`${path}: nothing runs or loads from outside the site`, async () => {
     const page = await readFile(join(output, path), 'utf8');
-    const scripts = findAll(page, /<script([^>]*)>/g).filter(attributes => !attributes.includes('application/ld+json'));
+    const scripts = findAll(page, /<script([^>]*)>/gi).filter(attributes => !attributes.includes('application/ld+json'));
     const loaded = [
-      ...findAll(page, / src="([^"]+)"/g),
-      ...findAll(page, /<link rel="(?:stylesheet|icon|apple-touch-icon|preload|modulepreload)" href="([^"]+)"/g)
+      ...findAll(page, / src="([^"]+)"/gi),
+      ...findAll(page, /<link rel="(?:stylesheet|icon|apple-touch-icon|preload|modulepreload)" href="([^"]+)"/gi)
     ];
-    assert.ok(page.indexOf('Content-Security-Policy') < page.search(/<(?:link|script)/));
+    assert.ok(page.indexOf('Content-Security-Policy') < page.search(/<(?:link|script)/i));
     assert.deepEqual(scripts.filter(attributes => !attributes.includes(' src=')), []);
     assert.deepEqual(loaded.filter(address => /^(?:[a-z]+:|\/\/)/i.test(address)), []);
     assert.doesNotMatch(page, / on[a-z]+="| (?:src|href)="javascript:|<style|<iframe/i);
