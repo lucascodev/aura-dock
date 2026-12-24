@@ -43,5 +43,8 @@ jobs:
           global-json-file: global.json
       - name: Package
         run: ./tools/package.ps1
+      - name: Check the hashes
+        shell: bash
+        run: cd dist && sha256sum --check *.sha256
       - name: Install, update and remove
         run: ./tools/test-installer.ps1
