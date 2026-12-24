@@ -163,6 +163,8 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
 | `F11` | Mostrar ou ocultar as informações |
 | `F4` | Mostrar ou ocultar o terminal |
+| `Ctrl+1` a `Ctrl+4` | Ícones, lista, colunas ou galeria |
+| `Alt+1` a `Alt+7` | Colocar uma etiqueta colorida no que está selecionado, ou tirar |
 | `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
 | `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
@@ -176,6 +178,20 @@ Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
 Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes.
+
+### Visualizações e grupos
+
+O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. As duas escolhas ficam guardadas para a próxima vez.
+
+- **Ícones** e **Lista.**
+- **Colunas.** Cada pasta abre ao lado da pasta em que ela está, e um arquivo mostra a prévia dele. `→` entra na pasta, e `←` volta para a coluna anterior. Um clique no espaço vazio de uma coluna vai para a pasta dela. O resultado de uma busca aparece como lista.
+- **Galeria.** Uma prévia grande, com os outros arquivos em uma linha embaixo. Aqui os grupos só mudam a ordem, sem títulos. Arquivos que estão só na nuvem ficam sem prévia, para não serem baixados.
+
+### Etiquetas coloridas
+
+Clique com o botão direito em um ou mais itens e escolha as cores. Um item pode ter várias. As etiquetas em uso aparecem na barra lateral, e um clique em uma delas mostra tudo que a tem, esteja onde estiver.
+
+As etiquetas ficam em uma lista do Aura Dock, e os arquivos não são alterados. Elas acompanham o que é copiado, movido, renomeado, excluído ou desfeito no Aura Dock. Um item movido ou renomeado no Explorador perde as etiquetas.
 
 ### Duas pastas e painéis
 

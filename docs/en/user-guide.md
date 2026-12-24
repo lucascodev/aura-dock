@@ -163,6 +163,8 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Shift+F5`, `Shift+F6` | Copy or move what is selected to the other side |
 | `F11` | Show or hide the information |
 | `F4` | Show or hide the terminal |
+| `Ctrl+1` to `Ctrl+4` | Icons, list, columns or gallery |
+| `Alt+1` to `Alt+7` | Put a color tag on what is selected, or take it off |
 | `Ctrl` with `+`, `-` or the wheel | Larger or smaller icons |
 | `Ctrl+0` | Normal size of the icons |
 | `Ctrl+H` | Show hidden files |
@@ -176,6 +178,20 @@ To move files to the folder of another tab, drag them to the tab. Hold them over
 To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
 
 No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names.
+
+### Views and groups
+
+The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. Both choices are kept for the next time.
+
+- **Icons** and **List.**
+- **Columns.** Each folder opens beside the one it is in, and a file shows its preview. `→` enters the folder, and `←` goes back to the previous column. A click on the empty space of a column goes to its folder. The results of a search appear as a list.
+- **Gallery.** A large preview, with the other files in a line below it. The groups only change the order here, without titles. Files that are only online have no preview, so that they are not downloaded.
+
+### Color tags
+
+Right-click one or more items and choose the colors. An item can have several. The tags in use appear in the sidebar, and a click on one shows everything that has it, wherever it is.
+
+The tags stay in a list of Aura Dock, and the files are not changed. They follow what is copied, moved, renamed, deleted or undone in Aura Dock. An item that is moved or renamed in the Explorer loses its tags.
 
 ### Two folders and panels
 
