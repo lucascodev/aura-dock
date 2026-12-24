@@ -107,7 +107,7 @@ internal sealed class DuplicatesView : StackPanel
             MessageBox.Show(owner, T("The oldest file is no longer in its place. Search again before removing copies."), T("Duplicate files"));
             return;
         }
-        if (!await PreferenceGuard.TryAsync(() => Task.Run(() => services.Trash.MoveToTrash(file.Path)), this)) return;
+        if (!await PreferenceGuard.TryAsync(() => services.Trash.MoveToTrashAsync([file.Path]), this)) return;
         groups = groups
             .Select(other => other == group ? other with { Files = other.Files.Where(copy => copy != file).ToList() } : other)
             .Where(other => other.Files.Count > 1)

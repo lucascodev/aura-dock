@@ -11,9 +11,10 @@ public interface IFileSystem
     IReadOnlyList<FileItem> List(string path, bool includeHidden);
     IEnumerable<FileItem> Search(string path, string text, bool includeHidden);
     string ResolveFolder(string address);
-    void CreateFolder(string parent, string baseName);
-    void CreateTextFile(string parent, string baseName);
-    void CreateShortcut(string target, string folder);
+    // These return the path, because the name changes when it is taken.
+    string CreateFolder(string parent, string baseName);
+    string CreateTextFile(string parent, string baseName);
+    string CreateShortcut(string target, string folder);
     void Open(string path);
     void ShowInExplorer(string path);
 }
