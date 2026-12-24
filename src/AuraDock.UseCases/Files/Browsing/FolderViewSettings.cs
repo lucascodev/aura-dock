@@ -4,5 +4,10 @@ namespace AuraDock.UseCases.Files.Browsing;
 
 public sealed record FolderViewSettings
 {
+    public const double SmallestPanel = 120;
+    public const double LargestPanel = 900;
+
     public double Zoom { get; init; } = FolderZoom.Normal;
+    public bool ShowsInformation { get; init; }
+    public double InformationWidth { get; init; } = 250;
 }

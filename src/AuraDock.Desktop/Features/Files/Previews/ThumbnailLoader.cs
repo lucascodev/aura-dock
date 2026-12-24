@@ -19,7 +19,7 @@ internal static class ThumbnailLoader
             bitmap.Freeze();
             return (BitmapSource?)bitmap;
         }
-        catch (Exception exception) when (exception is IOException or NotSupportedException or FormatException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or NotSupportedException or FormatException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException)
         {
             return null;
         }

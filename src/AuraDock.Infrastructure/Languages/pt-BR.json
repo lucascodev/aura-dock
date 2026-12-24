@@ -1428,6 +1428,13 @@
   "Floating|tiles": "Flutuantes",
   "Close this side": "Fechar este lado",
   "Split the window": "Dividir a janela",
+  "Hide the information": "Ocultar as informações",
+  "Show the information": "Mostrar as informações",
   "Copy to the other side": "Copiar para o outro lado",
-  "Move to the other side": "Mover para o outro lado"
+  "Move to the other side": "Mover para o outro lado",
+  "Content": "Conteúdo",
+  "Folders": "Pastas",
+  "Preview": "Prévia",
+  "Calculate": "Calcular",
+  "This file is only online. Open it to download.": "Este arquivo está só na nuvem. Abra para baixar."
 }

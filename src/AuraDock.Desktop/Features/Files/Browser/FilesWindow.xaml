@@ -126,7 +126,22 @@
                     </ItemsControl>
                 </DockPanel>
             </Border>
-            <Grid x:Name="FolderArea" />
+            <Grid x:Name="Body">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="200" />
+                    <ColumnDefinition x:Name="InformationColumn" />
+                </Grid.ColumnDefinitions>
+                <Grid x:Name="FolderArea" />
+                <Border x:Name="InformationArea" Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" />
+                <GridSplitter Grid.Column="1"
+                              Width="6"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Stretch"
+                              ResizeBehavior="PreviousAndCurrent"
+                              Background="Transparent"
+                              Focusable="False"
+                              Visibility="{Binding Visibility, ElementName=InformationArea}" />
+            </Grid>
         </DockPanel>
     </Grid>
 </Window>

@@ -29,6 +29,16 @@ public sealed class JsonFolderViewRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void RemembersThePanels()
+    {
+        repository.Save(new FolderViewSettings { ShowsInformation = true, InformationWidth = 5000 });
+
+        var settings = repository.Load();
+        Assert.True(settings.ShowsInformation);
+        Assert.Equal(FolderViewSettings.LargestPanel, settings.InformationWidth);
+    }
+
+    [Fact]
     public void AZoomWrittenByHandStaysInsideTheLimits()
     {
         repository.Save(new FolderViewSettings { Zoom = 90 });

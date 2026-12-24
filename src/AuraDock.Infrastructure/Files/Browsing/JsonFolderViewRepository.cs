@@ -13,8 +13,14 @@ public sealed class JsonFolderViewRepository(ConfigurationFolder folder) : IFold
     public FolderViewSettings Load()
     {
         var settings = store.Read<FolderViewSettings>() ?? new FolderViewSettings();
-        return settings with { Zoom = Math.Clamp(settings.Zoom, FolderZoom.Smallest, FolderZoom.Largest) };
+        return settings with
+        {
+            Zoom = Math.Clamp(settings.Zoom, FolderZoom.Smallest, FolderZoom.Largest),
+            InformationWidth = ClampPanel(settings.InformationWidth)
+        };
     }
 
     public void Save(FolderViewSettings settings) => store.Write(settings);
+
+    private static double ClampPanel(double size) => Math.Clamp(size, FolderViewSettings.SmallestPanel, FolderViewSettings.LargestPanel);
 }

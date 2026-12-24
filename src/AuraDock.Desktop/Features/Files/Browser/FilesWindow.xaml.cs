@@ -25,6 +25,7 @@ public partial class FilesWindow : Window
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
     private readonly FilesZoom zoom;
+    private readonly FilesPanels panels;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
@@ -44,6 +45,7 @@ public partial class FilesWindow : Window
         zoom.Changed += ApplyZoom;
         tabs = new TabGroup<FilesTab>(strip);
         tabs.Selected += ShowTab;
+        panels = CreatePanels();
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
         Activated += (_, _) => Panes.RefreshIfFast();
@@ -76,6 +78,10 @@ public partial class FilesWindow : Window
         {
             if (tab == tabs.Current) ShowFolder();
         };
+        panes.SelectionChanged += () =>
+        {
+            if (tab == tabs.Current) panels.UpdateInformation();
+        };
         FolderArea.Children.Add(panes);
         tabs.Add(tab);
         UpdateTabBar();
@@ -87,6 +93,15 @@ public partial class FilesWindow : Window
         var viewModel = openFolder(path, zoom.Value);
         var commands = new FilesCommands(this, viewModel, services, theme, actions with { FindOtherSide = findOtherSide });
         return new FolderView(viewModel, commands, ShowMenu);
+    }
+
+    private FilesPanels CreatePanels()
+    {
+        var settings = services.FolderView.Load();
+        return new FilesPanels(
+            PanelSlot.Create(InformationArea, InformationColumn, FolderViewSettings.SmallestPanel, settings.InformationWidth),
+            services,
+            () => Panes);
     }
 
     private void AddTabInFront() => tabs.Select(AddTab(ViewModel.CurrentPath));
@@ -126,6 +141,7 @@ public partial class FilesWindow : Window
         }
         UpdatePlaces();
         Title = ViewModel.Title;
+        panels.Update();
     }
 
     private Button CreateAddButton()
@@ -149,6 +165,7 @@ public partial class FilesWindow : Window
     {
         RegionalDisplay.Changed -= UpdateFormats;
         zoom.SaveNow();
+        panels.Close();
         foreach (var tab in tabs.Tabs) tab.Close();
     }
 
@@ -213,9 +230,7 @@ public partial class FilesWindow : Window
         ShowMenuBelow(SortButton, entries);
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, [CreateSplitEntry()], ShowAddress, Folder.SelectAll, Folder.InvertSelection));
-
-    private MenuEntry CreateSplitEntry() => new(Panes.IsSplit ? T("Close this side") : T("Split the window"), Panes.ToggleSplit, "F3");
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.SelectAll, Folder.InvertSelection));
 
     private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 
@@ -326,20 +341,10 @@ public partial class FilesWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {
         var key = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
-        arguments.Handled = RunSideKey(Keyboard.Modifiers, key) || RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
+        arguments.Handled = panels.TryRun(Keyboard.Modifiers, key) || RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
     }
 
     private bool IsTyping => SearchInput.IsKeyboardFocusWithin || AddressInput.IsKeyboardFocusWithin;
-
-    private bool RunSideKey(ModifierKeys modifiers, Key key)
-    {
-        switch (key, modifiers)
-        {
-            case (Key.F3, ModifierKeys.None): Panes.ToggleSplit(); return true;
-            case (Key.F3, ModifierKeys.Control): Panes.FocusOther(); return true;
-            default: return false;
-        }
-    }
 
     private bool RunTabKey(ModifierKeys modifiers, Key key)
     {
