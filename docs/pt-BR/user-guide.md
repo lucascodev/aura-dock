@@ -109,6 +109,12 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+H` | Mostrar arquivos ocultos |
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
+| `F2` | Renomear o que está selecionado, um item ou vários |
+| `Ctrl+Z` | Desfazer a última renomeação |
+
+Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
+
+Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes. `Ctrl+Z` desfaz até 20 renomeações, até o dock fechar.
 
 ## Área de trabalho
 

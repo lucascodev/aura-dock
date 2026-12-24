@@ -4,6 +4,13 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Adicionado
+
+- Renomear vários arquivos de uma vez, no gerenciador de arquivos e na área de trabalho: trocar um texto, adicionar um texto ou dar um nome com número. A janela mostra os nomes antes e depois.
+- `Ctrl+Z` desfaz a última renomeação, de um item ou de vários.
+
 ## [0.2.0] - 2026-12-24
 
 A interface agora também está em inglês.

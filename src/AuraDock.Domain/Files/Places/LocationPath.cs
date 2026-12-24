@@ -40,6 +40,8 @@ public static class LocationPath
         return parent.EndsWith(':') ? parent + Separator : parent;
     }
 
+    public static string Combine(string folder, string name) => folder.EndsWith(Separator) ? folder + name : folder + Separator + name;
+
     public static string GetName(string path)
     {
         if (path == Computer) return T("This PC");

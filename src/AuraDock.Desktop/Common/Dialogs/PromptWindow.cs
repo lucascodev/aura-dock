@@ -9,6 +9,8 @@ namespace AuraDock.Desktop.Common.Dialogs;
 // A small question over another window, with a way out and a confirmation.
 internal abstract class PromptWindow : GlassWindow
 {
+    private Button? confirmButton;
+
     protected PromptWindow(string title, ShellTheme theme, double width) : base(title, theme, false)
     {
         Width = width;
@@ -17,11 +19,18 @@ internal abstract class PromptWindow : GlassWindow
         ShowInTaskbar = false;
     }
 
+    protected bool CanConfirm
+    {
+        get => confirmButton?.IsEnabled ?? false;
+        set => confirmButton!.IsEnabled = value;
+    }
+
     protected void SetContent(string confirmText, params UIElement[] parts)
     {
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
         actions.Children.Add(PillButton.Create(T("Cancel"), () => DialogResult = false));
-        actions.Children.Add(PillButton.Create(confirmText, Confirm, true));
+        confirmButton = PillButton.Create(confirmText, Confirm, true);
+        actions.Children.Add(confirmButton);
 
         var body = new StackPanel { Margin = new Thickness(20, 4, 14, 14) };
         foreach (var part in parts) body.Children.Add(part);

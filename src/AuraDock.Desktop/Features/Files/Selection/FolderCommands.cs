@@ -5,6 +5,7 @@ using System.Windows;
 using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Desktop.Features.Files.Previews;
+using AuraDock.Desktop.Features.Files.Renaming;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 
@@ -97,12 +98,30 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, paths => Change(() => services.Transfer.DeletePermanently(paths)));
 
-    public void Rename(FileItemViewModel item)
+    public bool CanUndoRename => services.Renaming.CanUndo;
+
+    public void Rename(IReadOnlyList<FileItemViewModel> items)
     {
-        if (!item.CanChange) return;
-        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
-        if (dialog.ShowDialog() == true) Change(() => services.Files.Rename(item.Item.FullPath, dialog.Value + item.HiddenExtension));
+        var changeable = items.Where(item => item.CanChange).ToList();
+        if (changeable.Count == 1) RenameOne(changeable[0]);
+        else if (changeable.Count > 1) RenameSeveral(changeable);
     }
+
+    public async void UndoRename() => await ChangeAsync(T("Renaming…"), () => Task.Run(services.Renaming.Undo));
+
+    private void RenameOne(FileItemViewModel item)
+    {
+        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
+        if (dialog.ShowDialog() == true) Change(() => services.Renaming.Rename(item.Item, dialog.Value + item.HiddenExtension));
+    }
+
+    private async void RenameSeveral(List<FileItemViewModel> items) => await RunAsync(async () =>
+    {
+        // A folder of the network may take a while to answer.
+        var names = await Task.Run(() => services.Renaming.ReadNames(items.Select(item => item.Item).ToList()));
+        var dialog = new RenameWindow(items, names, theme) { Owner = owner };
+        if (dialog.ShowDialog() == true) await ChangeAsync(T("Renaming…"), () => Task.Run(() => services.Renaming.Rename(dialog.Plan)));
+    });
 
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Transfer.CompressAsync(paths, folder.CurrentPath)));

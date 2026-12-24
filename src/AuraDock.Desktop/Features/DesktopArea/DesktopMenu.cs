@@ -26,6 +26,7 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
             new(T("New text file"), commands.CreateTextFile)
         };
         if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
+        if (commands.CanUndoRename) entries.Add(new MenuEntry(T("Undo rename"), commands.UndoRename, "Ctrl+Z"));
         entries.Add(MenuEntry.Separator);
         if (viewModel.Settings.ShowWidgets) entries.Add(new MenuEntry(T("Add widget…"), showWidgets));
         entries.Add(new MenuEntry(T("Use stacks"), ToggleStacks, viewModel.Settings.UseStacks ? T("Active") : ""));

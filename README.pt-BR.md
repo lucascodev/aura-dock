@@ -85,7 +85,7 @@ O que vem a seguir, sem datas. A ordem pode mudar conforme o que as pessoas pedi
 - [ ] Instalador assinado
 - [ ] Instalar e atualizar pelo winget
 - [ ] Mais idiomas
-- [ ] Renomear vários arquivos de uma vez
+- [x] Renomear vários arquivos de uma vez
 
 Faltou algo? [Mande uma ideia](https://github.com/lucascodev/aura-dock/issues/new/choose).
 
