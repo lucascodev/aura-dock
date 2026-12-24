@@ -347,7 +347,11 @@ internal sealed class ShellController : IDisposable
     }
 
     // An owned window always stays in front of its owner, and the end of the panel is drawn over the dock.
-    private void StackBar() => topBar.Owner = theme.HasPanel ? dock : null;
+    private void StackBar()
+    {
+        topBar.Owner = theme.HasPanel ? dock : null;
+        KeepBarOverPanel();
+    }
 
     private IReadOnlyList<DockEntry> GetEntries()
     {
@@ -718,9 +722,18 @@ internal sealed class ShellController : IDisposable
 
     private void KeepBarsAboveDesktop()
     {
-        if (desktop.Handle == 0) return;
-        if (!isMovingWindow) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, desktop.Handle);
-        WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(dock).Handle, desktop.Handle);
+        if (desktop.Handle != 0)
+        {
+            if (!isMovingWindow) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, desktop.Handle);
+            WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(dock).Handle, desktop.Handle);
+        }
+        KeepBarOverPanel();
+    }
+
+    // Raising the dock leaves behind the bar that is drawn over it, even though the bar belongs to it.
+    private void KeepBarOverPanel()
+    {
+        if (theme.HasPanel) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, new WindowInteropHelper(dock).Handle);
     }
 
     // Without our own bar, Windows drops its snap layouts from the top edge while a window is dragged, right where the top bar is.
@@ -749,6 +762,7 @@ internal sealed class ShellController : IDisposable
     {
         dock.Topmost = false;
         dock.Topmost = true;
+        KeepBarOverPanel();
     }
 
     private void OnWindowsChanged()

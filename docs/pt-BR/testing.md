@@ -52,6 +52,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] No KDE, a barra fica sobre o painel, e os dois somem e voltam juntos com **Esconder automaticamente**
 - [ ] No KDE, o painel encosta na borda ao maximizar uma janela, e volta a flutuar ao restaurar ou minimizar
 - [ ] Com uma janela maximizada, trocar o estilo e o tamanho dos ícones: a janela nunca fica embaixo do dock
+- [ ] No KDE, a bandeja, o som e o relógio continuam visíveis depois de abrir o app, o menu de apps e as Atividades
 - [ ] No KDE, encostar no canto superior esquerdo da tela, e usar duas vezes o botão que mostra a área de trabalho
 - [ ] Em cada estilo, testar a lista em **Personalizar tema** > **Atalhos** > **Atalhos em uso**
 - [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
