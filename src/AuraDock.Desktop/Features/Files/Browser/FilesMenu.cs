@@ -9,16 +9,18 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 {
     private readonly SelectionMenu selectionMenu = new(viewModel, commands);
 
-    public IReadOnlyList<MenuEntry> Create(IReadOnlyList<FileItemViewModel> selection)
+    public IReadOnlyList<MenuEntry> Create(IReadOnlyList<FileItemViewModel> selection, Action showTemplates)
     {
-        if (selection.Count == 0) return CreateForFolder();
+        if (selection.Count == 0) return CreateForFolder(showTemplates);
         if (selection.All(item => item.CanChange)) return selectionMenu.Create(selection);
         return CreateForLocation(selection[0].Item.FullPath, selection[0].Item.Kind is ItemKind.NetworkDrive ? PlaceKind.NetworkDrive : PlaceKind.Favorite);
     }
 
+    public IReadOnlyList<MenuEntry> CreateForTemplates() => TemplateMenu.Create(commands);
+
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, Action selectAll, Action invertSelection)
+    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
     {
         var path = viewModel.CurrentPath;
         List<MenuEntry> entries =
@@ -33,8 +35,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             new(T("Map network drive…"), commands.MapDrive),
             MenuEntry.Separator,
             new(T("Show hidden files"), () => viewModel.ShowsHidden = !viewModel.ShowsHidden, viewModel.ShowsHidden ? T("Active") : "Ctrl+H"),
-            new(T("Select all"), selectAll, "Ctrl+A"),
-            new(T("Invert selection"), invertSelection),
+            .. selecting,
             MenuEntry.Separator
         ];
         if (viewModel.AcceptsFiles)
@@ -46,7 +47,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         return entries;
     }
 
-    private List<MenuEntry> CreateForFolder()
+    private List<MenuEntry> CreateForFolder(Action showTemplates)
     {
         var path = viewModel.CurrentPath;
         var entries = new List<MenuEntry>();
@@ -54,6 +55,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         {
             entries.Add(new MenuEntry(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"));
             entries.Add(new MenuEntry(T("New text file"), commands.CreateTextFile));
+            entries.Add(TemplateMenu.CreateEntry(showTemplates));
             if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
             UndoEntry.Add(entries, commands);
             entries.Add(MenuEntry.Separator);

@@ -275,7 +275,7 @@ public partial class FilesWindow : Window
         services.FolderView.Save(services.FolderView.Load() with { Grouping = grouping });
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.SelectAll, Folder.InvertSelection));
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.CreateSelectionEntries()));
 
     private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 

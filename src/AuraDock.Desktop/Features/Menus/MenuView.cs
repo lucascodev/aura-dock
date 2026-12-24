@@ -11,6 +11,8 @@ internal static class MenuView
 {
     private const double OuterPadding = 5;
     private const double MinimumWidth = 230;
+    private const double MaximumTextWidth = 360;
+    private const double MaximumShareOfScreen = 0.85;
     private const double CircleSize = 16;
     private const string CheckGlyph = "\uE73E";
 
@@ -22,7 +24,9 @@ internal static class MenuView
         {
             rows.Children.Add(CreateElement(entry, theme, brushes, close));
         }
-        return new PopupSurface(rows, theme, OuterPadding);
+        // A long list, such as the one of the templates, does not leave the screen.
+        var scroll = new ScrollViewer { Content = rows, MaxHeight = SystemParameters.WorkArea.Height * MaximumShareOfScreen, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        return new PopupSurface(scroll, theme, OuterPadding);
     }
 
     private static FrameworkElement CreateElement(MenuEntry entry, ShellTheme theme, PopupBrushes brushes, Action close)
@@ -52,7 +56,7 @@ internal static class MenuView
         var gesture = new TextBlock { Text = entry.Gesture, Opacity = 0.6, Margin = new Thickness(28, 0, 0, 0) };
         DockPanel.SetDock(gesture, System.Windows.Controls.Dock.Right);
         content.Children.Add(gesture);
-        content.Children.Add(new TextBlock { Text = entry.Text });
+        content.Children.Add(new TextBlock { Text = entry.Text, MaxWidth = MaximumTextWidth, TextTrimming = TextTrimming.CharacterEllipsis });
 
         return new HoverButton(content, Brushes.Transparent, brushes.Accent, theme.Menu.CornerRadius - OuterPadding, () => Run(entry.Execute!, close));
     }

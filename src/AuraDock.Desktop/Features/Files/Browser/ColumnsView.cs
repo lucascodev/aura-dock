@@ -21,6 +21,8 @@ internal sealed class ColumnsView : ScrollViewer
     // Before the items of a large folder that are still arriving.
     private readonly DispatcherTimer opening = new(DispatcherPriority.Input) { Interval = OpenDelay };
     private FolderColumn? active;
+    // The folder that the person opened from the column in use, which stays in use.
+    private string? openedFromColumn;
 
     public ColumnsView(FilesViewModel viewModel, FilesCommands commands, Func<FolderList, FolderColumn> create)
     {
@@ -39,7 +41,7 @@ internal sealed class ColumnsView : ScrollViewer
     public event Action<IReadOnlyList<FileItemViewModel>, MouseEventArgs>? MenuRequested;
 
     // The one that the person used last.
-    public ListBox? List => active?.Items;
+    public ItemsListBox? List => active?.Items;
 
     public void Show(IReadOnlyList<FolderList> folders)
     {
@@ -49,8 +51,10 @@ internal sealed class ColumnsView : ScrollViewer
         while (columns.Count > kept) Remove(columns[^1]);
         foreach (var folder in folders.Skip(kept)) Add(folder);
         for (var index = 0; index < columns.Count; index++) columns[index].ShowOpened(index + 1 < columns.Count ? columns[index + 1].Folder.Path : null);
-        if (active is null || !columns.Contains(active)) active = columns.LastOrDefault();
+        var isElsewhere = hasChanged && folders.Count > 0 && !LocationPath.Same(folders[^1].Path, openedFromColumn ?? "");
+        if (active is null || isElsewhere || !columns.Contains(active)) active = columns.LastOrDefault();
         if (!hasChanged) return;
+        openedFromColumn = null;
         UpdateLayout();
         ScrollToRightEnd();
     }
@@ -81,6 +85,7 @@ internal sealed class ColumnsView : ScrollViewer
         var left = active;
         left.Unselect();
         active = columns[index - 1];
+        if (left != columns[^1]) openedFromColumn = left.Folder.Path;
         viewModel.ReturnTo(left.Folder);
         active.FocusSelected();
         Reveal(index - 1);
@@ -159,7 +164,9 @@ internal sealed class ColumnsView : ScrollViewer
         if (active is not { } column) return;
         if (ItemSelection.Get(column.Items) is [{ Item.IsFolder: true } folder])
         {
-            if (!LocationPath.Same(folder.Item.FullPath, viewModel.CurrentPath)) viewModel.Visit(folder.Item.FullPath);
+            if (LocationPath.Same(folder.Item.FullPath, viewModel.CurrentPath)) return;
+            openedFromColumn = folder.Item.FullPath;
+            viewModel.Visit(folder.Item.FullPath);
         }
         else
         {

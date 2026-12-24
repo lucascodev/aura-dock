@@ -91,6 +91,16 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         return path;
     }
 
+    public string CreateFromTemplate(string template, string parent)
+    {
+        var path = AvailablePath.Find(parent, Path.GetFileNameWithoutExtension(template), Path.GetExtension(template));
+        File.Copy(template, path);
+        // A new document can be changed, and has the date of today.
+        File.SetAttributes(path, FileAttributes.Normal);
+        File.SetLastWriteTime(path, DateTime.Now);
+        return path;
+    }
+
     public string CreateShortcut(string target, string folder)
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;

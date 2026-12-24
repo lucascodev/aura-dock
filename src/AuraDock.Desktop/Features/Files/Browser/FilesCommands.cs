@@ -3,6 +3,7 @@ using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Selection;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
+using AuraDock.UseCases.Common.Text;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
@@ -22,6 +23,13 @@ internal sealed class FilesCommands(Window window, FilesViewModel viewModel, Fil
         if (dialog.ShowDialog() != true) return;
         var address = LocationPath.Normalize(dialog.Value);
         GoTo(address.StartsWith(@"\\", StringComparison.Ordinal) ? address : $@"\\{address}");
+    }
+
+    // Nothing when the person gives up.
+    public NamePattern? AskPattern(IReadOnlyList<string> names)
+    {
+        var dialog = new PatternWindow(names, theme) { Owner = window };
+        return dialog.ShowDialog() == true ? dialog.Pattern : null;
     }
 
     public async void SignIn()

@@ -6,6 +6,7 @@ using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Desktop.Features.Files.Previews;
 using AuraDock.Desktop.Features.Files.Renaming;
+using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Theming;
@@ -50,6 +51,12 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void CreateFolder() => ChangeFolder(() => services.Changes.CreateFolder(folder.CurrentPath, T("New folder")));
 
     public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
+
+    public IReadOnlyList<FileItem> FindTemplates() => services.Templates.GetTemplates();
+
+    public void CreateFromTemplate(FileItem template) => ChangeFolder(() => services.Changes.CreateFromTemplate(template.FullPath, folder.CurrentPath));
+
+    public void OpenTemplates() => Run(() => folder.Visit(services.Templates.Prepare()));
 
     public void CreateShortcut(FileItemViewModel item) => Change(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.GetFolder([item])));
 

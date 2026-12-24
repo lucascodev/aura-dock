@@ -168,6 +168,8 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl` with `+`, `-` or the wheel | Larger or smaller icons |
 | `Ctrl+0` | Normal size of the icons |
 | `Ctrl+H` | Show hidden files |
+| `Ctrl+S` | Select by pattern, such as `*.jpg` |
+| `Ctrl+Shift+I` | Invert the selection |
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
 | `F2` | Rename what is selected, one item or several |
@@ -192,6 +194,20 @@ The button **Choose the view** changes how the items appear, and the button **So
 Right-click one or more items and choose the colors. An item can have several. The tags in use appear in the sidebar, and a click on one shows everything that has it, wherever it is.
 
 The tags stay in a list of Aura Dock, and the files are not changed. They follow what is copied, moved, renamed, deleted or undone in Aura Dock. An item that is moved or renamed in the Explorer loses its tags.
+
+### Select by pattern
+
+`Ctrl+S` selects the items whose names follow a pattern. The window shows how many there are while you type.
+
+- `*` replaces any text, and `?` a single letter: `*.jpg` finds the JPG pictures, and `trip?.png` finds `trip1.png`.
+- Use `;` between several patterns, such as `*.jpg; *.png`.
+- Without `*` or `?`, a piece of the name is enough. Capital letters and accents make no difference.
+
+### Documents from templates
+
+Right-click the empty space of a folder, or the desktop, and choose **New from template…**. The list shows the files of the templates folder of Windows, and the chosen one is copied to the folder with its name and the date of today.
+
+To add templates, choose **Add templates…**, or **Open the templates folder** when there are some already, and put there the files that you use as a start: a letter, a spreadsheet, a page.
 
 ### Two folders and panels
 

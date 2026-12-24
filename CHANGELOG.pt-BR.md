@@ -14,6 +14,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Colunas e galeria no gerenciador de arquivos, além de ícones e lista, com `Ctrl+1` a `Ctrl+4`. Nas colunas, cada pasta abre ao lado da anterior. Na galeria, uma prévia grande fica acima dos outros arquivos.
 - Grupos por tipo, data ou tamanho no gerenciador de arquivos. A visualização e os grupos ficam guardados para a próxima vez.
 - Etiquetas coloridas para arquivos e pastas, com `Alt+1` a `Alt+7` ou pelo menu, e uma seção para elas na barra lateral.
+- Seleção por padrão no gerenciador de arquivos com `Ctrl+S`, como `*.jpg`, e `Ctrl+Shift+I` para inverter a seleção.
+- Novos documentos a partir dos arquivos da sua pasta de modelos, no gerenciador de arquivos e na área de trabalho.
 
 ### Corrigido
 

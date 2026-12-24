@@ -168,6 +168,8 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
 | `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
+| `Ctrl+S` | Selecionar por padrão, como `*.jpg` |
+| `Ctrl+Shift+I` | Inverter a seleção |
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
 | `F2` | Renomear o que está selecionado, um item ou vários |
@@ -192,6 +194,20 @@ O botão **Escolher a visualização** muda como os itens aparecem, e o botão *
 Clique com o botão direito em um ou mais itens e escolha as cores. Um item pode ter várias. As etiquetas em uso aparecem na barra lateral, e um clique em uma delas mostra tudo que a tem, esteja onde estiver.
 
 As etiquetas ficam em uma lista do Aura Dock, e os arquivos não são alterados. Elas acompanham o que é copiado, movido, renomeado, excluído ou desfeito no Aura Dock. Um item movido ou renomeado no Explorador perde as etiquetas.
+
+### Selecionar por padrão
+
+`Ctrl+S` seleciona os itens com nomes que seguem um padrão. A janela mostra quantos são enquanto você digita.
+
+- `*` vale por qualquer texto, e `?` por uma letra só: `*.jpg` encontra as imagens JPG, e `viagem?.png` encontra `viagem1.png`.
+- Use `;` entre vários padrões, como `*.jpg; *.png`.
+- Sem `*` nem `?`, basta um pedaço do nome. Maiúsculas e acentos não fazem diferença.
+
+### Documentos a partir de modelos
+
+Clique com o botão direito no espaço vazio de uma pasta, ou na área de trabalho, e escolha **Novo a partir de um modelo…**. A lista mostra os arquivos da pasta de modelos do Windows, e o escolhido é copiado para a pasta com o nome dele e a data de hoje.
+
+Para adicionar modelos, escolha **Adicionar modelos…**, ou **Abrir a pasta de modelos** quando já houver algum, e coloque ali os arquivos que você usa como ponto de partida: uma carta, uma planilha, uma página.
 
 ### Duas pastas e painéis
 
