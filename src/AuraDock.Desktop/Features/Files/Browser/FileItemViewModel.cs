@@ -44,6 +44,9 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Size)));
     }
 
+    // Kept so that scrolling back does not read the file again.
+    public ImageSource? Thumbnail { get; set; }
+
     public IReadOnlyList<TagColor> Tags
     {
         get => tags;

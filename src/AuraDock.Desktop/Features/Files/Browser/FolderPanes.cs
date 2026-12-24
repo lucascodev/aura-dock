@@ -54,7 +54,7 @@ internal sealed class FolderPanes : Grid
     private void Split()
     {
         var view = Add(Active.ViewModel.CurrentPath);
-        if (!Active.IsGrid) view.ToggleLayout();
+        view.SetLayout(Active.Layout);
         Arrange();
         Activate(view);
     }

@@ -40,11 +40,13 @@ public sealed class JsonFolderViewRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void RemembersTheGroups()
+    public void RemembersTheLayoutAndTheGroups()
     {
-        repository.Save(new FolderViewSettings { Grouping = FileGrouping.Modified });
+        repository.Save(new FolderViewSettings { Layout = FolderLayout.Gallery, Grouping = FileGrouping.Modified });
 
-        Assert.Equal(FileGrouping.Modified, repository.Load().Grouping);
+        var settings = repository.Load();
+        Assert.Equal(FolderLayout.Gallery, settings.Layout);
+        Assert.Equal(FileGrouping.Modified, settings.Grouping);
     }
 
     [Fact]
