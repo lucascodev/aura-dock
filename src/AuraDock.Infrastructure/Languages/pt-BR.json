@@ -1348,5 +1348,8 @@
   "\\\\server\\folder": "\\\\servidor\\pasta",
   "Pictures|*.jpg;*.jpeg;*.png;*.bmp": "Imagens|*.jpg;*.jpeg;*.png;*.bmp",
   "None.": "Nenhum.",
-  "Monday": "Segunda-feira"
+  "Monday": "Segunda-feira",
+  "The item is no longer there.": "O item não está mais lá.",
+  "\"{0}\" could not be renamed, so nothing was changed.\n\n{1}": "\"{0}\" não pôde ser renomeado, então nada foi alterado.\n\n{1}",
+  "\"{0}\" could not be renamed, and some of the others could not go back to their names.\n\n{1}": "\"{0}\" não pôde ser renomeado, e alguns dos outros não puderam voltar aos nomes de antes.\n\n{1}"
 }
