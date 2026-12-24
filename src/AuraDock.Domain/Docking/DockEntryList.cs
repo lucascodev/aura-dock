@@ -21,6 +21,14 @@ public static class DockEntryList
     public static IReadOnlyList<DockEntry> MoveLauncherToEnd(IReadOnlyList<DockEntry> entries) =>
         [.. entries.Where(entry => entry.Kind != DockEntryKind.StartMenu), .. entries.Where(entry => entry.Kind == DockEntryKind.StartMenu)];
 
+    public static IReadOnlyList<DockEntry> MoveLauncherToStart(IReadOnlyList<DockEntry> entries) =>
+        [.. entries.Where(entry => entry.Kind == DockEntryKind.StartMenu), .. entries.Where(entry => entry.Kind != DockEntryKind.StartMenu)];
+
+    // The apps are counted from one, without the menu, the trash and the minimized windows.
+    public static DockEntry? FindApp(IReadOnlyList<DockEntry> entries, int position) => entries
+        .Where(entry => entry.Kind is DockEntryKind.App or DockEntryKind.Files or DockEntryKind.Settings or DockEntryKind.Terminal)
+        .ElementAtOrDefault(position - 1);
+
     private static void AddGroup(List<DockEntry> result, IReadOnlyList<DockEntry> group)
     {
         if (group.Count == 0) return;

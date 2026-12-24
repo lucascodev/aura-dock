@@ -1,3 +1,4 @@
 namespace AuraDock.Domain.Theming.Launcher;
 
-public enum LauncherLayout { FullScreen, Panel, List }
+// Menu opens over the corner of the dock, with the categories beside the apps.
+public enum LauncherLayout { FullScreen, Panel, List, Menu }

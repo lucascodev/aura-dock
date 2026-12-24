@@ -1371,5 +1371,8 @@
   "{0} names will change. The extension of the files is kept.": "{0} nomes vão mudar. A extensão dos arquivos é mantida.",
   "The item is no longer there.": "O item não está mais lá.",
   "\"{0}\" could not be renamed, so nothing was changed.\n\n{1}": "\"{0}\" não pôde ser renomeado, então nada foi alterado.\n\n{1}",
-  "\"{0}\" could not be renamed, and some of the others could not go back to their names.\n\n{1}": "\"{0}\" não pôde ser renomeado, e alguns dos outros não puderam voltar aos nomes de antes.\n\n{1}"
+  "\"{0}\" could not be renamed, and some of the others could not go back to their names.\n\n{1}": "\"{0}\" não pôde ser renomeado, e alguns dos outros não puderam voltar aos nomes de antes.\n\n{1}",
+  "KDE light": "KDE claro",
+  "KDE dark": "KDE escuro",
+  "Attached panel": "Painel encostado"
 }

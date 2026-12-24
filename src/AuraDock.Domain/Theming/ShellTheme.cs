@@ -1,4 +1,5 @@
 using AuraDock.Domain.Theming.Docking;
+using AuraDock.Domain.Theming.Input;
 using AuraDock.Domain.Theming.Launcher;
 using AuraDock.Domain.Theming.Panels;
 using AuraDock.Domain.Theming.TopBar;
@@ -21,9 +22,18 @@ public sealed record ShellTheme
     public DesktopTheme Desktop { get; init; } = new();
     public FilesTheme Files { get; init; } = new();
     public ShortcutTheme Shortcuts { get; init; } = new();
+    public MouseTheme Mouse { get; init; } = new();
+
+    // Without a dock at the bottom to join, the bar goes back to the top.
+    public bool HasPanel => TopBar.Placement == BarPlacement.WithDock && Dock.Position == DockPosition.Bottom;
 
     public bool FillsSide => Dock.Position != DockPosition.Bottom
-        && (Dock.SideShape == DockSideShape.WholeSide || (Dock.SideShape == DockSideShape.Automatic && Style == ShellStyle.Gnome));
+        && (Dock.SideShape == DockSideShape.WholeSide || (Dock.SideShape == DockSideShape.Automatic && Style != ShellStyle.Mac));
+
+    public bool FillsEdge => HasPanel || FillsSide;
+
+    // What the bar takes from the top of the screen.
+    public double BarRoom => HasPanel ? 0 : TopBar.Height;
 
     // A dock that takes the whole side touches the edges, whatever was chosen for the floating one.
     public ShellTheme WithFittedDock() => FillsSide ? this with { Dock = Dock with { EdgeDistance = 0, CornerRadius = 0 } } : this;

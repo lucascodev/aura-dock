@@ -1,3 +1,4 @@
 namespace AuraDock.Domain.Theming.Docking;
 
-public enum IndicatorStyle { Dot, Line, None }
+// Highlight lights up the whole place of the app, and more when it is the one in use.
+public enum IndicatorStyle { Dot, Line, None, Highlight }

@@ -10,13 +10,25 @@ namespace AuraDock.Domain.Theming.Presets;
 public static class ThemePresets
 {
     // The first one is the default of the style.
-    public static IReadOnlyList<ThemePreset> Get(ShellStyle style) => style == ShellStyle.Gnome ? Gnome : Mac;
+    public static IReadOnlyList<ThemePreset> Get(ShellStyle style) => style switch
+    {
+        ShellStyle.Gnome => Gnome,
+        ShellStyle.Kde => Kde,
+        _ => Mac
+    };
 
     private static IReadOnlyList<ThemePreset> Gnome { get; } =
     [
         new(T("GNOME dark"), GnomePresets.CreateDark()),
         new(T("GNOME light"), GnomePresets.CreateLight()),
         new(T("Side dock"), GnomePresets.CreateSideDock())
+    ];
+
+    private static IReadOnlyList<ThemePreset> Kde { get; } =
+    [
+        new(T("KDE light"), KdePresets.CreateLight()),
+        new(T("KDE dark"), KdePresets.CreateDark()),
+        new(T("Attached panel"), KdePresets.CreateAttached())
     ];
 
     private static IReadOnlyList<ThemePreset> Mac { get; } =
@@ -53,7 +65,7 @@ public static class ThemePresets
     {
         Dock = new DockTheme { IconSize = 34, MagnifiedSize = 56, IconSpacing = 2, CornerRadius = 12, EdgeDistance = 2 },
         TopBar = new TopBarTheme { Height = 24, FontSize = 12 },
-        Launcher = new LauncherTheme { Layout = LauncherLayout.Panel, Columns = 5, IconSize = 52 },
+        Launcher = new LauncherTheme { IconSize = 52 },
         Files = new FilesTheme { IconSize = 52 }
     };
 
