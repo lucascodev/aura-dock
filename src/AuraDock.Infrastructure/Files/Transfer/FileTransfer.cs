@@ -1,25 +1,26 @@
 using System.IO.Compression;
+using AuraDock.Infrastructure.Common.Processes;
 using AuraDock.UseCases.Files.Transfer;
 
 namespace AuraDock.Infrastructure.Files.Transfer;
 
 public sealed class FileTransfer : IFileTransfer
 {
-    public void Copy(IReadOnlyList<string> paths, string destination)
+    public Task CopyAsync(IReadOnlyList<string> paths, string destination)
     {
         var isSameFolder = paths.Any(path => IsInside(path, destination));
         var flags = ShellFileOperation.AllowUndo | (isSameFolder ? ShellFileOperation.RenameOnCollision : 0);
-        ShellFileOperation.Run(ShellFileOperation.Copy, paths, destination, (ushort)flags);
+        return RunAsync(ShellFileOperation.Copy, paths, destination, (ushort)flags);
     }
 
-    public void Move(IReadOnlyList<string> paths, string destination)
+    public Task MoveAsync(IReadOnlyList<string> paths, string destination)
     {
         var moved = paths.Where(path => !IsInside(path, destination)).ToList();
-        if (moved.Count > 0) ShellFileOperation.Run(ShellFileOperation.Move, moved, destination, ShellFileOperation.AllowUndo);
+        return moved.Count > 0 ? RunAsync(ShellFileOperation.Move, moved, destination, ShellFileOperation.AllowUndo) : Task.CompletedTask;
     }
 
     // Without the no-confirmation flag, Windows itself asks before erasing.
-    public void DeletePermanently(IReadOnlyList<string> paths) => ShellFileOperation.Run(ShellFileOperation.Delete, paths, null, 0);
+    public Task DeletePermanentlyAsync(IReadOnlyList<string> paths) => RunAsync(ShellFileOperation.Delete, paths, null, 0);
 
     public Task CompressAsync(IReadOnlyList<string> paths, string destination) => Task.Run(() =>
     {
@@ -42,6 +43,10 @@ public sealed class FileTransfer : IFileTransfer
             throw new IOException(T("The compressed file is damaged or uses an unsupported format."), exception);
         }
     });
+
+    // Closing Aura Dock in the middle would leave half of a file behind, so the program waits for the end.
+    private static Task RunAsync(uint function, IReadOnlyList<string> paths, string? destination, ushort flags) =>
+        StaThread.RunAsync(() => ShellFileOperation.Run(function, paths, destination, flags), true);
 
     private static void AddEntry(ZipArchive archive, string path)
     {

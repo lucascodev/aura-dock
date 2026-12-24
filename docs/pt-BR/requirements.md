@@ -28,6 +28,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS, do GNOME ou do KDE, sem instal
 | F14 | Mudar o visual e desfazer cada mudança |
 | F15 | Procurar versão nova, instalar quando confirmado e abrir de novo |
 | F16 | Mostrar a interface no idioma do Windows, ou em outro que a pessoa escolher |
+| F17 | Mostrar o progresso das transferências de arquivos do Windows, e pausar ou cancelar |
 
 ## Com que qualidade
 

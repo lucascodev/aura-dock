@@ -44,7 +44,7 @@ public static class ThemePresets
 
     public static ShellTheme Apply(ThemePreset preset, ShellTheme current) => preset.Theme with
     {
-        Files = preset.Theme.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden }
+        Files = preset.Theme.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden, ShowTransfers = current.Files.ShowTransfers }
     };
 
     private static ShellTheme CreateClassic() => new()
