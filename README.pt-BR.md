@@ -77,6 +77,18 @@ Para fechar essa versão por comando, rode `.\app\AuraDock.exe --quit`.
 | [Avisos](NOTICE.pt-BR.md) | Marcas, inspiração e licenças |
 | [Mudanças](CHANGELOG.pt-BR.md) | O que há de novo em cada versão |
 
+## Próximos passos
+
+O que vem a seguir, sem datas. A ordem pode mudar conforme o que as pessoas pedirem.
+
+- [ ] Dock e barra superior em todas as telas
+- [ ] Instalador assinado
+- [ ] Instalar e atualizar pelo winget
+- [ ] Mais idiomas
+- [ ] Renomear vários arquivos de uma vez
+
+Faltou algo? [Mande uma ideia](https://github.com/lucascodev/aura-dock/issues/new/choose).
+
 ## Apoie o projeto
 
 - Deixe uma [estrela](https://github.com/lucascodev/aura-dock). Ela ajuda outras pessoas a achar o Aura Dock.

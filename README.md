@@ -77,6 +77,18 @@ To close this version by command, run `.\app\AuraDock.exe --quit`.
 | [Notices](NOTICE.md) | Trademarks, inspiration and licenses |
 | [Changes](CHANGELOG.md) | What is new in each version |
 
+## Roadmap
+
+What comes next, without dates. The order can change with what people ask for.
+
+- [ ] Dock and top bar on every screen
+- [ ] Signed installer
+- [ ] Install and update with winget
+- [ ] More languages
+- [ ] Rename several files at once
+
+Missing something? [Send an idea](https://github.com/lucascodev/aura-dock/issues/new/choose).
+
 ## Support the project
 
 - Leave a [star](https://github.com/lucascodev/aura-dock). It helps other people find Aura Dock.
