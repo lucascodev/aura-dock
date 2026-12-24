@@ -53,6 +53,16 @@ internal sealed class SearchBox : Border
     public event Action<string>? QueryChanged;
     public event Action? Submitted;
 
+    // For a panel, where the search is the header.
+    public void FillWidth(double cornerRadius)
+    {
+        const double tallestRadius = 18;
+        Width = double.NaN;
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        CornerRadius = new CornerRadius(Math.Min(tallestRadius, cornerRadius));
+        Margin = new Thickness(0, 0, 0, 14);
+    }
+
     public void FocusInput() => input.Focus();
 
     private void OnTextChanged()

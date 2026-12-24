@@ -12,18 +12,20 @@ internal static class WindowControls
 {
     private const double ButtonRoom = 32;
     private const double HeaderHeight = 52;
-    private static readonly string[] Glyphs = ["M0,0 L8,8 M8,0 L0,8", "M0,7 L8,7", "M0.5,0.5 H7.5 V7.5 H0.5 Z"];
+    private static readonly string[] Symbols = ["M0,0 L8,8 M8,0 L0,8", "M0,7 L8,7", "M0.5,0.5 H7.5 V7.5 H0.5 Z"];
+    private static readonly string[] Arrows = ["M0,0 L8,8 M8,0 L0,8", "M0,2 L4,6 L8,2", "M0,6 L4,2 L8,6"];
 
     // The buttons come in the order close, minimize and zoom.
     public static bool UseSymbols(Panel buttons, ShellTheme theme)
     {
-        if (theme.Header.Buttons != WindowButtonStyle.Symbols) return false;
+        if (theme.Header.Buttons == WindowButtonStyle.Colors) return false;
+        var isBare = theme.Header.Buttons == WindowButtonStyle.Arrows;
         var ordered = buttons.Children.OfType<Button>().ToList();
         buttons.Children.Clear();
         for (var i = ordered.Count - 1; i >= 0; i--)
         {
-            ordered[i].Style = (Style)Application.Current.FindResource("SymbolWindowButton");
-            ordered[i].Content = CreateGlyph(i);
+            ordered[i].Style = (Style)Application.Current.FindResource(isBare ? "ArrowWindowButton" : "SymbolWindowButton");
+            ordered[i].Content = CreateGlyph((isBare ? Arrows : Symbols)[i]);
             buttons.Children.Add(ordered[i]);
         }
         buttons.Margin = new Thickness(8, 0, 10, 0);
@@ -44,9 +46,9 @@ internal static class WindowControls
         toolbar.Padding = new Thickness(0, 0, (buttons.Children.Count * ButtonRoom) + 6, 0);
     }
 
-    private static Path CreateGlyph(int index)
+    private static Path CreateGlyph(string shape)
     {
-        var glyph = new Path { Data = Geometry.Parse(Glyphs[index]), StrokeThickness = 1.5, Width = 8, Height = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var glyph = new Path { Data = Geometry.Parse(shape), StrokeThickness = 1.5, Width = 8, Height = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         glyph.SetResourceReference(Shape.StrokeProperty, "Ink");
         return glyph;
     }

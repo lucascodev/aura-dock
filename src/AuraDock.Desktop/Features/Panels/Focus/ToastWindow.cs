@@ -7,6 +7,7 @@ using AuraDock.Desktop.Common.Animations;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Popups;
 using AuraDock.Desktop.Common.Windowing;
+using AuraDock.Domain.Theming.TopBar;
 using AuraDock.Domain.Theming;
 
 namespace AuraDock.Desktop.Features.Panels.Focus;
@@ -35,8 +36,10 @@ internal sealed class ToastWindow : Window
         Content = surface;
 
         surface.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Left = SystemParameters.PrimaryScreenWidth - surface.DesiredSize.Width;
-        Top = theme.TopBar.Height;
+        var room = SystemParameters.PrimaryScreenWidth - surface.DesiredSize.Width;
+        // Messages appear under the clock when it is in the center.
+        Left = theme.TopBar.Clock == ClockPlacement.Center && !theme.HasPanel ? room / 2 : room;
+        Top = theme.HasPanel ? SystemParameters.PrimaryScreenHeight - theme.Dock.Thickness - (2 * theme.Dock.EdgeDistance) - surface.DesiredSize.Height : theme.BarRoom;
         MouseLeftButtonUp += (_, _) =>
         {
             Close();

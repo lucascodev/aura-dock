@@ -68,19 +68,20 @@ public partial class HeaderWindow : Window
         UpdateTitleVisibility();
     }
 
-    private bool UsesSymbols => buttonStyle == WindowButtonStyle.Symbols;
+    private bool UsesSymbols => buttonStyle != WindowButtonStyle.Colors;
 
     private void UseButtons(WindowButtonStyle style)
     {
+        var hasChanged = style != buttonStyle;
+        buttonStyle = style;
         UpdateSymbolColors(background);
         if (header is null) Resources["SymbolSize"] = LargestSymbol;
-        if (style == buttonStyle) return;
-        buttonStyle = style;
+        if (!hasChanged) return;
         foreach (var (button, name) in new[] { (CloseButton, "Close"), (MinimizeButton, "Minimize"), (ZoomButton, "Zoom") })
         {
             button.ClearValue(WidthProperty);
             button.Style = (Style)Resources[UsesSymbols ? "HeaderSymbol" : "HeaderButton"];
-            button.Tag = Resources[name + (UsesSymbols ? "Symbol" : "Glyph")];
+            button.Tag = Resources[name + style switch { WindowButtonStyle.Symbols => "Symbol", WindowButtonStyle.Arrows => "Arrow", _ => "Glyph" }];
         }
         TitleText.Margin = new Thickness(UsesSymbols ? SymbolTitleRoom : TitleRoom, 0, UsesSymbols ? SymbolTitleRoom : TitleRoom, 0);
         if (header is not null) Arrange(header);
@@ -95,7 +96,8 @@ public partial class HeaderWindow : Window
     {
         var ink = behind.Length > 0 && RgbColor.FromHex(behind).Luminance > LightLuminance ? "#1E1E22" : "#FFFFFF";
         Resources["SymbolInk"] = ThemeColors.ToBrush(ink);
-        Resources["SymbolFill"] = behind.Length > 0 ? ThemeColors.ToBrush(ink, 0.12) : ThemeColors.ToBrush("#4A4A50");
+        var fill = buttonStyle == WindowButtonStyle.Arrows ? 0 : 0.12;
+        Resources["SymbolFill"] = behind.Length > 0 ? ThemeColors.ToBrush(ink, fill) : ThemeColors.ToBrush("#4A4A50");
         Resources["SymbolHover"] = behind.Length > 0 ? ThemeColors.ToBrush(ink, 0.24) : ThemeColors.ToBrush("#66666D");
     }
 
