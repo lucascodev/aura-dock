@@ -4,9 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.1.0] - 2026-12-23
 
-Primeira versão pública, prevista como 0.1.0.
+Primeira versão pública.
 
 ### Adicionado
 

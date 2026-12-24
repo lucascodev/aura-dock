@@ -27,18 +27,17 @@ A dock, top bar, menus, panels, file manager, terminal and settings for Windows 
 
 Everything goes back to normal when it closes. It does not replace or change files of Windows.
 
-## Version
+## Install
 
-The first version, 0.1.0, is being prepared and has no download yet. Until then, build it with the steps below. What changes in each one is in [Changes](CHANGELOG.md), and the downloads will be in [Releases](https://github.com/lucascodev/aura-dock/releases).
+1. Download the file that ends in `setup.exe` from the [latest version](https://github.com/lucascodev/aura-dock/releases/latest). It needs Windows 11, 64-bit.
+2. Open it and choose the language of the installer. It does not ask for administrator, and .NET comes with it.
+3. If Windows shows a blue warning, choose **More info** > **Run anyway**. It appears because the program is not signed yet. [Releases](docs/en/releasing.md#signature) explains how to confirm that the file was built from this code.
 
-## Requirements
+To close it, right-click the dock and choose **Fechar o dock**. How to update and remove it is in the [User guide](docs/en/user-guide.md#install-and-remove), and what is new in each version is in [Changes](CHANGELOG.md).
 
-- Windows 11, 64-bit
-- [.NET 10 SDK](https://dotnet.microsoft.com/download), only to build it
+## Build it yourself
 
-## Build and open
-
-In the folder of the project:
+It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). In the folder of the project:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
@@ -46,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
 
 The script closes the open version, builds into `app\`, creates a shortcut on the desktop and opens the dock. Run it as an ordinary user: Aura Dock refuses to open as administrator.
 
-To close it, right-click the dock and choose **Fechar o dock**, or run `.\app\AuraDock.exe --quit`.
+To close this version by command, run `.\app\AuraDock.exe --quit`.
 
 ## Documents
 
