@@ -17,7 +17,7 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public FileItem Item { get; } = item;
+    public FileItem Item { get; private set; } = item;
     // Shortcut extensions are noise for the reader, but renaming must keep them.
     public string HiddenExtension => !Item.IsFolder && Path.GetExtension(Item.Name).ToLowerInvariant() is ".lnk" or ".url" ? Path.GetExtension(Item.Name) : "";
     public string Name => Item.Name[..^HiddenExtension.Length];
@@ -35,6 +35,13 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     {
         IconSize = FolderZoom.GetIconSize(normalIconSize, value);
         RowIconSize = FolderZoom.GetIconSize(NormalRowIconSize, value);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+
+    // The same file, with another size or date.
+    public void Update(FileItem updated)
+    {
+        Item = updated;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
 

@@ -70,6 +70,13 @@ public static class LocationPath
         return trail;
     }
 
+    // The folders from one that is above to the path. Only the path, when it is somewhere else.
+    public static IReadOnlyList<string> GetTrail(string from, string path)
+    {
+        var trail = GetTrail(path).SkipWhile(folder => !Same(folder, from)).ToList();
+        return trail.Count > 0 ? trail : [path];
+    }
+
     public static (string Distribution, string Path) ToLinux(string path)
     {
         var parts = Trim(path)[(Linux.Length + 1)..].Split(Separator, 2);

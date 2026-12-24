@@ -14,12 +14,15 @@ namespace AuraDock.Desktop.Features.Files.Browser;
 public partial class FolderView : UserControl
 {
     private const double IdleOpacity = 0.55;
+    // Room for the preview of a file beside its column.
+    private const double SpaceAfterColumns = 240;
 
     private readonly ItemShortcuts shortcuts;
     private readonly Action<IReadOnlyList<MenuEntry>, Point> showMenu;
     private readonly LargePreview preview;
-    private readonly GroupStyle[] groupStyles;
-    private Point? pressedAt;
+    private readonly ColumnsView columns;
+    private readonly GroupStyle groupStyle;
+    private FolderLayout shownLayout = FolderLayout.Icons;
 
     internal FolderView(FilesViewModel viewModel, FilesCommands commands, IFileTools tools, Action<IReadOnlyList<MenuEntry>, Point> showMenu)
     {
@@ -30,24 +33,23 @@ public partial class FolderView : UserControl
         shortcuts = new ItemShortcuts(commands);
         InitializeComponent();
         DataContext = viewModel;
-        preview = new LargePreview(tools);
-        PreviewArea.Content = preview;
-        groupStyles = [.. ItemsList.GroupStyle];
-        viewModel.PropertyChanged += (_, _) => SelectForPreview();
+        groupStyle = ItemsList.GroupStyle[0];
+        PreviewArea.Content = preview = new LargePreview(tools);
+        ColumnsArea.Content = columns = new ColumnsView(viewModel, commands, CreateColumn);
 
         CloseSideButton.Click += (_, _) => CloseRequested?.Invoke();
-        ItemsList.SelectionChanged += OnSelectionChanged;
-        ItemsList.PreviewMouseWheel += OnWheel;
         SignInButton.Click += (_, _) => commands.SignIn();
         NameHeader.Click += (_, _) => viewModel.SortBy(FileSort.Name);
         ModifiedHeader.Click += (_, _) => viewModel.SortBy(FileSort.Modified);
         SizeHeader.Click += (_, _) => viewModel.SortBy(FileSort.Size);
+        ItemsList.SelectionChanged += (_, _) => OnSelectionChanged();
         ItemsList.MouseDoubleClick += OnDoubleClicked;
-        ItemsList.MouseRightButtonUp += OnRightClicked;
-        ItemsList.PreviewMouseDown += OnPressed;
-        ItemsList.PreviewMouseLeftButtonUp += (_, _) => pressedAt = null;
-        ItemsList.PreviewMouseMove += OnMouseMove;
-        ItemsList.Drop += OnDropped;
+        ItemsList.PreviewMouseWheel += OnWheel;
+        new ItemsMouse(ItemsList, viewModel, commands, () => viewModel.CurrentPath).MenuRequested += ShowMenu;
+        columns.SelectionChanged += OnSelectionChanged;
+        columns.MenuRequested += ShowMenu;
+        Body.SizeChanged += (_, _) => columns.MaxWidth = Math.Max(FolderColumn.ColumnWidth, Body.ActualWidth - SpaceAfterColumns);
+        viewModel.PropertyChanged += (_, _) => UpdateLayoutOfFolder();
     }
 
     // The person closed this side of the window.
@@ -59,96 +61,26 @@ public partial class FolderView : UserControl
     internal FilesViewModel ViewModel { get; }
     internal FilesCommands Commands { get; }
     internal FilesMenu Menu { get; }
+    internal IReadOnlyList<FileItemViewModel> Selection => ItemSelection.Get(ActiveList);
 
-    // In the order of the screen, and not in the one of the clicks, because renaming numbers the items.
-    internal IReadOnlyList<FileItemViewModel> Selection
+    private ListBox ActiveList => shownLayout == FolderLayout.Columns && columns.List is { } list ? list : ItemsList;
+
+    public void FocusItems()
     {
-        get
-        {
-            var selected = ItemsList.SelectedItems.Cast<FileItemViewModel>().ToHashSet();
-            return ViewModel.Items.Where(selected.Contains).ToList();
-        }
+        if (shownLayout == FolderLayout.Columns) columns.FocusActive();
+        else ItemsList.Focus();
     }
 
-    public void FocusItems() => ItemsList.Focus();
+    public void SelectAll() => ActiveList.SelectAll();
 
-    public void SelectAll() => ItemsList.SelectAll();
-
-    public void InvertSelection()
-    {
-        var selected = Selection.ToHashSet();
-        ItemsList.UnselectAll();
-        foreach (var item in ViewModel.Items.Where(item => !selected.Contains(item))) ItemsList.SelectedItems.Add(item);
-    }
+    public void InvertSelection() => ItemSelection.Invert(ActiveList);
 
     public void SetLayout(FolderLayout layout)
     {
         if (layout == Layout) return;
         Layout = layout;
-        var (item, panel) = layout switch
-        {
-            FolderLayout.List => ("ListItem", "ListPanel"),
-            FolderLayout.Gallery => ("GalleryItem", "GalleryPanel"),
-            _ => ("GridItem", "GridPanel")
-        };
-        ItemsList.ItemTemplate = (DataTemplate)FindResource(item);
-        ItemsList.ItemsPanel = (ItemsPanelTemplate)FindResource(panel);
-        ListHeader.Visibility = layout == FolderLayout.List ? Visibility.Visible : Visibility.Collapsed;
-        ArrangeGallery(layout == FolderLayout.Gallery);
-    }
-
-    // The files go to one line at the bottom, below the one in use.
-    private void ArrangeGallery(bool isGallery)
-    {
-        PreviewArea.Visibility = isGallery ? Visibility.Visible : Visibility.Collapsed;
-        PreviewRow.Height = isGallery ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        ItemsRow.Height = isGallery ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
-        ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
-        ScrollViewer.SetVerticalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
-        // Without a style for them, the list does not show the titles of the groups, which have no place in one line.
-        ItemsList.GroupStyle.Clear();
-        if (!isGallery) foreach (var style in groupStyles) ItemsList.GroupStyle.Add(style);
-        preview.Clear();
-        SelectForPreview();
-        UpdatePreview();
-    }
-
-    // The gallery always shows one of the files.
-    private void SelectForPreview()
-    {
-        if (Layout == FolderLayout.Gallery && ItemsList is { SelectedItem: null, Items.Count: > 0 }) ItemsList.SelectedIndex = 0;
-    }
-
-    private void UpdatePreview()
-    {
-        if (Layout != FolderLayout.Gallery) return;
-        if (ItemsList.SelectedItem is FileItemViewModel item) preview.Show(item);
-        else preview.Clear();
-    }
-
-    private void OnSelectionChanged(object sender, SelectionChangedEventArgs arguments)
-    {
-        UpdatePreview();
-        SelectionChanged?.Invoke();
-    }
-
-    // The wheel of most mice only goes up and down.
-    private void OnWheel(object sender, MouseWheelEventArgs arguments)
-    {
-        if (Layout != FolderLayout.Gallery || Keyboard.Modifiers != ModifierKeys.None || FindScroll(ItemsList) is not { } scroll) return;
-        arguments.Handled = true;
-        if (arguments.Delta > 0) scroll.LineLeft();
-        else scroll.LineRight();
-    }
-
-    private static ScrollViewer? FindScroll(DependencyObject parent)
-    {
-        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, index);
-            if ((child as ScrollViewer ?? FindScroll(child)) is { } found) return found;
-        }
-        return null;
+        ViewModel.UsesColumns = layout == FolderLayout.Columns;
+        UpdateLayoutOfFolder();
     }
 
     // With two folders in the window, each one tells its name and whether the commands act on it.
@@ -173,6 +105,8 @@ public partial class FolderView : UserControl
         {
             case Key.Back: ViewModel.GoBack(); return true;
             case Key.F5: ViewModel.Load(); return true;
+            case Key.Right when shownLayout == FolderLayout.Columns: columns.GoRight(); return true;
+            case Key.Left when shownLayout == FolderLayout.Columns: columns.GoLeft(); return true;
             default: return false;
         }
     }
@@ -199,47 +133,96 @@ public partial class FolderView : UserControl
         }
     }
 
+    private void UpdateLayoutOfFolder()
+    {
+        // What was found comes from many folders, and has no place in the columns.
+        var layout = Layout == FolderLayout.Columns && ViewModel.IsShowingSearch ? FolderLayout.List : Layout;
+        if (layout != shownLayout)
+        {
+            shownLayout = layout;
+            ApplyLayout();
+        }
+        if (layout == FolderLayout.Columns) columns.Show(ViewModel.Columns);
+        // The gallery always shows one of the files.
+        if (layout == FolderLayout.Gallery && ItemsList is { SelectedItem: null, Items.Count: > 0 }) ItemsList.SelectedIndex = 0;
+        UpdatePreview();
+    }
+
+    private void ApplyLayout()
+    {
+        var isGallery = shownLayout == FolderLayout.Gallery;
+        var isColumns = shownLayout == FolderLayout.Columns;
+        var (item, panel) = shownLayout switch
+        {
+            FolderLayout.List => ("ListItem", "ListPanel"),
+            FolderLayout.Gallery => ("GalleryItem", "GalleryPanel"),
+            _ => ("GridItem", "GridPanel")
+        };
+        ItemsList.ItemTemplate = (DataTemplate)FindResource(item);
+        ItemsList.ItemsPanel = (ItemsPanelTemplate)FindResource(panel);
+        ItemsList.Visibility = isColumns ? Visibility.Collapsed : Visibility.Visible;
+        ListHeader.Visibility = shownLayout == FolderLayout.List ? Visibility.Visible : Visibility.Collapsed;
+        ColumnsArea.Visibility = isColumns ? Visibility.Visible : Visibility.Collapsed;
+        PreviewRow.Height = isGallery || isColumns ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        // An automatic row would let the columns grow without limit, and create every item of a large folder.
+        ItemsRow.Height = shownLayout switch
+        {
+            FolderLayout.Gallery => GridLength.Auto,
+            FolderLayout.Columns => new GridLength(0),
+            _ => new GridLength(1, GridUnitType.Star)
+        };
+        ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
+        ScrollViewer.SetVerticalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
+        // Without a style for them, the list does not show the titles of the groups, which have no place in one line.
+        ItemsList.GroupStyle.Clear();
+        if (!isGallery) ItemsList.GroupStyle.Add(groupStyle);
+        if (!isColumns) columns.Clear();
+    }
+
+    private FolderColumn CreateColumn(FolderList folder) => new(folder, (DataTemplate)FindResource("ColumnItem"), (Style)FindResource("RowContainer"), groupStyle);
+
+    private void UpdatePreview()
+    {
+        var item = shownLayout switch
+        {
+            FolderLayout.Gallery => ItemsList.SelectedItem as FileItemViewModel,
+            FolderLayout.Columns when Selection is [{ Item.IsFolder: false } file] => file,
+            _ => null
+        };
+        PreviewArea.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
+        if (item is null) preview.Clear();
+        else preview.Show(item);
+    }
+
+    private void OnSelectionChanged()
+    {
+        UpdatePreview();
+        SelectionChanged?.Invoke();
+    }
+
+    private void ShowMenu(IReadOnlyList<FileItemViewModel> selection, MouseEventArgs arguments) => showMenu(Menu.Create(selection), arguments.GetPosition(this));
+
     private void OnDoubleClicked(object sender, MouseButtonEventArgs arguments)
     {
-        if (arguments.ChangedButton == MouseButton.Left && FindItem(arguments.OriginalSource) is { } item) Commands.Open(item);
+        if (arguments.ChangedButton == MouseButton.Left && ItemsMouse.FindItem(arguments.OriginalSource) is { } item) Commands.Open(item);
     }
 
-    private void OnPressed(object sender, MouseButtonEventArgs arguments)
+    // The wheel of most mice only goes up and down.
+    private void OnWheel(object sender, MouseWheelEventArgs arguments)
     {
-        var item = FindItem(arguments.OriginalSource);
-        if (arguments.ChangedButton == MouseButton.Left) pressedAt = item is null ? null : arguments.GetPosition(ItemsList);
-        if (arguments.ChangedButton != MouseButton.Middle || item is not { Item.IsFolder: true }) return;
+        if (shownLayout != FolderLayout.Gallery || Keyboard.Modifiers != ModifierKeys.None || FindScroll(ItemsList) is not { } scroll) return;
         arguments.Handled = true;
-        Commands.OpenTab(item.Item.FullPath);
+        if (arguments.Delta > 0) scroll.LineLeft();
+        else scroll.LineRight();
     }
 
-    private void OnRightClicked(object sender, MouseButtonEventArgs arguments)
+    private static ScrollViewer? FindScroll(DependencyObject parent)
     {
-        var item = FindItem(arguments.OriginalSource);
-        if (item is null) ItemsList.UnselectAll();
-        else if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
-        showMenu(Menu.Create(Selection), arguments.GetPosition(this));
-        arguments.Handled = true;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if ((child as ScrollViewer ?? FindScroll(child)) is { } found) return found;
+        }
+        return null;
     }
-
-    private void OnMouseMove(object sender, MouseEventArgs arguments)
-    {
-        if (pressedAt is not { } start || arguments.LeftButton != MouseButtonState.Pressed || Selection.Count == 0) return;
-        var distance = arguments.GetPosition(ItemsList) - start;
-        if (distance.Length < SystemParameters.MinimumHorizontalDragDistance * 2) return;
-        pressedAt = null;
-        var paths = Selection.Where(item => item.CanChange).Select(item => item.Item.FullPath).ToArray();
-        if (paths.Length == 0) return;
-        var data = new DataObject(DataFormats.FileDrop, paths);
-        DragDrop.DoDragDrop(ItemsList, data, DragDropEffects.Copy | DragDropEffects.Move);
-        ViewModel.Refresh();
-    }
-
-    private void OnDropped(object sender, DragEventArgs arguments)
-    {
-        var target = FindItem(arguments.OriginalSource) is { Item.IsFolder: true } folder ? folder.Item.FullPath : ViewModel.CurrentPath;
-        FileDrop.Run(arguments, target, Commands);
-    }
-
-    private static FileItemViewModel? FindItem(object source) => (source as FrameworkElement)?.DataContext as FileItemViewModel;
 }

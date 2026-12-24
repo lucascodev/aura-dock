@@ -42,6 +42,9 @@ internal sealed class DesktopViewModel(ReadDesktop readDesktop, IFileSystem file
 
     public bool IsFavorite(string path) => theme.Files.Favorites.Any(favorite => LocationPath.Same(favorite, path));
 
+    // Some of the items are from the desktop of every user, where only an administrator can write.
+    public string GetFolder(IReadOnlyList<FileItemViewModel> items) => CurrentPath;
+
     public void Visit(string path) => actions.OpenWindow(path);
 
     public void ShowProgress(string? text)

@@ -21,6 +21,14 @@ public sealed class LocationPathTests
     public void UnderstandsWhatIsTyped(string typed, string path) => Assert.Equal(path, LocationPath.Normalize(typed));
 
     [Fact]
+    public void TheWayBeginsInTheGivenFolder()
+    {
+        Assert.Equal([@"C:\a", @"C:\a\b", @"C:\a\b\c"], LocationPath.GetTrail(@"c:\A", @"C:\a\b\c"));
+        Assert.Equal([LocationPath.Computer, @"C:\"], LocationPath.GetTrail(LocationPath.Computer, @"C:\"));
+        Assert.Equal([@"D:\other"], LocationPath.GetTrail(@"C:\a", @"D:\other"));
+    }
+
+    [Fact]
     public void ConvertsFoldersOfLinux() => Assert.Equal(("Ubuntu", "/home/me"), LocationPath.ToLinux(@"\\wsl.localhost\Ubuntu\home\me"));
 
     [Theory]

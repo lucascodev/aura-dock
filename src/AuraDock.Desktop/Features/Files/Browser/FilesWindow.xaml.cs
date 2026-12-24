@@ -241,7 +241,7 @@ public partial class FilesWindow : Window
 
     private void ShowLayoutMenu()
     {
-        string[] names = [T("Icons"), T("List"), T("Gallery")];
+        string[] names = [T("Icons"), T("List"), T("Columns"), T("Gallery")];
         ShowMenuBelow(ViewButton, Enum.GetValues<FolderLayout>().Select((layout, index) => new MenuEntry(names[index], () => ChooseLayout(layout), Folder.Layout == layout ? T("Current") : $"Ctrl+{index + 1}")).ToList());
     }
 
@@ -438,7 +438,7 @@ public partial class FilesWindow : Window
         {
             case (Key.F, ModifierKeys.Control): SearchInput.Focus(); return true;
             case (Key.L, ModifierKeys.Control): ShowAddress(); return true;
-            case (>= Key.D1 and <= Key.D3, ModifierKeys.Control): ChooseLayout((FolderLayout)(key - Key.D1)); return true;
+            case (>= Key.D1 and <= Key.D4, ModifierKeys.Control): ChooseLayout((FolderLayout)(key - Key.D1)); return true;
             default: return false;
         }
     }

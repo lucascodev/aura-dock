@@ -20,6 +20,19 @@
                 <tags:TagDots Tags="{Binding Tags}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
             </Grid>
         </DataTemplate>
+        <DataTemplate x:Key="ColumnItem">
+            <DockPanel ToolTip="{Binding Name}">
+                <Image Source="{Binding Icon}" Width="{Binding RowIconSize}" Height="{Binding RowIconSize}" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock x:Name="Arrow" DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Opacity="0.55" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Hidden" />
+                <tags:TagDots DockPanel.Dock="Right" Tags="{Binding Tags}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Item.IsFolder}" Value="True">
+                    <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
         <DataTemplate x:Key="GridItem">
             <StackPanel Width="{Binding CellWidth}">
                 <Image Source="{Binding Icon}" Width="{Binding IconSize}" Height="{Binding IconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -46,7 +59,7 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="GroupTitle">
-            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="9,10,0,6">
+            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="9,10,0,6" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Style.Triggers>
@@ -96,14 +109,20 @@
             <Button x:Name="ModifiedHeader" Grid.Column="2" Style="{StaticResource TextButton}" Content="{languages:Text 'Modified on'}" FontSize="12" HorizontalContentAlignment="Left" />
             <Button x:Name="SizeHeader" Grid.Column="3" Style="{StaticResource TextButton}" Content="{languages:Text Size}" FontSize="12" HorizontalContentAlignment="Right" />
         </Grid>
-        <Grid>
+        <Grid x:Name="Body">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition x:Name="PreviewRow" Height="0" />
                 <RowDefinition x:Name="ItemsRow" />
             </Grid.RowDefinitions>
-            <ContentControl x:Name="PreviewArea" Focusable="False" Visibility="Collapsed" />
+            <ContentControl x:Name="ColumnsArea" Grid.RowSpan="2" Focusable="False" Visibility="Collapsed" />
+            <ContentControl x:Name="PreviewArea" Grid.Column="1" Focusable="False" Visibility="Collapsed" />
             <ListBox x:Name="ItemsList"
                      Grid.Row="1"
+                     Grid.Column="1"
                      SelectionMode="Extended"
                      AllowDrop="True"
                      ItemsSource="{Binding View}"
@@ -121,7 +140,7 @@
                     <GroupStyle HeaderTemplate="{StaticResource GroupTitle}" />
                 </ListBox.GroupStyle>
             </ListBox>
-            <StackPanel Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Message}" Opacity="0.65" MaxWidth="460" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
                 <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="{languages:Text 'Sign in with another account'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />
             </StackPanel>

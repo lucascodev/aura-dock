@@ -51,7 +51,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
 
-    public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
+    public void CreateShortcut(FileItemViewModel item) => Change(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.GetFolder([item])));
 
     public void Cut(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Run(() => FileClipboard.Set(paths, true)));
 
@@ -71,7 +71,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void Duplicate(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths =>
         {
-            if (folder.AcceptsFiles) await TransferAsync(() => services.Changes.CopyAsync(paths, folder.CurrentPath));
+            await TransferAsync(() => services.Changes.CopyAsync(paths, folder.GetFolder(items)));
         });
 
     public async void Paste()
@@ -101,7 +101,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void MoveToOtherSide(IReadOnlyList<FileItemViewModel> items)
     {
-        if (OtherSide is { } other && !LocationPath.Same(other.CurrentPath, folder.CurrentPath)) SendToOtherSide(items, services.Changes.MoveAsync);
+        if (OtherSide is { } other && !LocationPath.Same(other.CurrentPath, folder.GetFolder(items))) SendToOtherSide(items, services.Changes.MoveAsync);
     }
 
     public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) =>
@@ -141,10 +141,10 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     });
 
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.CurrentPath)));
+        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.GetFolder(items))));
 
     public async void Extract(FileItemViewModel item) =>
-        await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
+        await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.GetFolder([item])));
 
     public void ShowInformation(string path, FileItemViewModel? item)
     {
