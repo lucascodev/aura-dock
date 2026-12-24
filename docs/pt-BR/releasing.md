@@ -19,8 +19,8 @@ Enquanto a maior for 0, uma versão menor pode mudar configurações.
 1. Faça a lista de [Conferir olhando](testing.md#conferir-olhando).
 2. Mude `<Version>` em `Directory.Build.props`.
 3. Nas duas listas de mudanças, troque "Não lançado" pela versão e a data.
-4. Abra um pull request para a `main`, espere o CI e faça o merge. A `main` não aceita envio direto.
-5. Crie e envie a tag. Uma tag enviada não pode ser movida nem apagada:
+4. Com tudo na `develop`, abra um pull request da `develop` para a `main`, espere o CI e faça o merge. Nenhuma das duas aceita envio direto.
+5. Na `main` atualizada, crie e envie a tag. Uma tag enviada não pode ser movida nem apagada:
 
    ```powershell
    git tag v0.1.0

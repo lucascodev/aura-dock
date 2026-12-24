@@ -19,8 +19,8 @@ While the major is 0, a minor version can change settings.
 1. Do the list in [Check by eye](testing.md#check-by-eye).
 2. Change `<Version>` in `Directory.Build.props`.
 3. In both changelogs, turn "Unreleased" into the version and the date.
-4. Open a pull request to `main`, wait for the CI and merge it. `main` does not accept direct pushes.
-5. Create and send the tag. A tag that was sent cannot be moved or deleted:
+4. With all of it in `develop`, open a pull request from `develop` to `main`, wait for the CI and merge it. Neither accepts direct pushes.
+5. In the updated `main`, create and send the tag. A tag that was sent cannot be moved or deleted:
 
    ```powershell
    git tag v0.1.0
