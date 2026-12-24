@@ -12,7 +12,7 @@
 
 [English](README.md)
 
-Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
+Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME e KDE). Feito em C# e WPF, sem pacotes de terceiros.
 
 > A interface e os documentos estão em português do Brasil e em inglês. O Aura Dock abre no idioma do Windows, e você pode escolher o outro nas configurações.
 
@@ -31,7 +31,7 @@ O mesmo passeio no estilo GNOME, também no Windows:
 - **Janelas** com os botões do estilo escolhido, animação de minimizar, encaixe e uma visão de tudo que está aberto
 - **Arquivos, terminal, gerenciador de tarefas e lixeira** próprios
 - **Configurações** de tela, som, rede, Bluetooth, energia, contas, armazenamento e outras
-- **Dois estilos**, macOS e GNOME, que podem ser misturados e trocados na hora
+- **Três estilos**, macOS, GNOME e KDE, que podem ser misturados e trocados na hora
 
 Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Windows.
 
@@ -40,7 +40,7 @@ Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Win
 Testei muitos plugins e temas para deixar o Windows do jeito que eu queria. Sempre havia algum problema, e pouco dava para ajustar. Então criei o meu.
 
 - **Um app no lugar de vários.** O dock, a barra superior, o gerenciador de arquivos, o terminal e as configurações têm o mesmo visual e o mesmo tema.
-- **Dois estilos.** Troque entre macOS e GNOME na hora, e cada um lembra os próprios ajustes.
+- **Três estilos.** Troque entre macOS, GNOME e KDE na hora. Cada um tem o visual, os atalhos e o mouse do sistema dele, e lembra os próprios ajustes.
 - **Reversível.** Ao fechar, a barra de tarefas, os ícones e os cabeçalhos do Windows voltam. Nenhum arquivo do sistema é alterado.
 - **Privado.** Sem telemetria. Ele só usa a internet para procurar uma versão nova, quando você pede ou liga o aviso diário.
 - **Leve.** Cerca de 0,3% de CPU e 270 MB de memória, medidos em um minuto de uso normal no meu desktop.
@@ -101,4 +101,4 @@ As releases ainda não são assinadas. Quem as aprova, o que será assinado e co
 
 ## Licença
 
-[MIT](LICENSE). O Aura Dock é um projeto independente, inspirado no macOS e no GNOME, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. As marcas e as licenças do que vem no download estão em [Avisos](NOTICE.pt-BR.md).
+[MIT](LICENSE). O Aura Dock é um projeto independente, inspirado no macOS, no GNOME e no KDE, sem ligação com a Apple, a Microsoft, a GNOME Foundation ou o KDE e.V.. As marcas e as licenças do que vem no download estão em [Avisos](NOTICE.pt-BR.md).

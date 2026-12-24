@@ -1,3 +1,5 @@
+using AuraDock.Domain.Windowing;
+
 namespace AuraDock.UseCases.Tray;
 
 public interface ITrayIcons : IDisposable
@@ -6,5 +8,6 @@ public interface ITrayIcons : IDisposable
     event Action? Changed;
     IReadOnlyList<TrayIcon> GetAll();
     void Start();
-    void Click(string key, TrayClick click);
+    // The place on the screen, in pixels, is where the app opens its menu or panel.
+    void Click(string key, TrayClick click, ScreenRect place);
 }

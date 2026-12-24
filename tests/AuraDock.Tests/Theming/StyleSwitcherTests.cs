@@ -1,4 +1,5 @@
 using AuraDock.Domain.Theming;
+using AuraDock.Domain.Theming.Input;
 using AuraDock.UseCases.Theming;
 
 namespace AuraDock.Tests.Theming;
@@ -21,6 +22,15 @@ public sealed class StyleSwitcherTests
         Assert.Equal(61d, back.Dock.IconSize);
 
         Assert.Equal(55d, switcher.Switch(back, ShellStyle.Gnome).Dock.IconSize);
+    }
+
+    [Fact]
+    public void TheKeysFollowTheStyleAndTheMouseBelongsToIt()
+    {
+        var kde = switcher.Switch(mac, ShellStyle.Kde);
+
+        Assert.Equal(ShortcutKeys.Automatic, kde.Shortcuts.Keys);
+        Assert.True(kde.Mouse.ClickMinimizes);
     }
 
     private static ShellTheme CreateMac()

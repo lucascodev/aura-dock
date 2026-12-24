@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AuraDock.Domain.Windowing;
 using AuraDock.Infrastructure.Native.Libraries;
 using AuraDock.Infrastructure.Native.ShellObjects;
 using AuraDock.Infrastructure.Native.Windowing;
@@ -24,6 +25,7 @@ public sealed class TrayIcons(Action<string> log) : ITrayIcons
     private const uint ForwardTimeoutMs = 2000;
     private const uint CheckIntervalMs = 1000;
     private const nint TrayData = 1;
+    private const nint PlaceData = 3;
     private const uint PopupStyle = 0x80000000;
     private const uint ToolWindowStyle = 0x80;
     private const uint TopmostStyle = 0x8;
@@ -44,9 +46,10 @@ public sealed class TrayIcons(Action<string> log) : ITrayIcons
         thread.Start();
     }
 
-    public void Click(string key, TrayClick click)
+    public void Click(string key, TrayClick click, ScreenRect place)
     {
         if (registry.FindTarget(key) is not { } target) return;
+        registry.SetPlace(key, place);
         ForegroundWindow.AllowOthers();
         User32.GetCursorPos(out var cursor);
         foreach (var (first, second) in TrayClickMessages.Create(click, target.Id, target.Version, cursor.X, cursor.Y))
@@ -115,6 +118,9 @@ public sealed class TrayIcons(Action<string> log) : ITrayIcons
 
     private nint OnData(nint sender, nint data)
     {
+        // Explorer would answer with the place in its own hidden taskbar, and the app would open its panel far from the icon.
+        if (ReadPlaceRequest(data) is { } question && registry.FindPlace(question) is { } place) return question.Answer(place);
+
         var isKnown = Read(data) is { } request && registry.Apply(request);
         if (isKnown) Changed?.Invoke();
 
@@ -125,13 +131,17 @@ public sealed class TrayIcons(Action<string> log) : ITrayIcons
         return isKnown ? 1 : answer;
     }
 
-    private static TrayMessage? Read(nint data)
+    private static TrayMessage? Read(nint data) => ReadBytes(data, TrayData, TrayMessage.Length) is { } bytes ? TrayMessage.TryParse(bytes) : null;
+
+    private static TrayPlaceRequest? ReadPlaceRequest(nint data) => ReadBytes(data, PlaceData, TrayPlaceRequest.Length) is { } bytes ? TrayPlaceRequest.TryParse(bytes) : null;
+
+    private static byte[]? ReadBytes(nint data, nint kind, int length)
     {
         var copy = Marshal.PtrToStructure<CopyData>(data);
-        if (copy.Kind != TrayData || copy.Length < TrayMessage.Length) return null;
-        var bytes = new byte[TrayMessage.Length];
+        if (copy.Kind != kind || copy.Length < length) return null;
+        var bytes = new byte[length];
         Marshal.Copy(copy.Data, bytes, 0, bytes.Length);
-        return TrayMessage.TryParse(bytes);
+        return bytes;
     }
 
     private void StayInFront()

@@ -18,6 +18,10 @@ public static class DockLayout
         return launcher is null ? centers : [.. centers, (length / 2) - padding - (GetSlot(theme) / 2)];
     }
 
+    // In a panel from side to side, everything starts at the left.
+    public static IReadOnlyList<double> GetPanelCenters(IReadOnlyList<DockEntry> entries, DockTheme theme, double length, double padding) =>
+        GetCenters(entries, theme, (-length / 2) + padding);
+
     public static (IReadOnlyList<DockEntry> Items, DockEntry? Launcher) SplitLauncher(IReadOnlyList<DockEntry> entries) =>
         entries.Count > 0 && entries[^1].Kind == DockEntryKind.StartMenu ? (entries.Take(entries.Count - 1).ToList(), entries[^1]) : (entries, null);
 

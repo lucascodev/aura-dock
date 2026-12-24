@@ -26,6 +26,6 @@ internal sealed class AuraDockPage(OwnServices services, PageContext page) : IPr
         new InformationRow(T("Created by"), "Lucas Reis"),
         new InformationRow(T("License"), T("MIT, free and open source")),
         new InformationRow(T("Privacy"), T("No telemetry. The internet is used only to look for a new version, if you ask")),
-        new InformationRow(T("Trademarks"), T("Independent project, with no connection to Apple, Microsoft or GNOME"))
+        new InformationRow(T("Trademarks"), T("Independent project, with no connection to Apple, Microsoft, GNOME or KDE"))
     ];
 }

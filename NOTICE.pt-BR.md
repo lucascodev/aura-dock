@@ -2,11 +2,11 @@
 
 [English](NOTICE.md)
 
-O Aura Dock é um projeto independente. Ele não é feito, patrocinado nem aprovado pela Apple, pela Microsoft, pela GNOME Foundation, pela Linux Foundation ou por Linus Torvalds.
+O Aura Dock é um projeto independente. Ele não é feito, patrocinado nem aprovado pela Apple, pela Microsoft, pela GNOME Foundation, pelo KDE e.V., pela Linux Foundation ou por Linus Torvalds.
 
 ## Inspiração
 
-Os estilos macOS e GNOME são inspirados no jeito como esses sistemas organizam o dock, a barra e as janelas. O código, os desenhos e os ícones do Aura Dock foram feitos para ele. Ele não inclui logos, ícones, fontes, sons, imagens nem código desses sistemas.
+Os estilos macOS, GNOME e KDE são inspirados no jeito como esses sistemas organizam o dock, a barra e as janelas. O código, os desenhos e os ícones do Aura Dock foram feitos para ele. Ele não inclui logos, ícones, fontes, sons, imagens nem código desses sistemas.
 
 Os papéis de parede foram feitos para o Aura Dock e seguem a mesma [licença MIT](LICENSE).
 
@@ -18,6 +18,7 @@ Os nomes são usados só para dizer com o que cada estilo se parece e onde o app
 
 - Mac e macOS são marcas da Apple Inc., registradas nos EUA e em outros países e regiões.
 - O nome GNOME é marca registrada ou marca da GNOME Foundation nos Estados Unidos ou em outros países.
+- KDE® é marca registrada do KDE e.V.
 - Linux® é a marca registrada de Linus Torvalds nos EUA e em outros países.
 - Microsoft e Windows são marcas do grupo de empresas Microsoft.
 

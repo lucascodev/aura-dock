@@ -87,6 +87,13 @@ internal sealed class PopupCoordinator : IDisposable
         ShowMenu(PopupKind.DockMenu, menus.GetDockMenu(entry, Theme.Style, OpenSettings, switchStyle, quit), PopupPlacement.BesideDock(anchor, Theme.Dock.Position), true);
     }
 
+    public void ShowBarMenu(FrameworkElement anchor, Point point, Action<ShellStyle> switchStyle, Action quit)
+    {
+        host.Close();
+        var place = Theme.HasPanel ? PopupPlacement.Above(anchor) : PopupPlacement.At(point);
+        ShowMenu(PopupKind.DockMenu, menus.GetDockMenu(null, Theme.Style, OpenSettings, switchStyle, quit), place, Theme.HasPanel);
+    }
+
     public void ShowMenuAt(IReadOnlyList<MenuEntry> entries, Point point)
     {
         host.Close();
@@ -100,7 +107,7 @@ internal sealed class PopupCoordinator : IDisposable
             nativePanels.OpenNotifications();
             return;
         }
-        host.Toggle(PopupKind.Calendar, () => CreateCalendar(), Theme, Theme.TopBar.Clock == ClockPlacement.Center ? PopupPlacement.CenteredBelow(anchor) : PopupPlacement.Below(anchor));
+        host.Toggle(PopupKind.Calendar, () => CreateCalendar(), Theme, PlaceFromBar(anchor, Theme.TopBar.Clock == ClockPlacement.Center), Theme.HasPanel);
     }
 
     public void ShowQuickSettings(FrameworkElement anchor)
@@ -114,7 +121,8 @@ internal sealed class PopupCoordinator : IDisposable
             PopupKind.QuickSettings,
             () => QuickSettingsPanel.Create(Theme, quickSettings, menus.GetPowerActions(), host.Close),
             Theme,
-            PopupPlacement.Below(anchor));
+            PlaceFromBar(anchor),
+            Theme.HasPanel);
     }
 
     public void ShowLauncher()
@@ -137,6 +145,12 @@ internal sealed class PopupCoordinator : IDisposable
     {
         host.Close();
         icons.Dispose();
+    }
+
+    private Func<Size, Point> PlaceFromBar(FrameworkElement anchor, bool isCentered = false)
+    {
+        if (Theme.HasPanel) return PopupPlacement.Above(anchor);
+        return isCentered ? PopupPlacement.CenteredBelow(anchor) : PopupPlacement.Below(anchor);
     }
 
     private void OpenSettings(SettingsPage page) => SettingsRequested?.Invoke(page);

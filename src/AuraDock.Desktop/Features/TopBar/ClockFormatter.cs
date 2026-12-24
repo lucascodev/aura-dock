@@ -6,10 +6,14 @@ namespace AuraDock.Desktop.Features.TopBar;
 
 internal static class ClockFormatter
 {
+    public static string Format(DateTime now, TopBarTheme bar) => bar.ShowDate ? $"{FormatDate(now, bar)}  {FormatTime(now, bar)}" : FormatTime(now, bar);
 
-    public static string Format(DateTime now, TopBarTheme theme)
+    public static string FormatTime(DateTime now, TopBarTheme bar) => RegionalDisplay.Current.FormatTime(now, bar.ShowSeconds);
+
+    public static string FormatDate(DateTime now, TopBarTheme bar) => bar.DateFormat switch
     {
-        var time = RegionalDisplay.Current.FormatTime(now, theme.ShowSeconds);
-        return theme.ShowDate ? $"{now.ToString(T("ddd, MMM d"), Translator.Culture)}  {time}" : time;
-    }
+        BarDate.Day => now.ToString(T("MMM d"), Translator.Culture),
+        BarDate.Numbers => RegionalDisplay.Current.FormatDate(now),
+        _ => now.ToString(T("ddd, MMM d"), Translator.Culture)
+    };
 }

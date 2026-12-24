@@ -1,3 +1,4 @@
+using System.IO;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Windowing;
@@ -8,6 +9,7 @@ using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Desktop.Features.Panels.QuickSettings;
+using AuraDock.Desktop.Features.Panels.Sound;
 using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Desktop.Features.Preferences;
 using AuraDock.Desktop.Features.Terminal;
@@ -46,6 +48,7 @@ using AuraDock.Infrastructure.Windowing.Pointing;
 using AuraDock.Infrastructure.Windowing.Previews;
 using AuraDock.Infrastructure.Windowing.Snapping;
 using AuraDock.Infrastructure.Windowing.Surfaces;
+using AuraDock.UseCases.Computer.Sound;
 using AuraDock.UseCases.Docking;
 using AuraDock.UseCases.Files.Renaming;
 using AuraDock.UseCases.Launcher;
@@ -60,6 +63,7 @@ using AuraDock.UseCases.Wallpapers;
 using AuraDock.UseCases.Windowing.Overview;
 using AuraDock.UseCases.Windowing.Placement;
 using AuraDock.UseCases.Windowing.Snapping;
+using AuraDock.UseCases.Windowing;
 
 namespace AuraDock.Desktop.Composition;
 
@@ -140,7 +144,7 @@ internal sealed class CompositionRoot : IDisposable
             trash,
             core.Network,
             notifications,
-            new OpenDockEntry(windows, launcher, core.Panels),
+            new OpenDockEntry(windows, launcher),
             new GetShellSnapshot(windows, core.Titles),
             new RunningApps(core.Titles, TimeProvider.System),
             new MinimizedWindows(TimeProvider.System, window => previews.Find(window) is not null),
@@ -150,6 +154,10 @@ internal sealed class CompositionRoot : IDisposable
             new ClearDockSide(placement),
             new WindowPickerController(windowMotion, iconLoader, previews, core.Thumbnails),
             styles,
+            new ShowDesktop(windows, new WindowCommands()),
+            new ActiveWindowCommands(windows, windowMotion, Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? ""),
+            new VolumeController(new VolumeWheel(core.Volume)),
+            system,
             glass,
             icons,
             Folder,

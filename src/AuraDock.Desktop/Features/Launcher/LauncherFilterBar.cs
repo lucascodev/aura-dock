@@ -1,7 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using AuraDock.Desktop.Common.Controls;
+using AuraDock.Desktop.Common.Popups;
 using AuraDock.Domain.Launcher;
+using AuraDock.Domain.Theming.Launcher;
 using AuraDock.UseCases.Launcher;
 
 namespace AuraDock.Desktop.Features.Launcher;
@@ -11,15 +14,26 @@ internal sealed class LauncherFilterBar : DockPanel
     private static readonly (LauncherSort Sort, string Text)[] Sorts =
         [(LauncherSort.Name, T("Name")), (LauncherSort.MostUsed, T("Most used")), (LauncherSort.Recent, T("Recent"))];
 
-    private readonly LauncherLibrary library;
-    private readonly WrapPanel filters = new();
-    private readonly StackPanel sorting = new() { Orientation = Orientation.Horizontal };
+    public const double SidebarWidth = 184;
+    private const double RowRadius = 5;
 
-    public LauncherFilterBar(LauncherLibrary library)
+    private readonly LauncherLibrary library;
+    private readonly PopupBrushes brushes;
+    private readonly bool isSidebar;
+    private readonly bool isNarrow;
+    private readonly Panel filters;
+    private readonly StackPanel sorting = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+
+    public LauncherFilterBar(LauncherLibrary library, PopupBrushes brushes, LauncherLayout layout)
     {
         this.library = library;
-        Margin = new Thickness(0, 0, 0, 10);
-        SetDock(sorting, System.Windows.Controls.Dock.Right);
+        this.brushes = brushes;
+        isSidebar = layout == LauncherLayout.Menu;
+        isNarrow = layout != LauncherLayout.FullScreen;
+        filters = isSidebar ? new StackPanel() : new WrapPanel();
+        Margin = isSidebar ? new Thickness(0, 0, 12, 0) : new Thickness(0, 0, 0, 10);
+        if (isSidebar) Width = SidebarWidth - Margin.Right;
+        SetDock(sorting, isSidebar ? System.Windows.Controls.Dock.Bottom : System.Windows.Controls.Dock.Right);
         Children.Add(sorting);
         Children.Add(filters);
         Render();
@@ -37,6 +51,11 @@ internal sealed class LauncherFilterBar : DockPanel
         AddFilter(T("Hidden"), new LauncherFilter(LauncherFilterKind.Hidden));
 
         sorting.Children.Clear();
+        if (isNarrow)
+        {
+            AddNextSort();
+            return;
+        }
         sorting.Children.Add(new TextBlock { Text = T("Sort"), Opacity = 0.7, Margin = new Thickness(12, 5, 8, 0) });
         foreach (var (sort, text) in Sorts)
         {
@@ -44,8 +63,27 @@ internal sealed class LauncherFilterBar : DockPanel
         }
     }
 
-    private void AddFilter(string text, LauncherFilter filter) =>
-        filters.Children.Add(PillButton.Create(text, () => Update(() => Filter = filter), Filter == filter));
+    private void AddFilter(string text, LauncherFilter filter)
+    {
+        void Choose() => Update(() => Filter = filter);
+        filters.Children.Add(isSidebar ? CreateRow(text, Choose, Filter == filter) : PillButton.Create(text, Choose, Filter == filter));
+    }
+
+    // There is no room for three buttons, so each click goes to the next order.
+    private void AddNextSort()
+    {
+        var current = Array.FindIndex(Sorts, option => option.Sort == library.Sort);
+        var text = T($"Sort: {Sorts[current].Text}");
+        void Choose() => Update(() => library.SetSort(Sorts[(current + 1) % Sorts.Length].Sort));
+        sorting.Children.Add(isSidebar ? CreateRow(text, Choose, false) : PillButton.Create(text, Choose));
+    }
+
+    private HoverButton CreateRow(string text, Action choose, bool isSelected)
+    {
+        var label = new TextBlock { Text = text, Margin = new Thickness(10, 7, 10, 7), TextTrimming = TextTrimming.CharacterEllipsis };
+        if (isSelected) label.Foreground = Brushes.White;
+        return new HoverButton(label, isSelected ? brushes.Accent : Brushes.Transparent, isSelected ? brushes.Accent : brushes.FillHover, RowRadius, choose) { Width = Width };
+    }
 
     private void Update(Action change)
     {

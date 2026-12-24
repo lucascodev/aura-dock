@@ -1,3 +1,4 @@
 namespace AuraDock.Domain.Theming.Panels;
 
-public enum TileStyle { Cards, Pills }
+// Modules have no panel behind them, and each control is a piece of glass.
+public enum TileStyle { Cards, Pills, Modules }

@@ -37,13 +37,13 @@ public sealed class Taskbar(ConfigurationFolder folder) : ITaskbar
     private static nint ReadState()
     {
         var data = CreateData(0);
-        return Shell32.SHAppBarMessage(GetState, ref data);
+        return AppBar.Send(GetState, ref data);
     }
 
     private static void WriteState(nint state)
     {
         var data = CreateData(state);
-        Shell32.SHAppBarMessage(SetState, ref data);
+        AppBar.Send(SetState, ref data);
     }
 
     private static AppBarData CreateData(nint parameter) => new() { Length = Marshal.SizeOf<AppBarData>(), Window = Find(), Parameter = parameter };

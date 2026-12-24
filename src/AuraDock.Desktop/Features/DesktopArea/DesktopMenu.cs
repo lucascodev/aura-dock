@@ -39,6 +39,7 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
         entries.Add(new MenuEntry(T("Change wallpaper…"), actions.OpenWallpapers));
         entries.Add(new MenuEntry(T("Display settings…"), () => actions.OpenWindowsSettings("display")));
         entries.Add(new MenuEntry(T("Customize desktop"), () => actions.OpenSettings(SettingsPage.Desktop)));
+        entries.Add(new MenuEntry(T("Customize theme"), () => actions.OpenSettings(SettingsPage.Theme)));
         return entries;
     }
 

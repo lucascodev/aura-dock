@@ -19,6 +19,17 @@ public sealed class DockLayoutTests
         Assert.Equal(75, centers[2] - centers[1], 6);
     }
 
+    [Fact]
+    public void ThePanelStartsAtTheLeft()
+    {
+        var app = new DockEntry(DockEntryKind.App);
+
+        var centers = DockLayout.GetPanelCenters([app, app], Theme, 1000, 10);
+
+        Assert.Equal(-461, centers[0], 6);
+        Assert.Equal(-403, centers[1], 6);
+    }
+
     [Theory]
     [InlineData(0, 84)]
     [InlineData(75, 67)]

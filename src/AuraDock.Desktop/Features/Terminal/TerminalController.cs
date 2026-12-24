@@ -29,6 +29,12 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
         return false;
     }
 
+    public void OpenNew()
+    {
+        CreateWindow();
+        AddTab(TerminalProfiles.GetDefault(services), TerminalProfiles.Home);
+    }
+
     // Returns false when the user prefers the terminal of Windows for this.
     public bool TryOpenFolder(string folder)
     {

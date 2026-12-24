@@ -48,7 +48,15 @@ Before a release, or after changing one of these:
 - [ ] Minimize, restore, maximize and snap windows
 - [ ] Two screens, and a scale other than 100%
 - [ ] A game or video in full screen hides the dock
-- [ ] Change from macOS to GNOME and back
+- [ ] Change to each style (macOS, GNOME and KDE) and back
+- [ ] In KDE, the bar stays over the panel, and both hide and come back together with **Hide automatically**
+- [ ] In KDE, the panel goes to the edge when a window is maximized, and floats again when the window is restored or minimized
+- [ ] With a window maximized, change the style and the icon size: the window never stays under the dock
+- [ ] In KDE, the tray, the sound and the clock stay visible after opening the app, the apps menu and Activities
+- [ ] In KDE, a left and a right click on a tray app, such as OneDrive, open its panel and its menu beside the bar
+- [ ] In KDE, touch the top left corner of the screen, and use the button that shows the desktop several times with many windows open
+- [ ] In each style, try the list in **Customize theme** > **Shortcuts** > **Shortcuts in use**
+- [ ] Turn the wheel and press the middle button over the sound of the bar and over an icon of the dock
 - [ ] Open every page of the settings, in both languages
 - [ ] Change the language, and see Aura Dock close and open again
 - [ ] Extract a zip, delete, and restore from the trash

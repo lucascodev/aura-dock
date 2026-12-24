@@ -24,7 +24,7 @@ internal static class DockPlacement
 
         var windowWidth = depth + SideLabelRoom;
         var left = dock.Position == DockPosition.Left ? 0 : width - windowWidth;
-        return new Rect(left, theme.TopBar.Height, windowWidth, height - theme.TopBar.Height);
+        return new Rect(left, theme.BarRoom, windowWidth, height - theme.BarRoom);
     }
 
     public static Rect GetGlassRegion(ShellTheme theme)
@@ -35,10 +35,14 @@ internal static class DockPlacement
         {
             DockPosition.Left => new Rect(dock.EdgeDistance, window.Y, dock.Thickness, window.Height),
             DockPosition.Right => new Rect(window.Right - dock.EdgeDistance - dock.Thickness, window.Y, dock.Thickness, window.Height),
-            _ => new Rect(0, window.Bottom - dock.EdgeDistance - dock.Thickness, window.Width, dock.Thickness)
+            _ => new Rect(theme.HasPanel ? dock.EdgeDistance : 0, window.Bottom - dock.EdgeDistance - dock.Thickness, window.Width - (theme.HasPanel ? 2 * dock.EdgeDistance : 0), dock.Thickness)
         };
     }
 
-    public static double GetReservedThickness(DockTheme dock) =>
-        dock.AutoHide ? 0 : dock.Thickness + (2 * dock.EdgeDistance);
+    // The panel goes to the edge when a window comes near, so its distance from the edge is not taken from the windows.
+    public static double GetReservedThickness(ShellTheme theme)
+    {
+        if (theme.Dock.AutoHide) return 0;
+        return theme.Dock.Thickness + (theme.HasPanel ? 0 : 2 * theme.Dock.EdgeDistance);
+    }
 }

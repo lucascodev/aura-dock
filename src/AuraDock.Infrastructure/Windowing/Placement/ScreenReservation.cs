@@ -3,6 +3,7 @@ using AuraDock.Infrastructure.Native.Display;
 using AuraDock.Infrastructure.Native.Drawing;
 using AuraDock.Infrastructure.Native.Libraries;
 using AuraDock.Infrastructure.Native.Windowing;
+using AuraDock.Infrastructure.Shell;
 using AuraDock.UseCases.Windowing.Placement;
 
 namespace AuraDock.Infrastructure.Windowing.Placement;
@@ -59,7 +60,7 @@ internal sealed class ScreenReservation(nint window) : IScreenReservation
     private void Apply(ScreenEdge edge, int thickness)
     {
         var data = CreateData();
-        if (!isActive) Shell32.SHAppBarMessage(Shell32.NewAppBar, ref data);
+        if (!isActive) AppBar.Send(Shell32.NewAppBar, ref data);
         isActive = true;
 
         data.Edge = (int)edge;
@@ -69,9 +70,9 @@ internal sealed class ScreenReservation(nint window) : IScreenReservation
             Bottom = User32.GetSystemMetrics(User32.ScreenHeightMetric)
         };
         Trim(ref data, edge, thickness);
-        Shell32.SHAppBarMessage(Shell32.QueryAppBarPosition, ref data);
+        AppBar.Send(Shell32.QueryAppBarPosition, ref data);
         Trim(ref data, edge, thickness);
-        Shell32.SHAppBarMessage(Shell32.SetAppBarPosition, ref data);
+        AppBar.Send(Shell32.SetAppBarPosition, ref data);
     }
 
     private void Release()
@@ -79,7 +80,7 @@ internal sealed class ScreenReservation(nint window) : IScreenReservation
         current = null;
         if (!isActive) return;
         var data = CreateData();
-        Shell32.SHAppBarMessage(Shell32.RemoveAppBar, ref data);
+        AppBar.Send(Shell32.RemoveAppBar, ref data);
         isActive = false;
     }
 

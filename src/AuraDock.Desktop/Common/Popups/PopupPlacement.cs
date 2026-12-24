@@ -14,6 +14,13 @@ internal static class PopupPlacement
         return size => Clamp(new Point(bounds.Left - PopupSurface.ShadowRoom, bounds.Bottom + Gap - PopupSurface.ShadowRoom), size);
     }
 
+    // For what is in the panel at the bottom of the screen.
+    public static Func<Size, Point> Above(FrameworkElement anchor)
+    {
+        var bounds = GetScreenBounds(anchor);
+        return size => Clamp(new Point(bounds.Left - PopupSurface.ShadowRoom, GetWindowTop(anchor) - Gap - size.Height + PopupSurface.ShadowRoom), size);
+    }
+
     public static Func<Size, Point> CenteredBelow(FrameworkElement anchor)
     {
         var bounds = GetScreenBounds(anchor);
@@ -34,6 +41,8 @@ internal static class PopupPlacement
 
     public static Func<Size, Point> At(Point point) =>
         size => Clamp(new Point(point.X - PopupSurface.ShadowRoom, point.Y - PopupSurface.ShadowRoom), size);
+
+    private static double GetWindowTop(FrameworkElement anchor) => Window.GetWindow(anchor)!.Top;
 
     private static Rect GetScreenBounds(FrameworkElement anchor)
     {
