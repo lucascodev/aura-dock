@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Columns and gallery in the file manager, besides icons and list, with `Ctrl+1` to `Ctrl+4`. In columns, each folder opens beside the previous one. In the gallery, a large preview stays above the other files.
 - Groups by type, date or size in the file manager. The view and the groups are kept for the next time.
 - Color tags for files and folders, with `Alt+1` to `Alt+7` or the menu, and a section for them in the sidebar.
+- Select by pattern in the file manager with `Ctrl+S`, such as `*.jpg`, and invert the selection with `Ctrl+Shift+I`.
+- New documents from the files of your templates folder, in the file manager and on the desktop.
 
 ### Fixed
 

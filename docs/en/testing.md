@@ -69,6 +69,8 @@ Before a release, or after changing one of these:
 - [ ] In columns, go through folders with the mouse and with the arrows, drag a file from one column to another, and delete the folder that is open
 - [ ] In the gallery, turn the wheel and select an image, a text and a file that is only in OneDrive
 - [ ] Put tags on files and folders, here and on the desktop, open a tag in the sidebar, and move, rename, delete and undo what has tags
+- [ ] Select with `Ctrl+S` and a pattern such as `*.jpg; *.png`, in icons and in columns, and invert with `Ctrl+Shift+I`
+- [ ] Add a template from the menu of a folder, create a document from it there and on the desktop, and undo
 - [ ] Show two folders with `F3`, drag a file from one to the other, and copy and move with `Shift+F5` and `Shift+F6`
 - [ ] Show the information with `F11` and select an image, a text, a folder and a file that is only in OneDrive
 - [ ] Show the terminal with `F4`, change the folder on the screen and with `cd`, and close the window with a command running
