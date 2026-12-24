@@ -158,9 +158,18 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+Shift+W` | Close the window with all of its tabs |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Next and previous tab |
 | Middle button on a folder | Open the folder in a new tab |
+| `F3` | Show two folders side by side, or close the side in use |
+| `Ctrl+F3` | Go to the other side |
+| `Shift+F5`, `Shift+F6` | Copy or move what is selected to the other side |
+| `F11` | Show or hide the information |
+| `F4` | Show or hide the terminal |
+| `Ctrl+1` to `Ctrl+4` | Icons, list, columns or gallery |
+| `Alt+1` to `Alt+7` | Put a color tag on what is selected, or take it off |
 | `Ctrl` with `+`, `-` or the wheel | Larger or smaller icons |
 | `Ctrl+0` | Normal size of the icons |
 | `Ctrl+H` | Show hidden files |
+| `Ctrl+S` | Select by pattern, such as `*.jpg` |
+| `Ctrl+Shift+I` | Invert the selection |
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
 | `F2` | Rename what is selected, one item or several |
@@ -171,6 +180,42 @@ To move files to the folder of another tab, drag them to the tab. Hold them over
 To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
 
 No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names.
+
+### Views and groups
+
+The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. Both choices are kept for the next time.
+
+- **Icons** and **List.**
+- **Columns.** Each folder opens beside the one it is in, and a file shows its preview. `→` enters the folder, and `←` goes back to the previous column. A click on the empty space of a column goes to its folder. The results of a search appear as a list.
+- **Gallery.** A large preview, with the other files in a line below it. The groups only change the order here, without titles. Files that are only online have no preview, so that they are not downloaded.
+
+### Color tags
+
+Right-click one or more items and choose the colors. An item can have several. The tags in use appear in the sidebar, and a click on one shows everything that has it, wherever it is.
+
+The tags stay in a list of Aura Dock, and the files are not changed. They follow what is copied, moved, renamed, deleted or undone in Aura Dock. An item that is moved or renamed in the Explorer loses its tags.
+
+### Select by pattern
+
+`Ctrl+S` selects the items whose names follow a pattern. The window shows how many there are while you type.
+
+- `*` replaces any text, and `?` a single letter: `*.jpg` finds the JPG pictures, and `trip?.png` finds `trip1.png`.
+- Use `;` between several patterns, such as `*.jpg; *.png`.
+- Without `*` or `?`, a piece of the name is enough. Capital letters and accents make no difference.
+
+### Documents from templates
+
+Right-click the empty space of a folder, or the desktop, and choose **New from template…**. The list shows the files of the templates folder of Windows, and the chosen one is copied to the folder with its name and the date of today.
+
+To add templates, choose **Add templates…**, or **Open the templates folder** when there are some already, and put there the files that you use as a start: a letter, a spreadsheet, a page.
+
+### Two folders and panels
+
+These options are also in the button **More tools**. The lines between the folders and the panels can be dragged to change the size.
+
+- **Two folders.** The toolbar, the sidebar and the shortcuts act on the side whose name is highlighted.
+- **Information.** Shows a preview, the type, the size and the dates of what is selected, or of the folder when nothing is. The size of a folder is only calculated when you ask. Files that are only online, such as the ones of OneDrive, have no preview, so that they are not downloaded.
+- **Terminal.** Opens the shell of the terminal settings in the folder on the screen. When you change the folder, the shell goes along, and a `cd` in the shell changes the folder. While a command runs, or with something typed, the shell waits. While the terminal has the focus, only `F4` belongs to the file manager. Command Prompt does not follow to network folders or to names with `%`.
 
 ### Undo
 

@@ -14,6 +14,7 @@ public interface IFileSystem
     // These return the path, because the name changes when it is taken.
     string CreateFolder(string parent, string baseName);
     string CreateTextFile(string parent, string baseName);
+    string CreateFromTemplate(string template, string parent);
     string CreateShortcut(string target, string folder);
     void Open(string path);
     void ShowInExplorer(string path);

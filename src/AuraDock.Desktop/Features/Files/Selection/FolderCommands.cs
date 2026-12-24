@@ -6,7 +6,9 @@ using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Desktop.Features.Files.Previews;
 using AuraDock.Desktop.Features.Files.Renaming;
+using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Files.Changes;
 
@@ -50,7 +52,13 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
 
-    public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
+    public IReadOnlyList<FileItem> FindTemplates() => services.Templates.GetTemplates();
+
+    public void CreateFromTemplate(FileItem template) => ChangeFolder(() => services.Changes.CreateFromTemplate(template.FullPath, folder.CurrentPath));
+
+    public void OpenTemplates() => Run(() => folder.Visit(services.Templates.Prepare()));
+
+    public void CreateShortcut(FileItemViewModel item) => Change(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.GetFolder([item])));
 
     public void Cut(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Run(() => FileClipboard.Set(paths, true)));
 
@@ -70,7 +78,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void Duplicate(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths =>
         {
-            if (folder.AcceptsFiles) await TransferAsync(() => services.Changes.CopyAsync(paths, folder.CurrentPath));
+            await TransferAsync(() => services.Changes.CopyAsync(paths, folder.GetFolder(items)));
         });
 
     public async void Paste()
@@ -93,11 +101,23 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         await TransferAsync(() => isCopy ? services.Changes.CopyAsync(paths, destination) : services.Changes.MoveAsync(paths, destination));
     }
 
+    // The window can show two folders side by side.
+    public bool HasOtherSide => OtherSide is { AcceptsFiles: true };
+
+    public void CopyToOtherSide(IReadOnlyList<FileItemViewModel> items) => SendToOtherSide(items, services.Changes.CopyAsync);
+
+    public void MoveToOtherSide(IReadOnlyList<FileItemViewModel> items)
+    {
+        if (OtherSide is { } other && !LocationPath.Same(other.CurrentPath, folder.GetFolder(items))) SendToOtherSide(items, services.Changes.MoveAsync);
+    }
+
     public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await TransferAsync(() => services.Changes.MoveToTrashAsync(paths)));
 
     public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await TransferAsync(() => services.Transfer.DeletePermanentlyAsync(paths)));
+
+    public void ToggleTag(IReadOnlyList<FileItemViewModel> items, TagColor tag) => WithFiles(items, paths => services.Tags.Toggle(paths, tag));
 
     public ChangeKind? LastChange => services.History.Last;
 
@@ -128,10 +148,10 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     });
 
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.CurrentPath)));
+        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.GetFolder(items))));
 
     public async void Extract(FileItemViewModel item) =>
-        await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
+        await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.GetFolder([item])));
 
     public void ShowInformation(string path, FileItemViewModel? item)
     {
@@ -152,6 +172,22 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         if (paths.Count > 0) action(paths);
     }
 
+    private IFolderHost? OtherSide => actions.FindOtherSide?.Invoke();
+
+    private void SendToOtherSide(IReadOnlyList<FileItemViewModel> items, Func<IReadOnlyList<string>, string, Task> send)
+    {
+        if (OtherSide is not { AcceptsFiles: true } other) return;
+        var destination = other.CurrentPath;
+        WithFiles(items, async paths => await TransferAsync(() => send(paths, destination)));
+    }
+
+    // What changes in one side is often in the other too.
+    private void Refresh()
+    {
+        folder.Refresh();
+        OtherSide?.Refresh();
+    }
+
     private void ChangeFolder(Action action)
     {
         if (folder.AcceptsFiles) Change(action);
@@ -160,14 +196,14 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     private void Change(Action action)
     {
         Run(action);
-        folder.Refresh();
+        Refresh();
     }
 
     // The progress has a window of its own, and the person can keep using this one.
     private async Task TransferAsync(Func<Task> action)
     {
         await RunAsync(action);
-        folder.Refresh();
+        Refresh();
     }
 
     private async Task ChangeAsync(string progress, Func<Task> action)
@@ -175,7 +211,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         folder.ShowProgress(progress);
         await RunAsync(action);
         folder.ShowProgress(null);
-        folder.Refresh();
+        Refresh();
     }
 
     protected void Run(Action action)

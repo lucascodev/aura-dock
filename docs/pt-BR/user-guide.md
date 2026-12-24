@@ -158,9 +158,18 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+Shift+W` | Fechar a janela com todas as abas |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
 | Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
+| `F3` | Mostrar duas pastas lado a lado, ou fechar o lado em uso |
+| `Ctrl+F3` | Ir para o outro lado |
+| `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
+| `F11` | Mostrar ou ocultar as informações |
+| `F4` | Mostrar ou ocultar o terminal |
+| `Ctrl+1` a `Ctrl+4` | Ícones, lista, colunas ou galeria |
+| `Alt+1` a `Alt+7` | Colocar uma etiqueta colorida no que está selecionado, ou tirar |
 | `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
 | `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
+| `Ctrl+S` | Selecionar por padrão, como `*.jpg` |
+| `Ctrl+Shift+I` | Inverter a seleção |
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
 | `F2` | Renomear o que está selecionado, um item ou vários |
@@ -171,6 +180,42 @@ Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
 Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes.
+
+### Visualizações e grupos
+
+O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. As duas escolhas ficam guardadas para a próxima vez.
+
+- **Ícones** e **Lista.**
+- **Colunas.** Cada pasta abre ao lado da pasta em que ela está, e um arquivo mostra a prévia dele. `→` entra na pasta, e `←` volta para a coluna anterior. Um clique no espaço vazio de uma coluna vai para a pasta dela. O resultado de uma busca aparece como lista.
+- **Galeria.** Uma prévia grande, com os outros arquivos em uma linha embaixo. Aqui os grupos só mudam a ordem, sem títulos. Arquivos que estão só na nuvem ficam sem prévia, para não serem baixados.
+
+### Etiquetas coloridas
+
+Clique com o botão direito em um ou mais itens e escolha as cores. Um item pode ter várias. As etiquetas em uso aparecem na barra lateral, e um clique em uma delas mostra tudo que a tem, esteja onde estiver.
+
+As etiquetas ficam em uma lista do Aura Dock, e os arquivos não são alterados. Elas acompanham o que é copiado, movido, renomeado, excluído ou desfeito no Aura Dock. Um item movido ou renomeado no Explorador perde as etiquetas.
+
+### Selecionar por padrão
+
+`Ctrl+S` seleciona os itens com nomes que seguem um padrão. A janela mostra quantos são enquanto você digita.
+
+- `*` vale por qualquer texto, e `?` por uma letra só: `*.jpg` encontra as imagens JPG, e `viagem?.png` encontra `viagem1.png`.
+- Use `;` entre vários padrões, como `*.jpg; *.png`.
+- Sem `*` nem `?`, basta um pedaço do nome. Maiúsculas e acentos não fazem diferença.
+
+### Documentos a partir de modelos
+
+Clique com o botão direito no espaço vazio de uma pasta, ou na área de trabalho, e escolha **Novo a partir de um modelo…**. A lista mostra os arquivos da pasta de modelos do Windows, e o escolhido é copiado para a pasta com o nome dele e a data de hoje.
+
+Para adicionar modelos, escolha **Adicionar modelos…**, ou **Abrir a pasta de modelos** quando já houver algum, e coloque ali os arquivos que você usa como ponto de partida: uma carta, uma planilha, uma página.
+
+### Duas pastas e painéis
+
+Essas opções também estão no botão **Mais ferramentas**. Dá para arrastar as linhas entre as pastas e os painéis para mudar o tamanho.
+
+- **Duas pastas.** A barra de ferramentas, a barra lateral e os atalhos agem no lado com o nome em destaque.
+- **Informações.** Mostra uma prévia, o tipo, o tamanho e as datas do que está selecionado, ou da pasta quando nada está. O tamanho de uma pasta só é calculado quando você pede. Arquivos que estão só na nuvem, como os do OneDrive, ficam sem prévia, para não serem baixados.
+- **Terminal.** Abre o shell das configurações do terminal na pasta da tela. Quando você muda de pasta, o shell vai junto, e um `cd` no shell muda a pasta. Enquanto um comando roda, ou com algo digitado, o shell espera. Com o foco no terminal, só o `F4` é do gerenciador de arquivos. O Prompt de Comando não acompanha até pastas de rede nem nomes com `%`.
 
 ### Desfazer
 

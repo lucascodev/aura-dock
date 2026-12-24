@@ -7,6 +7,7 @@ public static class PlaceSections
         PlaceKind.Computer or PlaceKind.Drive or PlaceKind.RemovableDrive => T("Devices"),
         PlaceKind.Network or PlaceKind.NetworkDrive => T("Network"),
         PlaceKind.Linux => "Linux",
+        PlaceKind.Tag => T("Tags"),
         _ => T("Favorites")
     };
 }

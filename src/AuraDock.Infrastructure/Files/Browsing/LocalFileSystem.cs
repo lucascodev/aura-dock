@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Files;
 using AuraDock.Infrastructure.Common.Processes;
+using AuraDock.Infrastructure.Files.Tags;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Launcher;
 using AuraDock.UseCases.Common.Text;
@@ -9,7 +11,7 @@ using AuraDock.UseCases.Files.Browsing;
 
 namespace AuraDock.Infrastructure.Files.Browsing;
 
-public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood network, LinuxDistributionCatalog linux, LaunchFocus focus) : IFileSystem
+public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood network, LinuxDistributionCatalog linux, TaggedItems tagged, LaunchFocus focus) : IFileSystem
 {
     public string HomePath { get; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
@@ -41,7 +43,8 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
             .. devices.Where(place => place.Kind != PlaceKind.NetworkDrive),
             new Place(LocationPath.GetName(LocationPath.Network), LocationPath.Network, PlaceKind.Network),
             .. devices.Where(place => place.Kind == PlaceKind.NetworkDrive),
-            .. linux.GetPlaces()
+            .. linux.GetPlaces(),
+            .. tagged.GetPlaces()
         ];
     }
 
@@ -50,10 +53,11 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         if (path == LocationPath.Computer) return [.. drives.GetItems(), .. linux.GetItems()];
         if (path == LocationPath.Network) return [.. network.FindComputers(), .. drives.GetNetworkItems()];
         if (LocationPath.Same(path, LocationPath.Linux)) return linux.GetItems();
+        if (LocationPath.IsTag(path)) return TagLocation.Find(path) is { } tag ? tagged.GetItems(tag) : [];
         if (LocationPath.IsServer(path)) return network.GetShares(path);
         try
         {
-            return new DirectoryInfo(path).EnumerateFileSystemInfos("*", GetOptions(includeHidden, false)).Select(ToItem).ToList();
+            return new DirectoryInfo(path).EnumerateFileSystemInfos("*", GetOptions(includeHidden, false)).Select(LocalItem.Create).ToList();
         }
         catch (IOException exception) when (LocationPath.IsRemote(path) && NetworkNeighborhood.IsSignInError(exception))
         {
@@ -67,7 +71,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         return new DirectoryInfo(path)
             .EnumerateFileSystemInfos("*", GetOptions(includeHidden, true))
             .Where(info => TextMatch.Contains(info.Name, text))
-            .Select(ToItem);
+            .Select(LocalItem.Create);
     }
 
     public string ResolveFolder(string address)
@@ -84,6 +88,16 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
     {
         var path = AvailablePath.Find(parent, baseName, ".txt");
         File.WriteAllText(path, "");
+        return path;
+    }
+
+    public string CreateFromTemplate(string template, string parent)
+    {
+        var path = AvailablePath.Find(parent, Path.GetFileNameWithoutExtension(template), Path.GetExtension(template));
+        File.Copy(template, path);
+        // A new document can be changed, and has the date of today.
+        File.SetAttributes(path, FileAttributes.Normal);
+        File.SetLastWriteTime(path, DateTime.Now);
         return path;
     }
 
@@ -118,18 +132,10 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
     // Checking a folder on a server that is off would hold the whole sidebar back.
     private static bool IsAvailable(Place place) => place.Path.StartsWith(@"\\", StringComparison.Ordinal) || LocationPath.IsVirtual(place.Path) || Directory.Exists(place.Path);
 
-
     private static EnumerationOptions GetOptions(bool includeHidden, bool isRecursive) => new()
     {
         IgnoreInaccessible = isRecursive,
         RecurseSubdirectories = isRecursive,
         AttributesToSkip = (includeHidden ? FileAttributes.System : FileAttributes.Hidden | FileAttributes.System) | (isRecursive ? FileAttributes.ReparsePoint : 0)
     };
-
-    private static FileItem ToItem(FileSystemInfo info) => new(
-        info.Name,
-        info.FullName,
-        info is DirectoryInfo,
-        info is FileInfo { Exists: true } file ? file.Length : 0,
-        info.LastWriteTime);
 }

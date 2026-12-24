@@ -26,6 +26,7 @@ public sealed class ConfigurationFolder : IActivityLog
     public string DismissedNotificationsFile => Path.Combine(FullPath, "state", "notifications.json");
     public string DesktopLayoutFile => Path.Combine(FullPath, "state", "desktop.json");
     public string FolderViewFile => Path.Combine(FullPath, "state", "files.json");
+    public string TagsFile => Path.Combine(FullPath, "state", "tags.json");
     public string WidgetsFile => Path.Combine(FullPath, "state", "widgets.json");
     public string NativeSnapBarFile => Path.Combine(FullPath, "state", "windows-snap-bar.txt");
     public string TaskbarStateFile => Path.Combine(FullPath, "state", "windows-taskbar.txt");

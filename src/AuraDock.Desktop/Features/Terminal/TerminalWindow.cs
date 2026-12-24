@@ -8,9 +8,9 @@ using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Tabs;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Menus;
+using AuraDock.Desktop.Features.Terminal.Painting;
 using AuraDock.Desktop.Features.Terminal.Tabs;
 using AuraDock.Domain.Theming;
-using AuraDock.UseCases.Icons.Processing;
 using AuraDock.UseCases.Terminal.Options;
 using AuraDock.UseCases.Terminal.Shells;
 
@@ -19,7 +19,6 @@ namespace AuraDock.Desktop.Features.Terminal;
 internal sealed class TerminalWindow : Window
 {
     private const double HeaderHeight = 44;
-    private const double DarkLuminance = 128;
 
     private readonly TerminalServices services;
     private readonly TerminalActions actions;
@@ -55,8 +54,8 @@ internal sealed class TerminalWindow : Window
         content.SetResourceReference(Panel.BackgroundProperty, "TerminalBack");
         layout.Children.Add(content);
         Content = layout;
-        ApplyColors();
-        SourceInitialized += (_, _) => WindowGlass.Apply(this, IsDark);
+        TerminalColors.Apply(Resources, Settings);
+        SourceInitialized += (_, _) => WindowGlass.Apply(this, TerminalColors.IsDark(Settings));
         Activated += (_, _) => FocusTerminal();
         StateChanged += (_, _) => layout.Margin = WindowState == WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
         PreviewKeyDown += OnKeyDown;
@@ -65,8 +64,7 @@ internal sealed class TerminalWindow : Window
         Closed += (_, _) => services.Preferences.Changed -= OnSettingsChanged;
     }
 
-    private TerminalScheme Scheme => TerminalScheme.Find(services.Preferences.Settings.Scheme);
-    private bool IsDark => RgbColor.FromHex(Scheme.Background).Luminance < DarkLuminance;
+    private TerminalSettings Settings => services.Preferences.Settings;
 
     public void AddTab(TerminalProfile profile, string folder)
     {
@@ -168,25 +166,10 @@ internal sealed class TerminalWindow : Window
 
     private void OnSettingsChanged() => Dispatcher.BeginInvoke(() =>
     {
-        ApplyColors();
-        WindowGlass.Apply(this, IsDark);
+        TerminalColors.Apply(Resources, Settings);
+        WindowGlass.Apply(this, TerminalColors.IsDark(Settings));
         foreach (var tab in tabs.Tabs) tab.Pane.ApplySettings();
     });
-
-    // The window follows the colors of the terminal, which may be light while the rest of the system is dark.
-    private void ApplyColors()
-    {
-        var ink = Scheme.Foreground;
-        Resources["Ink"] = ThemeColors.ToBrush(ink);
-        Resources["SidebarFill"] = ThemeColors.ToBrush(ink, 0.05);
-        Resources["Fill"] = ThemeColors.ToBrush(ink, 0.12);
-        Resources["Divider"] = ThemeColors.ToBrush(ink, 0.12);
-        Resources["Panel"] = ThemeColors.ToBrush(RgbColor.FromHex(Scheme.Background).MixWith(RgbColor.FromHex(ink), 0.08).ToHex());
-        var opacity = services.Preferences.Settings.Opacity;
-        var background = RgbColor.FromHex(Scheme.Background);
-        Resources["TerminalBack"] = ThemeColors.ToBrush(Scheme.Background, opacity);
-        Resources["TerminalBar"] = ThemeColors.ToBrush(background.MixWith(RgbColor.Black, IsDark ? 0.4 : 0.09).ToHex(), opacity);
-    }
 
     private void FocusTerminal()
     {

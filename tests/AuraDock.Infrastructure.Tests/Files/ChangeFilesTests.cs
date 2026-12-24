@@ -1,8 +1,12 @@
+using AuraDock.Domain.Files.Tags;
+using AuraDock.Infrastructure.Common.Configuration;
 using AuraDock.Infrastructure.Files.Browsing;
+using AuraDock.Infrastructure.Files.Tags;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Launcher;
 using AuraDock.Infrastructure.Tests.Common;
 using AuraDock.UseCases.Files.Changes;
+using AuraDock.UseCases.Files.Tags;
 
 namespace AuraDock.Infrastructure.Tests.Files;
 
@@ -12,13 +16,15 @@ public sealed class ChangeFilesTests : IDisposable
     private readonly TemporaryFolder files = new();
     private readonly FileHistory history = new();
     private readonly TrashFolder trash;
+    private readonly FileTags tags;
     private readonly ChangeFiles changes;
 
     public ChangeFilesTests()
     {
         trash = new TrashFolder(files.CreateFolder("trash"));
-        var system = new LocalFileSystem(new DriveCatalog(), new NetworkNeighborhood(), new LinuxDistributionCatalog(), new LaunchFocus());
-        changes = new ChangeFiles(system, new FileTransfer(), trash, history);
+        tags = new FileTags(CreateRepository());
+        var system = new LocalFileSystem(new DriveCatalog(), new NetworkNeighborhood(), new LinuxDistributionCatalog(), new TaggedItems(tags), new LaunchFocus());
+        changes = new ChangeFiles(system, new TaggedTransfer(new FileTransfer(), tags), new TaggedTrash(trash, tags), history);
         files.CreateFile("from/one.txt", "one");
         files.CreateFile("from/album/two.txt", "two");
         files.CreateFolder("to");
@@ -38,6 +44,28 @@ public sealed class ChangeFilesTests : IDisposable
         Assert.Equal(2, trash.GetSummary().Count);
         Assert.Equal("one", Read("from/one.txt"));
         Assert.Null(history.Last);
+    }
+
+    [Fact]
+    public async Task ADocumentFromATemplateIsNewAndUndoingKeepsTheTemplate()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var template = GetPath("from/one.txt");
+        File.SetLastWriteTime(template, new DateTime(2020, 1, 1));
+        File.SetAttributes(template, FileAttributes.ReadOnly);
+
+        changes.CreateFromTemplate(template, GetPath("to"));
+        changes.CreateFromTemplate(template, GetPath("to"));
+        File.SetAttributes(template, FileAttributes.Normal);
+
+        Assert.Equal("one", Read("to/one 2.txt"));
+        Assert.False(File.GetAttributes(GetPath("to/one.txt")).HasFlag(FileAttributes.ReadOnly));
+        Assert.True(File.GetLastWriteTime(GetPath("to/one.txt")) > DateTime.Now.AddMinutes(-5));
+
+        await history.UndoAsync();
+
+        Assert.Equal(GetPath("to/one.txt"), Assert.Single(Directory.GetFiles(GetPath("to"))));
+        Assert.Equal("one", Read("from/one.txt"));
     }
 
     [Fact]
@@ -125,7 +153,51 @@ public sealed class ChangeFilesTests : IDisposable
         Assert.False(File.Exists(GetPath("to/older.txt")));
     }
 
+    [Fact]
+    public async Task TheTagsGoToTheTrashWithTheFilesAndComeBack()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        tags.Toggle([GetPath("from/one.txt"), GetPath("from/album/two.txt")], TagColor.Blue);
+
+        await changes.MoveToTrashAsync([GetPath("from/one.txt"), GetPath("from/album")]);
+        Assert.Empty(tags.Get(GetPath("from/one.txt")));
+
+        await history.UndoAsync();
+        Assert.Equal(TagColor.Blue, Assert.Single(tags.Get(GetPath("from/one.txt"))));
+        Assert.Equal(TagColor.Blue, Assert.Single(tags.Get(GetPath("from/album/two.txt"))));
+    }
+
+    [Fact]
+    public async Task TheTagsFollowACopyAndAMove()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        tags.Toggle([GetPath("from/one.txt")], TagColor.Red);
+
+        await changes.CopyAsync([GetPath("from/one.txt")], GetPath("to"));
+        Assert.Equal(2, tags.FindPaths(TagColor.Red).Count);
+
+        await history.UndoAsync();
+        await changes.MoveAsync([GetPath("from/one.txt")], GetPath("to"));
+        Assert.Equal(TagColor.Red, Assert.Single(tags.Get(GetPath("to/one.txt"))));
+        Assert.Empty(tags.Get(GetPath("from/one.txt")));
+    }
+
+    [Fact]
+    public void ATagKeepsThePathsAsTheyAreInTheFile()
+    {
+        new FileTags(CreateRepository()).Toggle([@"C:\Não é 'Nome' & É.txt"], TagColor.Purple);
+
+        Assert.Equal(@"C:\Não é 'Nome' & É.txt", Assert.Single(new FileTags(CreateRepository()).FindPaths(TagColor.Purple)));
+    }
+
     public void Dispose() => files.Dispose();
+
+    // Without this folder, the tests would write in the configuration of the person.
+    private JsonTagRepository CreateRepository()
+    {
+        files.CreateFolder("config");
+        return new JsonTagRepository(new ConfigurationFolder(files.CreateFolder("app")));
+    }
 
     private string GetPath(string name) => files.GetPath(name);
 

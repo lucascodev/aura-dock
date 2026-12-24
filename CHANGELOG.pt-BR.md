@@ -4,6 +4,25 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-24
+
+O gerenciador de arquivos ganha o que as pessoas conhecem dos do macOS, do GNOME e do KDE. Tudo funciona nos três estilos.
+
+### Adicionado
+
+- Duas pastas lado a lado no gerenciador de arquivos com `F3`, e `Shift+F5` e `Shift+F6` para copiar ou mover de uma para a outra.
+- Painel de informações no gerenciador de arquivos com `F11`: prévia, tipo, tamanho e datas do que está selecionado.
+- Terminal no gerenciador de arquivos com `F4`. O shell acompanha a pasta da tela, e a pasta acompanha o shell.
+- Colunas e galeria no gerenciador de arquivos, além de ícones e lista, com `Ctrl+1` a `Ctrl+4`. Nas colunas, cada pasta abre ao lado da anterior. Na galeria, uma prévia grande fica acima dos outros arquivos.
+- Grupos por tipo, data ou tamanho no gerenciador de arquivos. A visualização e os grupos ficam guardados para a próxima vez.
+- Etiquetas coloridas para arquivos e pastas, com `Alt+1` a `Alt+7` ou pelo menu, e uma seção para elas na barra lateral.
+- Seleção por padrão no gerenciador de arquivos com `Ctrl+S`, como `*.jpg`, e `Ctrl+Shift+I` para inverter a seleção.
+- Novos documentos a partir dos arquivos da sua pasta de modelos, no gerenciador de arquivos e na área de trabalho.
+
+### Corrigido
+
+- No gerenciador de arquivos, o que está selecionado continua selecionado quando outra coisa muda na pasta.
+
 ## [0.3.0] - 2026-12-24
 
 Chega o estilo KDE, e o gerenciador de arquivos ganha abas, desfazer e uma janela própria para as transferências.

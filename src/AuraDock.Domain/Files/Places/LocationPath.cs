@@ -1,14 +1,19 @@
+using AuraDock.Domain.Files.Tags;
+
 namespace AuraDock.Domain.Files.Places;
 
 public static class LocationPath
 {
     public const string Computer = "auradock:computer";
     public const string Network = "auradock:network";
+    public const string TagPrefix = "auradock:tag:";
     public const string Linux = @"\\wsl.localhost";
     private const string OldLinux = @"\\wsl$";
     private const char Separator = '\\';
 
-    public static bool IsVirtual(string path) => path is Computer or Network || Same(path, Linux);
+    public static bool IsVirtual(string path) => path is Computer or Network || IsTag(path) || Same(path, Linux);
+
+    public static bool IsTag(string path) => path.StartsWith(TagPrefix, StringComparison.OrdinalIgnoreCase);
 
     public static bool IsLinux(string path) => path.StartsWith(Linux + Separator, StringComparison.OrdinalIgnoreCase);
 
@@ -20,6 +25,12 @@ public static class LocationPath
 
     public static bool Same(string first, string second) => Trim(first).Equals(Trim(second), StringComparison.OrdinalIgnoreCase);
 
+    public static bool IsInside(string path, string folder)
+    {
+        var parent = Trim(folder);
+        return path.StartsWith(parent, StringComparison.OrdinalIgnoreCase) && (path.Length == parent.Length || path[parent.Length] == Separator);
+    }
+
     public static string Normalize(string text)
     {
         var path = text.Trim().Trim('"');
@@ -30,7 +41,7 @@ public static class LocationPath
 
     public static string? GetParent(string path)
     {
-        if (path == Computer) return null;
+        if (path == Computer || IsTag(path)) return null;
         if (IsVirtual(path)) return Computer;
         if (IsServer(path)) return Network;
         var trimmed = Trim(path);
@@ -47,6 +58,7 @@ public static class LocationPath
         if (path == Computer) return T("This PC");
         if (path == Network) return T("Network");
         if (Same(path, Linux)) return "Linux";
+        if (IsTag(path)) return TagLocation.Find(path) is { } tag ? TagLocation.GetName(tag) : T("Tags");
         var trimmed = Trim(path);
         return trimmed[(trimmed.LastIndexOf(Separator) + 1)..];
     }
@@ -56,6 +68,13 @@ public static class LocationPath
         var trail = new List<string>();
         for (var current = path; current is not null; current = GetParent(current)) trail.Insert(0, current);
         return trail;
+    }
+
+    // The folders from one that is above to the path. Only the path, when it is somewhere else.
+    public static IReadOnlyList<string> GetTrail(string from, string path)
+    {
+        var trail = GetTrail(path).SkipWhile(folder => !Same(folder, from)).ToList();
+        return trail.Count > 0 ? trail : [path];
     }
 
     public static (string Distribution, string Path) ToLinux(string path)

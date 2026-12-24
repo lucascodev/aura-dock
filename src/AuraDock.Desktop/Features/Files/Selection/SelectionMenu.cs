@@ -1,5 +1,6 @@
 using System.IO;
 using AuraDock.Desktop.Features.Files.Browser;
+using AuraDock.Desktop.Features.Files.Tags;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Domain.Files.Places;
 
@@ -18,6 +19,11 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(new MenuEntry(T("Cut"), () => commands.Cut(selection), "Ctrl+X"));
         entries.Add(new MenuEntry(T("Copy"), () => commands.Copy(selection), "Ctrl+C"));
         entries.Add(new MenuEntry(T("Duplicate"), () => commands.Duplicate(selection), "Ctrl+D"));
+        if (commands.HasOtherSide)
+        {
+            entries.Add(new MenuEntry(T("Copy to the other side"), () => commands.CopyToOtherSide(selection), "Shift+F5"));
+            entries.Add(new MenuEntry(T("Move to the other side"), () => commands.MoveToOtherSide(selection), "Shift+F6"));
+        }
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Rename…") : T($"Rename {selection.Count} items…"), () => commands.Rename(selection), "F2"));
         if (single is not null) entries.Add(new MenuEntry(T("Create shortcut"), () => commands.CreateShortcut(single)));
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Compress to ZIP") : T($"Compress {selection.Count} items to ZIP"), () => commands.Compress(selection)));
@@ -27,6 +33,8 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(new MenuEntry(T("Delete permanently…"), () => commands.DeletePermanently(selection), "Shift+Delete"));
         entries.Add(MenuEntry.Separator);
 
+        entries.Add(TagEntry.Create(selection, commands));
+        entries.Add(MenuEntry.Separator);
         if (single is not null) AddTools(entries, single);
         entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyPaths(selection), "Ctrl+Shift+C"));
         if (single is not null) AddDetails(entries, single);
@@ -53,7 +61,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
     private void AddTools(List<MenuEntry> entries, FileItemViewModel item)
     {
         var path = item.Item.FullPath;
-        if (folder.IsShowingSearch) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
+        if (folder.IsShowingSearch || LocationPath.IsTag(folder.CurrentPath)) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
         if (item.Item.IsFolder)
         {
             entries.Add(CreateFavoriteEntry(path));

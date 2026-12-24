@@ -10,6 +10,8 @@ internal interface IFolderHost
     bool IsShowingSearch { get; }
     ImageSource FolderIcon { get; }
     bool IsFavorite(string path);
+    // Where a new item made from these ones goes.
+    string GetFolder(IReadOnlyList<FileItemViewModel> items);
     void Visit(string path);
     void OpenItem(FileItemViewModel item);
     void Refresh();
