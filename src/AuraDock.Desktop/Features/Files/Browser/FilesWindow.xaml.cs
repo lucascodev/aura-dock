@@ -6,9 +6,11 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Common.Tabs;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Menus;
+using AuraDock.Desktop.Features.Terminal;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Formatting;
@@ -25,10 +27,11 @@ public partial class FilesWindow : Window
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
     private readonly FilesZoom zoom;
+    private readonly FilesPanels panels;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
-    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, string? start)
+    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, Func<string, Action<string>, TerminalPanel> createTerminal, string? start)
     {
         this.openFolder = openFolder;
         this.services = services;
@@ -43,10 +46,12 @@ public partial class FilesWindow : Window
         zoom = new FilesZoom(services.FolderView);
         zoom.Changed += ApplyZoom;
         tabs = new TabGroup<FilesTab>(strip);
-        tabs.Selected += ShowFolder;
+        tabs.Selected += ShowTab;
+        panels = CreatePanels(createTerminal);
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
-        Activated += (_, _) => ViewModel.RefreshIfFast();
+        Activated += (_, _) => Panes.RefreshIfFast();
+        Closing += OnClosing;
         RegionalDisplay.Changed += UpdateFormats;
         Closed += OnClosed;
         // Before the first folder, because the title of the window becomes the name of it.
@@ -57,24 +62,55 @@ public partial class FilesWindow : Window
     }
 
     // The window never stays open without a tab.
-    private FolderView Folder => tabs.Current!.View;
+    private FolderPanes Panes => tabs.Current!.Panes;
+    private FolderView Folder => Panes.Active;
     private FilesViewModel ViewModel => Folder.ViewModel;
+    private IEnumerable<FilesViewModel> Folders => tabs.Tabs.SelectMany(tab => tab.Panes.Views).Select(view => view.ViewModel);
 
     internal void SetFavorites(IReadOnlyList<string> favorites)
     {
-        foreach (var tab in tabs.Tabs) tab.View.ViewModel.SetFavorites(favorites);
+        foreach (var folder in Folders) folder.SetFavorites(favorites);
     }
 
     private FilesTab AddTab(string? path)
     {
-        var viewModel = openFolder(path, zoom.Value);
-        var view = new FolderView(viewModel, new FilesCommands(this, viewModel, services, theme, actions), ShowMenu) { Visibility = Visibility.Collapsed };
-        var tab = new FilesTab(view);
+        var panes = new FolderPanes(CreateView, path) { Visibility = Visibility.Collapsed };
+        var tab = new FilesTab(panes);
         tab.CloseRequested += () => CloseTab(tab);
-        FolderArea.Children.Add(view);
+        panes.Changed += () =>
+        {
+            if (tab == tabs.Current) ShowFolder();
+        };
+        panes.SelectionChanged += () =>
+        {
+            if (tab == tabs.Current) panels.UpdateInformation();
+        };
+        FolderArea.Children.Add(panes);
         tabs.Add(tab);
         UpdateTabBar();
         return tab;
+    }
+
+    private FolderView CreateView(string? path, Func<FilesViewModel?> findOtherSide)
+    {
+        var viewModel = openFolder(path, zoom.Value);
+        var commands = new FilesCommands(this, viewModel, services, theme, actions with { FindOtherSide = findOtherSide });
+        return new FolderView(viewModel, commands, ShowMenu);
+    }
+
+    private FilesPanels CreatePanels(Func<string, Action<string>, TerminalPanel> createTerminal)
+    {
+        const double smallestFolder = 100;
+        const double smallestTerminal = 80;
+        var settings = services.FolderView.Load();
+        // In a low window, the terminal gives way instead of leaving its last lines outside.
+        Body.SizeChanged += (_, _) => TerminalRow.MaxHeight = Math.Max(smallestTerminal, Body.ActualHeight - smallestFolder);
+        return new FilesPanels(
+            PanelSlot.Create(InformationArea, InformationColumn, FolderViewSettings.SmallestPanel, settings.InformationWidth),
+            PanelSlot.Create(TerminalArea, TerminalRow, smallestTerminal, settings.TerminalHeight),
+            services,
+            createTerminal,
+            () => Panes);
     }
 
     private void AddTabInFront() => tabs.Select(AddTab(ViewModel.CurrentPath));
@@ -87,8 +123,7 @@ public partial class FilesWindow : Window
             return;
         }
         tabs.Remove(tab);
-        FolderArea.Children.Remove(tab.View);
-        tab.View.ViewModel.PropertyChanged -= OnFolderChanged;
+        FolderArea.Children.Remove(tab.Panes);
         tab.Close();
         UpdateTabBar();
     }
@@ -96,21 +131,26 @@ public partial class FilesWindow : Window
     // With one tab there is nothing to choose, and the window stays as it always was.
     private void UpdateTabBar() => TabBar.Visibility = tabs.Tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
 
-    private void ShowFolder(FilesTab tab)
+    private void ShowTab(FilesTab tab)
     {
-        foreach (var other in tabs.Tabs)
-        {
-            other.View.ViewModel.PropertyChanged -= OnFolderChanged;
-            other.View.Visibility = other == tab ? Visibility.Visible : Visibility.Collapsed;
-        }
-        HideAddress();
-        ViewModel.PropertyChanged += OnFolderChanged;
-        DataContext = ViewModel;
-        OnFolderChanged(null, new PropertyChangedEventArgs(null));
+        foreach (var other in tabs.Tabs) other.Panes.Visibility = other == tab ? Visibility.Visible : Visibility.Collapsed;
+        ShowFolder();
         if (!IsLoaded) return;
-        ViewModel.RefreshIfFast();
+        Panes.RefreshIfFast();
         // The list only takes the focus after it is on the screen.
         Dispatcher.BeginInvoke(DispatcherPriority.Input, Folder.FocusItems);
+    }
+
+    private void ShowFolder()
+    {
+        if (DataContext != ViewModel)
+        {
+            HideAddress();
+            DataContext = ViewModel;
+        }
+        UpdatePlaces();
+        Title = ViewModel.Title;
+        panels.Update();
     }
 
     private Button CreateAddButton()
@@ -122,18 +162,24 @@ public partial class FilesWindow : Window
 
     private void ApplyZoom()
     {
-        foreach (var tab in tabs.Tabs) tab.View.ViewModel.SetZoom(zoom.Value);
+        foreach (var folder in Folders) folder.SetZoom(zoom.Value);
     }
 
     private void UpdateFormats()
     {
-        foreach (var tab in tabs.Tabs) tab.View.ViewModel.UpdateFormats();
+        foreach (var folder in Folders) folder.UpdateFormats();
+    }
+
+    private void OnClosing(object? sender, CancelEventArgs arguments)
+    {
+        arguments.Cancel = panels.IsBusy && !Confirmation.Ask(this, T("A command is running. Close anyway?"), "Terminal", true);
     }
 
     private void OnClosed(object? sender, EventArgs arguments)
     {
         RegionalDisplay.Changed -= UpdateFormats;
         zoom.SaveNow();
+        panels.Close();
         foreach (var tab in tabs.Tabs) tab.Close();
     }
 
@@ -198,7 +244,7 @@ public partial class FilesWindow : Window
         ShowMenuBelow(SortButton, entries);
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, ShowAddress, Folder.SelectAll, Folder.InvertSelection));
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.SelectAll, Folder.InvertSelection));
 
     private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 
@@ -306,16 +352,16 @@ public partial class FilesWindow : Window
         ShowMenuAt(Folder.Menu.CreateForPlace(place.Place), PlacesList, arguments.GetPosition(PlacesList));
     }
 
-    private void OnFolderChanged(object? sender, PropertyChangedEventArgs arguments)
-    {
-        UpdatePlaces();
-        Title = ViewModel.Title;
-    }
-
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {
         var key = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
-        arguments.Handled = RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
+        if (panels.IsTerminalFocused)
+        {
+            // The programs inside the terminal use the other keys.
+            arguments.Handled = key == Key.F4 && panels.TryRun(Keyboard.Modifiers, key);
+            return;
+        }
+        arguments.Handled = panels.TryRun(Keyboard.Modifiers, key) || RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
     }
 
     private bool IsTyping => SearchInput.IsKeyboardFocusWithin || AddressInput.IsKeyboardFocusWithin;

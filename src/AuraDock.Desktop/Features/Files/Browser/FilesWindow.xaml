@@ -126,7 +126,37 @@
                     </ItemsControl>
                 </DockPanel>
             </Border>
-            <Grid x:Name="FolderArea" />
+            <Grid x:Name="Body">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="200" />
+                    <ColumnDefinition x:Name="InformationColumn" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="100" />
+                    <RowDefinition x:Name="TerminalRow" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="FolderArea" />
+                <Border x:Name="InformationArea" Grid.Column="1" Grid.RowSpan="2" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" />
+                <GridSplitter Grid.Column="1"
+                              Grid.RowSpan="2"
+                              Width="6"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Stretch"
+                              ResizeBehavior="PreviousAndCurrent"
+                              Background="Transparent"
+                              Focusable="False"
+                              Visibility="{Binding Visibility, ElementName=InformationArea}" />
+                <Border x:Name="TerminalArea" Grid.Row="1" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" />
+                <GridSplitter Grid.Row="1"
+                              Height="6"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Top"
+                              ResizeBehavior="PreviousAndCurrent"
+                              ResizeDirection="Rows"
+                              Background="Transparent"
+                              Focusable="False"
+                              Visibility="{Binding Visibility, ElementName=TerminalArea}" />
+            </Grid>
         </DockPanel>
     </Grid>
 </Window>

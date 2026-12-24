@@ -15,7 +15,6 @@ internal sealed class QuickLookWindow : GlassWindow
 {
     private const int MaximumTextLength = 200_000;
     private const int MaximumImageWidth = 1600;
-    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".ico", ".webp", ".heic" };
 
     private readonly ContentControl body = new() { Margin = new Thickness(18, 0, 18, 18), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
 
@@ -39,7 +38,7 @@ internal sealed class QuickLookWindow : GlassWindow
         var path = item.Item.FullPath;
         try
         {
-            if (ImageExtensions.Contains(Path.GetExtension(path)))
+            if (PreviewTypes.IsImage(path))
             {
                 body.Content = new Image { Source = await Task.Run(() => LoadImage(path)), Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
             }

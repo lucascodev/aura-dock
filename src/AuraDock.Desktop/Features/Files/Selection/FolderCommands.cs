@@ -93,6 +93,16 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         await TransferAsync(() => isCopy ? services.Changes.CopyAsync(paths, destination) : services.Changes.MoveAsync(paths, destination));
     }
 
+    // The window can show two folders side by side.
+    public bool HasOtherSide => OtherSide is { AcceptsFiles: true };
+
+    public void CopyToOtherSide(IReadOnlyList<FileItemViewModel> items) => SendToOtherSide(items, services.Changes.CopyAsync);
+
+    public void MoveToOtherSide(IReadOnlyList<FileItemViewModel> items)
+    {
+        if (OtherSide is { } other && !LocationPath.Same(other.CurrentPath, folder.CurrentPath)) SendToOtherSide(items, services.Changes.MoveAsync);
+    }
+
     public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await TransferAsync(() => services.Changes.MoveToTrashAsync(paths)));
 
@@ -152,6 +162,22 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         if (paths.Count > 0) action(paths);
     }
 
+    private IFolderHost? OtherSide => actions.FindOtherSide?.Invoke();
+
+    private void SendToOtherSide(IReadOnlyList<FileItemViewModel> items, Func<IReadOnlyList<string>, string, Task> send)
+    {
+        if (OtherSide is not { AcceptsFiles: true } other) return;
+        var destination = other.CurrentPath;
+        WithFiles(items, async paths => await TransferAsync(() => send(paths, destination)));
+    }
+
+    // What changes in one side is often in the other too.
+    private void Refresh()
+    {
+        folder.Refresh();
+        OtherSide?.Refresh();
+    }
+
     private void ChangeFolder(Action action)
     {
         if (folder.AcceptsFiles) Change(action);
@@ -160,14 +186,14 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     private void Change(Action action)
     {
         Run(action);
-        folder.Refresh();
+        Refresh();
     }
 
     // The progress has a window of its own, and the person can keep using this one.
     private async Task TransferAsync(Func<Task> action)
     {
         await RunAsync(action);
-        folder.Refresh();
+        Refresh();
     }
 
     private async Task ChangeAsync(string progress, Func<Task> action)
@@ -175,7 +201,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         folder.ShowProgress(progress);
         await RunAsync(action);
         folder.ShowProgress(null);
-        folder.Refresh();
+        Refresh();
     }
 
     protected void Run(Action action)

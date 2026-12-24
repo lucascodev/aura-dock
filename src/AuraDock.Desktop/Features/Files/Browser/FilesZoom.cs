@@ -35,7 +35,7 @@ internal sealed class FilesZoom
     {
         if (!saving.IsEnabled) return;
         saving.Stop();
-        repository.Save(new FolderViewSettings { Zoom = Value });
+        repository.Save(repository.Load() with { Zoom = Value });
     }
 
     private void Set(double value)

@@ -158,6 +158,11 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+Shift+W` | Fechar a janela com todas as abas |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
 | Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
+| `F3` | Mostrar duas pastas lado a lado, ou fechar o lado em uso |
+| `Ctrl+F3` | Ir para o outro lado |
+| `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
+| `F11` | Mostrar ou ocultar as informações |
+| `F4` | Mostrar ou ocultar o terminal |
 | `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
 | `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
@@ -171,6 +176,14 @@ Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
 Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes.
+
+### Duas pastas e painéis
+
+Essas opções também estão no botão **Mais ferramentas**. Dá para arrastar as linhas entre as pastas e os painéis para mudar o tamanho.
+
+- **Duas pastas.** A barra de ferramentas, a barra lateral e os atalhos agem no lado com o nome em destaque.
+- **Informações.** Mostra uma prévia, o tipo, o tamanho e as datas do que está selecionado, ou da pasta quando nada está. O tamanho de uma pasta só é calculado quando você pede. Arquivos que estão só na nuvem, como os do OneDrive, ficam sem prévia, para não serem baixados.
+- **Terminal.** Abre o shell das configurações do terminal na pasta da tela. Quando você muda de pasta, o shell vai junto, e um `cd` no shell muda a pasta. Enquanto um comando roda, ou com algo digitado, o shell espera. Com o foco no terminal, só o `F4` é do gerenciador de arquivos. O Prompt de Comando não acompanha até pastas de rede nem nomes com `%`.
 
 ### Desfazer
 

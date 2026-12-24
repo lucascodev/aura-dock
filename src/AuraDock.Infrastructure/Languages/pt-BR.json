@@ -1425,5 +1425,18 @@
   "Hide the app": "Ocultar o app",
   "Hide or show the dock": "Esconder ou mostrar o dock",
   "Show the desktop": "Mostrar a área de trabalho",
-  "Floating|tiles": "Flutuantes"
+  "Floating|tiles": "Flutuantes",
+  "Close this side": "Fechar este lado",
+  "Split the window": "Dividir a janela",
+  "Hide the information": "Ocultar as informações",
+  "Show the information": "Mostrar as informações",
+  "Hide the terminal": "Ocultar o terminal",
+  "Show the terminal": "Mostrar o terminal",
+  "Copy to the other side": "Copiar para o outro lado",
+  "Move to the other side": "Mover para o outro lado",
+  "Content": "Conteúdo",
+  "Folders": "Pastas",
+  "Preview": "Prévia",
+  "Calculate": "Calcular",
+  "This file is only online. Open it to download.": "Este arquivo está só na nuvem. Abra para baixar."
 }

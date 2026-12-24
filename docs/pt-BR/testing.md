@@ -65,5 +65,8 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
 - [ ] Nos arquivos, copiar, mover, criar uma pasta e excluir, e desfazer cada um com `Ctrl+Z`
 - [ ] Abrir pastas em abas com `Ctrl+T` e o botão do meio, e arrastar um arquivo para outra aba
+- [ ] Mostrar duas pastas com `F3`, arrastar um arquivo de uma para a outra, e copiar e mover com `Shift+F5` e `Shift+F6`
+- [ ] Mostrar as informações com `F11` e selecionar uma imagem, um texto, uma pasta e um arquivo que está só no OneDrive
+- [ ] Mostrar o terminal com `F4`, mudar a pasta na tela e com `cd`, e fechar a janela com um comando rodando
 - [ ] Mudar o tamanho dos ícones com `Ctrl` e a roda, fechar a janela e abrir de novo: o tamanho é o mesmo
 - [ ] Abrir PowerShell e WSL no terminal

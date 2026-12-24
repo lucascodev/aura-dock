@@ -114,6 +114,12 @@ internal sealed class TerminalPane : DockPanel
     public event Action? TitleChanged;
     public event Action? Ended;
 
+    // Something arrived from the shell.
+    public event Action? Updated;
+
+    // At the prompt, with nothing typed.
+    public bool IsFree => session is { HasEnded: false } && !IsBusy && session.Tracker.ReadInput() is { Text.Length: 0 };
+
     private TerminalSettings Settings => services.Preferences.Settings;
     private TerminalScheme Scheme => TerminalScheme.Find(Settings.Scheme);
     private TerminalScreen Screen => session!.Emulator.Screen;
@@ -138,6 +144,9 @@ internal sealed class TerminalPane : DockPanel
     }
 
     public void OpenFind() => find.Open();
+
+    // It was not typed by the person, so it does not go to the history.
+    public void Run(string command) => session?.Send(command + "\r");
 
     public void Copy()
     {
@@ -306,6 +315,7 @@ internal sealed class TerminalPane : DockPanel
         status.ShowResult(session.Tracker.Records.Count > 0 ? session.Tracker.Records[^1] : null);
         isCursorShown = true;
         Render();
+        Updated?.Invoke();
     }
 
     private void Render()
@@ -561,8 +571,9 @@ internal sealed class TerminalPane : DockPanel
 
     private void OpenFolder()
     {
-        if (Profile.IsLinux) actions.OpenFolder($@"\\wsl.localhost\{Profile.Distribution}{Folder.Replace('/', '\\')}");
-        else if (Directory.Exists(Folder)) actions.OpenFolder(Path.GetFullPath(Folder));
+        var folder = ShellFolder.ToWindows(Profile, Folder);
+        if (Profile.IsLinux) actions.OpenFolder(folder);
+        else if (Directory.Exists(folder)) actions.OpenFolder(Path.GetFullPath(folder));
     }
 
     private List<MenuEntry> CreateMenu()
