@@ -2,6 +2,14 @@
 
 ![Aura Dock. Windows, your way.](brand/png/banner-en.png)
 
+[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucascodev%2Faura-dock%2Fmain%2FDirectory.Build.props&query=%2F%2FVersion&style=flat-square&color=2563EB&label=version)](CHANGELOG.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/lucascodev/aura-dock/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/lucascodev/aura-dock/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB?style=flat-square)](LICENSE)
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=flat-square)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download)
+[![Stars](https://img.shields.io/github/stars/lucascodev/aura-dock?style=flat-square&logo=github&label=stars&color=F5C518)](https://github.com/lucascodev/aura-dock/stargazers)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/lucascodev)
+
 [Português](README.pt-BR.md)
 
 A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux (GNOME). Written in C# and WPF, with no third-party packages.
@@ -18,6 +26,10 @@ A dock, top bar, menus, panels, file manager, terminal and settings for Windows 
 - **Two styles**, macOS and GNOME, that can be mixed and changed on the spot
 
 Everything goes back to normal when it closes. It does not replace or change files of Windows.
+
+## Version
+
+The first version, 0.1.0, is being prepared and has no download yet. Until then, build it with the steps below. What changes in each one is in [Changes](CHANGELOG.md), and the downloads will be in [Releases](https://github.com/lucascodev/aura-dock/releases).
 
 ## Requirements
 
@@ -46,6 +58,12 @@ To close it, right-click the dock and choose **Fechar o dock**, or run `.\app\Au
 | [Technical documents](docs/en/README.md) | Architecture, requirements, tests, releases and decisions |
 | [Brand](docs/en/brand.md) | Who will use the symbol, the name or the colors |
 | [Changes](CHANGELOG.md) | What is new in each version |
+
+## Support the project
+
+- Leave a [star](https://github.com/lucascodev/aura-dock). It helps other people find Aura Dock.
+- [Sponsor the development](https://github.com/sponsors/lucascodev) on GitHub Sponsors.
+- [Report a problem or send an idea](https://github.com/lucascodev/aura-dock/issues/new/choose).
 
 ## License
 
