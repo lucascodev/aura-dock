@@ -1,0 +1,24 @@
+# Mudanças
+
+[English](CHANGELOG.md)
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+Primeira versão pública, prevista como 0.1.0.
+
+### Adicionado
+
+- Dock, barra superior, menus dos apps, ajustes rápidos, calendário e notificações.
+- Menu de apps, busca e os atalhos da tecla Windows.
+- Estilos macOS e GNOME, com editor do tema e dos apps do dock.
+- Header e botões do estilo escolhido nas janelas dos outros apps.
+- Animação de minimizar, encaixe, ajuste de janelas vizinhas e a visão das janelas abertas.
+- Área de trabalho com widgets, papéis de parede, gerenciador de arquivos, lixeira, terminal e gerenciador de tarefas.
+- Configurações do computador, de tela e som a armazenamento e contas.
+- Página Sobre, com a versão e um botão que copia o que ajuda a relatar um problema.
+
+### Segurança
+
+- Primeira revisão de segurança. O que ela encontrou está no [ADR 0004](docs/pt-BR/adr/0004-security-model.md).

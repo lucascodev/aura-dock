@@ -1,0 +1,53 @@
+# Tests
+
+[Português](../pt-BR/testing.md)
+
+```powershell
+.\tools\test.ps1
+```
+
+| Project | What it tests | Where it runs |
+|---|---|---|
+| `AuraDock.Tests` | Rules of `Domain` and `UseCases` | Any system |
+| `AuraDock.Infrastructure.Tests` | Files, JSON, cleaning and structures of Windows | Windows |
+| `AuraDock.Testing` | The runner. See [ADR 0005](adr/0005-own-test-runner.md) | |
+
+They run on every pull request.
+
+## What needs a test
+
+1. **What deletes files.** It must prove what is deleted and what is kept.
+2. **What checks text from outside**, such as names that go to a command.
+3. **Rules and calculations**, such as snapping, search and schedules.
+4. **A corrected problem**, with a test that fails without the correction.
+
+Screens have no automatic tests. That is why rules stay out of them.
+
+## How to write one
+
+- One class per type, with `Tests` at the end, in the folder of its context.
+- The name says what must happen: `KeepsWhatIsRecent`.
+- Time comes from `ManualClock`, never from the real one.
+- Files go in `TemporaryFolder`, which is erased at the end.
+- `[Fact]` for one case, and `[Theory]` with `[InlineData]` for several.
+
+```csharp
+[Theory]
+[InlineData("node_modules", "readme.md")]
+public void WithoutTheFileThatMakesItAgainItIsKept(string folder, string neighbor) =>
+    Assert.False(LeftoverRules.IsLeftover(folder, [neighbor]));
+```
+
+## Check by eye
+
+Before a release, or after changing one of these:
+
+- [ ] Close it, and see the taskbar, the icons and the headers come back
+- [ ] End the process by force, open and close it again, and see the same
+- [ ] Minimize, restore, maximize and snap windows
+- [ ] Two screens, and a scale other than 100%
+- [ ] A game or video in full screen hides the dock
+- [ ] Change from macOS to GNOME and back
+- [ ] Open every page of the settings
+- [ ] Extract a zip, delete, and restore from the trash
+- [ ] Open PowerShell and WSL in the terminal

@@ -1,0 +1,53 @@
+# Testes
+
+[English](../en/testing.md)
+
+```powershell
+.\tools\test.ps1
+```
+
+| Projeto | O que testa | Onde roda |
+|---|---|---|
+| `AuraDock.Tests` | Regras de `Domain` e `UseCases` | Qualquer sistema |
+| `AuraDock.Infrastructure.Tests` | Arquivos, JSON, limpeza e estruturas do Windows | Windows |
+| `AuraDock.Testing` | O executor. Veja o [ADR 0005](adr/0005-own-test-runner.md) | |
+
+Eles rodam em todo pull request.
+
+## O que precisa de teste
+
+1. **O que apaga arquivos.** Precisa provar o que é apagado e o que fica.
+2. **O que confere texto de fora**, como nomes que vão para um comando.
+3. **Regras e cálculos**, como encaixe, busca e horários.
+4. **Um problema corrigido**, com um teste que falha sem a correção.
+
+As telas não têm testes automáticos. Por isso as regras ficam fora delas.
+
+## Como escrever
+
+- Uma classe por tipo, com `Tests` no fim, na pasta do contexto.
+- O nome diz o que deve acontecer: `KeepsWhatIsRecent`.
+- O tempo vem do `ManualClock`, nunca do relógio de verdade.
+- Os arquivos ficam no `TemporaryFolder`, que é apagado no fim.
+- `[Fact]` para um caso, e `[Theory]` com `[InlineData]` para vários.
+
+```csharp
+[Theory]
+[InlineData("node_modules", "readme.md")]
+public void WithoutTheFileThatMakesItAgainItIsKept(string folder, string neighbor) =>
+    Assert.False(LeftoverRules.IsLeftover(folder, [neighbor]));
+```
+
+## Conferir olhando
+
+Antes de uma versão, ou depois de mexer em um destes:
+
+- [ ] Fechar e ver a barra, os ícones e os headers voltarem
+- [ ] Encerrar o processo à força, abrir e fechar de novo, e ver o mesmo
+- [ ] Minimizar, restaurar, maximizar e encaixar janelas
+- [ ] Dois monitores, e uma escala diferente de 100%
+- [ ] Um jogo ou vídeo em tela cheia esconde o dock
+- [ ] Trocar de macOS para GNOME e voltar
+- [ ] Abrir todas as páginas das configurações
+- [ ] Extrair um zip, excluir e restaurar da Lixeira
+- [ ] Abrir PowerShell e WSL no terminal
