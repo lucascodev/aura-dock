@@ -24,6 +24,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Corrigido
 
 - Depois de trocar o estilo ou o tamanho do dock, as janelas maximizadas não ficam mais embaixo dele.
+- Minimizar muitas janelas de uma vez não fecha mais o Aura Dock.
 
 ## [0.2.0] - 2026-12-24
 

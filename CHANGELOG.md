@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - After changing the style or the size of the dock, maximized windows no longer stay under it.
+- Minimizing many windows at once no longer closes Aura Dock.
 
 ## [0.2.0] - 2026-12-24
 

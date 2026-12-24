@@ -25,6 +25,8 @@ internal sealed class WindowHeaderController : IDisposable
     private const long ChangeMs = 350;
     private const long DrawingLifeMs = 1000;
 
+    private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+    private readonly HashSet<nint> changed = [];
     private readonly Dictionary<nint, HeaderWindow> overlays = [];
     private readonly Dictionary<nint, long> sampled = [];
     private readonly HeaderColorMemory memory = new();
@@ -46,7 +48,7 @@ internal sealed class WindowHeaderController : IDisposable
         this.windows = windows;
         moveTimer.Tick += (_, _) => FollowMove();
         settleTimer.Tick += (_, _) => BlendSettling();
-        monitor.Changed += OnWindowChanged;
+        monitor.Changed += QueueChange;
         monitor.ActiveWindowChanged += OnActiveWindowChanged;
     }
 
@@ -119,8 +121,22 @@ internal sealed class WindowHeaderController : IDisposable
     private void OnActiveWindowChanged(nint handle)
     {
         if (overlays.TryGetValue(handle, out var overlay)) headers.KeepInFront(overlay.Handle, handle);
-        Refresh();
-        Settle(handle);
+        dispatcher.BeginInvoke(DispatcherPriority.Send, () =>
+        {
+            Refresh();
+            Settle(handle);
+        });
+    }
+
+    // Windows also tells about changes in the middle of our own calls, such as closing an overlay. Each one waits for its turn.
+    private void QueueChange(nint handle)
+    {
+        if (!overlays.ContainsKey(handle) || !changed.Add(handle)) return;
+        dispatcher.BeginInvoke(DispatcherPriority.Send, () =>
+        {
+            changed.Remove(handle);
+            OnWindowChanged(handle);
+        });
     }
 
     private void FollowMove()
@@ -244,9 +260,9 @@ internal sealed class WindowHeaderController : IDisposable
 
     private void Remove(nint handle)
     {
-        if (overlays[handle].IsVisible) lastDrawing = (handle, overlays[handle].Draw(), Environment.TickCount64);
-        overlays[handle].Close();
-        overlays.Remove(handle);
+        if (!overlays.Remove(handle, out var overlay)) return;
+        if (overlay.IsVisible) lastDrawing = (handle, overlay.Draw(), Environment.TickCount64);
+        overlay.Close();
         sampled.Remove(handle);
         looks.Remove(handle);
     }

@@ -53,7 +53,7 @@ Before a release, or after changing one of these:
 - [ ] In KDE, the panel goes to the edge when a window is maximized, and floats again when the window is restored or minimized
 - [ ] With a window maximized, change the style and the icon size: the window never stays under the dock
 - [ ] In KDE, the tray, the sound and the clock stay visible after opening the app, the apps menu and Activities
-- [ ] In KDE, touch the top left corner of the screen, and use the button that shows the desktop twice
+- [ ] In KDE, touch the top left corner of the screen, and use the button that shows the desktop several times with many windows open
 - [ ] In each style, try the list in **Customize theme** > **Shortcuts** > **Shortcuts in use**
 - [ ] Turn the wheel and press the middle button over the sound of the bar and over an icon of the dock
 - [ ] Open every page of the settings, in both languages
