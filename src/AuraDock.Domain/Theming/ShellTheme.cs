@@ -36,5 +36,6 @@ public sealed record ShellTheme
     public double BarRoom => HasPanel ? 0 : TopBar.Height;
 
     // A dock that takes the whole side touches the edges, whatever was chosen for the floating one.
-    public ShellTheme WithFittedDock() => FillsSide ? this with { Dock = Dock with { EdgeDistance = 0, CornerRadius = 0 } } : this;
+    // The panel only does it while there is a window against it.
+    public ShellTheme WithFittedDock(bool isTouched = false) => FillsSide || (HasPanel && isTouched) ? this with { Dock = Dock with { EdgeDistance = 0, CornerRadius = 0 } } : this;
 }

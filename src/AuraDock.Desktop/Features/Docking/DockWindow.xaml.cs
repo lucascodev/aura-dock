@@ -34,6 +34,7 @@ public partial class DockWindow : Window
     private readonly WheelSteps wheel = new();
     private readonly DispatcherTimer hideTimer = new() { Interval = TimeSpan.FromMilliseconds(450) };
     private IReadOnlyList<double> restingCenters = [];
+    private IReadOnlyList<DockEntry> shownEntries = [];
     private DockItemView? hoveredItem;
     private ShellTheme theme = new();
     private bool isHeld;
@@ -75,6 +76,15 @@ public partial class DockWindow : Window
         EdgeSensor.Visibility = theme.Dock.AutoHide ? Visibility.Visible : Visibility.Collapsed;
         ShelfMoved?.Invoke(0, TimeSpan.Zero);
         if (theme.Dock.AutoHide) hideTimer.Start();
+    }
+
+    // Changes only where the panel is, and keeps the icons and what is moving.
+    internal void Fit(ShellTheme fitted)
+    {
+        theme = fitted;
+        RestorePosition();
+        ArrangeShelf();
+        restingCenters = GetCenters(shownEntries);
     }
 
     internal void SetEntries(IReadOnlyList<DockEntry> entries, DockIconFactory icons) 
@@ -209,6 +219,7 @@ public partial class DockWindow : Window
             items.Add(item);
             (ReferenceEquals(entry, launcher) ? EndHost : ItemsHost).Children.Add(item);
         }
+        shownEntries = entries;
         restingCenters = GetCenters(entries);
         sizes.Reset(items.Count, theme.Dock.IconSize);
     }

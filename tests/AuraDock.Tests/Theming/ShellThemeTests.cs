@@ -27,6 +27,14 @@ public sealed class ShellThemeTests
     }
 
     [Fact]
+    public void ThePanelGoesToTheEdgeOnlyWhileAWindowTouchesIt()
+    {
+        Assert.Equal(Kde.Dock, Kde.WithFittedDock().Dock);
+        Assert.Equal(0d, Kde.WithFittedDock(isTouched: true).Dock.EdgeDistance);
+        Assert.Equal(new ShellTheme().Dock, new ShellTheme().WithFittedDock(isTouched: true).Dock);
+    }
+
+    [Fact]
     public void TheDockOfMacFloatsOnTheSide() =>
         Assert.False(new ShellTheme { Dock = new DockTheme { Position = DockPosition.Left } }.FillsSide);
 

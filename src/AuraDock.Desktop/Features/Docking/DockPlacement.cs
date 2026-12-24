@@ -39,6 +39,10 @@ internal static class DockPlacement
         };
     }
 
-    public static double GetReservedThickness(DockTheme dock) =>
-        dock.AutoHide ? 0 : dock.Thickness + (2 * dock.EdgeDistance);
+    // The panel goes to the edge when a window comes near, so its distance from the edge is not taken from the windows.
+    public static double GetReservedThickness(ShellTheme theme)
+    {
+        if (theme.Dock.AutoHide) return 0;
+        return theme.Dock.Thickness + (theme.HasPanel ? 0 : 2 * theme.Dock.EdgeDistance);
+    }
 }

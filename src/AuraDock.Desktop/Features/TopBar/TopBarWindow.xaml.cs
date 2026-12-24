@@ -109,6 +109,12 @@ public partial class TopBarWindow : Window
         UpdateClock();
     }
 
+    internal void Fit(ShellTheme fitted)
+    {
+        theme = fitted;
+        RestorePosition();
+    }
+
     internal void ApplyBackground(GlassRenderer glass)
     {
         var bar = theme.TopBar;

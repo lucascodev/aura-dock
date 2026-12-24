@@ -98,6 +98,7 @@ internal sealed class ShellController : IDisposable
 
     private IScreenReservation? dockReservation;
     private IScreenReservation? topBarReservation;
+    private ShellTheme chosenTheme = new();
     private ShellTheme theme = new();
     private IReadOnlyList<DockEntry> loadedEntries = [];
     private IReadOnlyList<DockEntry> entries = [];
@@ -305,7 +306,8 @@ internal sealed class ShellController : IDisposable
     private void Render(ShellTheme newTheme)
     {
         popups.Close();
-        theme = newTheme.WithFittedDock();
+        chosenTheme = newTheme;
+        theme = FitDock(getSnapshot.Execute(entries).OpenWindows);
         popups.Theme = theme;
         shortcuts.Apply(ActiveShortcuts.Get(theme));
         systemWindows.Theme = theme;
@@ -324,6 +326,24 @@ internal sealed class ShellController : IDisposable
         PaintGlass();
         desktop.Apply(theme);
         RefreshSnapshot();
+    }
+
+    private ShellTheme FitDock(IReadOnlyList<AppWindow> windows)
+    {
+        var panel = DockPlacement.GetGlassRegion(chosenTheme);
+        var scale = snapping.Scale;
+        return chosenTheme.WithFittedDock(PanelContact.IsTouched(windows, new ScreenRect(panel.X * scale, panel.Y * scale, panel.Width * scale, panel.Height * scale)));
+    }
+
+    private void FollowWindows(IReadOnlyList<AppWindow> windows)
+    {
+        var fitted = FitDock(windows);
+        if (fitted.Dock == theme.Dock) return;
+        theme = fitted;
+        popups.Theme = theme;
+        dock.Fit(theme);
+        topBar.Fit(theme);
+        PaintGlass();
     }
 
     // An owned window always stays in front of its owner, and the end of the panel is drawn over the dock.
@@ -381,7 +401,7 @@ internal sealed class ShellController : IDisposable
         };
         taskbar.FreeSpace();
         taskbar.Hide();
-        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme.Dock), scale)) != true) return;
+        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme), scale)) != true) return;
         renewals = 0;
         clearanceTimer.Stop();
         clearanceTimer.Start();
@@ -402,7 +422,7 @@ internal sealed class ShellController : IDisposable
             clearanceTimer.Start();
             return;
         }
-        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme.Dock), snapping.Scale);
+        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme), snapping.Scale);
         clearDockSide.Execute(getSnapshot.Execute(entries).OpenWindows, theme.Dock.Position, thickness, SystemParameters.PrimaryScreenWidth * snapping.Scale, SystemParameters.PrimaryScreenHeight * snapping.Scale);
         log.Log($"Space of the dock: {theme.Dock.Position}, {thickness} px requested, free area {freeArea}, {(isHonored ? "right" : "Windows did not comply")} after {renewals} more attempts");
     }
@@ -418,6 +438,7 @@ internal sealed class ShellController : IDisposable
     {
         var snapshot = getSnapshot.Execute(entries);
         RefreshOpenWindows(snapshot.OpenWindows);
+        FollowWindows(snapshot.OpenWindows);
         dock.Update(snapshot);
         topBar.Update(snapshot);
         windowMotion.Remember(snapshot.OpenWindows);
