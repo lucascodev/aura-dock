@@ -6,4 +6,4 @@ using AuraDock.UseCases.Files.Transfer;
 
 namespace AuraDock.Desktop.Features.Files;
 
-internal sealed record FilesServices(IFileSystem Files, IFileTransfer Transfer, IFileTools Tools, ChangeFiles Changes, RenameFiles Renaming, FileHistory History, INetworkConnections Network);
+internal sealed record FilesServices(IFileSystem Files, IFileTransfer Transfer, IFileTools Tools, ChangeFiles Changes, RenameFiles Renaming, FileHistory History, IFolderViewRepository FolderView, INetworkConnections Network);

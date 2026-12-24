@@ -39,16 +39,18 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private bool isReversed;
     private bool showsHidden;
     private bool isLoading;
+    private double zoom;
     private int renderVersion;
     private int folderVersion;
 
-    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, IconLoader icons, FilesTheme theme, string? start)
+    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, IconLoader icons, FilesTheme theme, double zoom, string? start)
     {
         this.files = files;
         this.browse = browse;
         this.search = search;
         this.icons = icons;
         this.theme = theme;
+        this.zoom = zoom;
         history = new FolderHistory(start ?? files.HomePath);
         favorites = theme.Favorites;
         showsHidden = theme.ShowHidden;
@@ -170,6 +172,12 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     {
         favorites = updated;
         RefreshPlaces();
+    }
+
+    public void SetZoom(double value)
+    {
+        zoom = value;
+        foreach (var item in Items) item.SetZoom(value);
     }
 
     public void ShowProgress(string? text)
@@ -342,7 +350,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
 
     private FileItemViewModel CreateItem(FileItem item)
     {
-        var viewModel = new FileItemViewModel(item, theme.IconSize)
+        var viewModel = new FileItemViewModel(item, theme.IconSize, zoom)
         {
             Icon = item.Kind switch
             {

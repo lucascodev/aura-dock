@@ -37,12 +37,12 @@
         <DataTemplate x:Key="ListItem">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="34" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition Width="90" />
                 </Grid.ColumnDefinitions>
-                <Image Source="{Binding Icon}" Width="24" Height="24" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
+                <Image Source="{Binding Icon}" Width="{Binding RowIconSize}" Height="{Binding RowIconSize}" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock Grid.Column="1" ToolTip="{Binding Item.FullPath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                     <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="   " /><Run Text="{Binding Detail, Mode=OneWay}" FontSize="12" />
                 </TextBlock>

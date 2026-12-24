@@ -18,16 +18,17 @@ namespace AuraDock.Desktop.Features.Files.Browser;
 
 public partial class FilesWindow : Window
 {
-    private readonly Func<string?, FilesViewModel> openFolder;
+    private readonly Func<string?, double, FilesViewModel> openFolder;
     private readonly FilesServices services;
     private readonly ShellTheme theme;
     private readonly FilesActions actions;
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
+    private readonly FilesZoom zoom;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
-    internal FilesWindow(Func<string?, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, string? start)
+    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, string? start)
     {
         this.openFolder = openFolder;
         this.services = services;
@@ -39,6 +40,8 @@ public partial class FilesWindow : Window
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         strip = new TabStrip(CreateAddButton()) { Margin = new Thickness(6, 0, 6, 0) };
         TabBar.Child = strip;
+        zoom = new FilesZoom(services.FolderView);
+        zoom.Changed += ApplyZoom;
         tabs = new TabGroup<FilesTab>(strip);
         tabs.Selected += ShowFolder;
 
@@ -64,7 +67,7 @@ public partial class FilesWindow : Window
 
     private FilesTab AddTab(string? path)
     {
-        var viewModel = openFolder(path);
+        var viewModel = openFolder(path, zoom.Value);
         var view = new FolderView(viewModel, new FilesCommands(this, viewModel, services, theme, actions), ShowMenu) { Visibility = Visibility.Collapsed };
         var tab = new FilesTab(view);
         tab.CloseRequested += () => CloseTab(tab);
@@ -117,6 +120,11 @@ public partial class FilesWindow : Window
         return button;
     }
 
+    private void ApplyZoom()
+    {
+        foreach (var tab in tabs.Tabs) tab.View.ViewModel.SetZoom(zoom.Value);
+    }
+
     private void UpdateFormats()
     {
         foreach (var tab in tabs.Tabs) tab.View.ViewModel.UpdateFormats();
@@ -125,6 +133,7 @@ public partial class FilesWindow : Window
     private void OnClosed(object? sender, EventArgs arguments)
     {
         RegionalDisplay.Changed -= UpdateFormats;
+        zoom.SaveNow();
         foreach (var tab in tabs.Tabs) tab.Close();
     }
 
@@ -157,6 +166,7 @@ public partial class FilesWindow : Window
         PlacesList.PreviewMouseRightButtonDown += (_, arguments) => arguments.Handled = true;
         PlacesList.PreviewMouseRightButtonUp += OnPlaceRightClicked;
         PreviewKeyDown += OnKeyDown;
+        FolderArea.PreviewMouseWheel += OnWheel;
     }
 
     private void ToggleZoom()
@@ -305,7 +315,7 @@ public partial class FilesWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {
         var key = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
-        arguments.Handled = RunTabKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
+        arguments.Handled = RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
     }
 
     private bool IsTyping => SearchInput.IsKeyboardFocusWithin || AddressInput.IsKeyboardFocusWithin;
@@ -322,6 +332,27 @@ public partial class FilesWindow : Window
             case (Key.Tab, both) or (Key.PageUp, ModifierKeys.Control): tabs.SelectNext(-1); return true;
             default: return false;
         }
+    }
+
+    private bool RunZoomKey(ModifierKeys modifiers, Key key)
+    {
+        // In some keyboards the plus sign needs Shift.
+        if (!modifiers.HasFlag(ModifierKeys.Control) || modifiers.HasFlag(ModifierKeys.Alt)) return false;
+        switch (key)
+        {
+            case Key.OemPlus or Key.Add: zoom.Increase(); return true;
+            case Key.OemMinus or Key.Subtract: zoom.Decrease(); return true;
+            case Key.D0 or Key.NumPad0: zoom.Reset(); return true;
+            default: return false;
+        }
+    }
+
+    private void OnWheel(object sender, MouseWheelEventArgs arguments)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        arguments.Handled = true;
+        if (arguments.Delta > 0) zoom.Increase();
+        else zoom.Decrease();
     }
 
     private bool RunWindowKey(ModifierKeys modifiers, Key key)

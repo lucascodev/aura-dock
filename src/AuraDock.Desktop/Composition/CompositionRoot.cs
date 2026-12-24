@@ -122,7 +122,7 @@ internal sealed class CompositionRoot : IDisposable
         var quickSettings = new QuickSettingsServices(core.Network, core.Radios, core.Volume, core.Brightness, new ColorModeControl(), new MediaControl(), system, background.DoNotDisturb, background.Colors);
         var popups = new PopupCoordinator(menus, core.Panels, quickSettings, notifications, system, library, pin, launcher, glass, iconLoader);
         var terminal = new TerminalController(terminalServices, popups, system);
-        var filesServices = CreateFilesServices(core);
+        var filesServices = CreateFilesServices(core, Folder);
         var files = new FilesController(filesServices, themes, iconLoader, popups, terminal);
         var widgets = new WidgetServices(new JsonWidgetRepository(Folder), new MediaControl(), CoreServices.CreateLoadSources(), glass, systemWindows.ShowTaskManager);
         var placement = new WindowPlacement();
@@ -201,11 +201,11 @@ internal sealed class CompositionRoot : IDisposable
         RestoreWindowsShell();
     }
 
-    private static FilesServices CreateFilesServices(CoreServices core)
+    private static FilesServices CreateFilesServices(CoreServices core, ConfigurationFolder folder)
     {
         var history = new FileHistory();
         var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), core.LaunchFocus);
         var changes = new ChangeFiles(system, core.Transfer, core.Trash, history);
-        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new FileRenamer(), history), history, core.Neighborhood);
+        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new FileRenamer(), history), history, new JsonFolderViewRepository(folder), core.Neighborhood);
     }
 }

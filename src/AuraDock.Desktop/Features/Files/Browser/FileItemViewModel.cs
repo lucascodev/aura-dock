@@ -7,8 +7,10 @@ using AuraDock.UseCases.Common.Formatting;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
-internal sealed class FileItemViewModel(FileItem item, double iconSize) : INotifyPropertyChanged
+internal sealed class FileItemViewModel(FileItem item, double normalIconSize, double zoom = FolderZoom.Normal) : INotifyPropertyChanged
 {
+    private const double NormalRowIconSize = 24;
+
     private ImageSource? icon;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -21,8 +23,16 @@ internal sealed class FileItemViewModel(FileItem item, double iconSize) : INotif
     public string Detail => Item.Detail;
     public string Modified => Item.ModifiedAt == default ? "" : RegionalDisplay.Current.FormatMoment(Item.ModifiedAt);
     public string Size => Item.IsFolder ? "" : FileSizeFormatter.Format(Item.Size);
-    public double IconSize { get; } = iconSize;
+    public double IconSize { get; private set; } = FolderZoom.GetIconSize(normalIconSize, zoom);
+    public double RowIconSize { get; private set; } = FolderZoom.GetIconSize(NormalRowIconSize, zoom);
     public double CellWidth => IconSize + 44;
+
+    public void SetZoom(double value)
+    {
+        IconSize = FolderZoom.GetIconSize(normalIconSize, value);
+        RowIconSize = FolderZoom.GetIconSize(NormalRowIconSize, value);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
 
     public void UpdateFormats()
     {

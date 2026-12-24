@@ -41,7 +41,7 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 
     private void Show(ShellTheme theme, string? path)
     {
-        var window = new FilesWindow(folder => OpenFolder(theme.Files, folder), services, theme, Actions, path);
+        var window = new FilesWindow((folder, zoom) => OpenFolder(theme.Files, folder, zoom), services, theme, Actions, path);
         open.Add(window);
         window.Activated += (_, _) => MoveToEnd(window);
         window.Closed += (_, _) => open.Remove(window);
@@ -50,8 +50,8 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
     }
 
     // A tab may be opened long after the window, and the pinned folders may be others by then.
-    private FilesViewModel OpenFolder(FilesTheme look, string? path) =>
-        new(services.Files, browse, search, icons, look with { Favorites = themes.Load().Files.Favorites }, path);
+    private FilesViewModel OpenFolder(FilesTheme look, string? path, double zoom) =>
+        new(services.Files, browse, search, icons, look with { Favorites = themes.Load().Files.Favorites }, zoom, path);
 
     // The last one used is the one that comes back from the dock.
     private void MoveToEnd(FilesWindow window)
