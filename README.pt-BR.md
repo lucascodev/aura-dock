@@ -35,6 +35,16 @@ O mesmo passeio no estilo GNOME, também no Windows:
 
 Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Windows.
 
+## Por que o Aura Dock
+
+Testei muitos plugins e temas para deixar o Windows do jeito que eu queria. Sempre havia algum problema, e pouco dava para ajustar. Então criei o meu.
+
+- **Um app no lugar de vários.** O dock, a barra superior, o gerenciador de arquivos, o terminal e as configurações têm o mesmo visual e o mesmo tema.
+- **Dois estilos.** Troque entre macOS e GNOME na hora, e cada um lembra os próprios ajustes.
+- **Reversível.** Ao fechar, a barra de tarefas, os ícones e os cabeçalhos do Windows voltam. Nenhum arquivo do sistema é alterado.
+- **Privado.** Sem telemetria. Ele só usa a internet para procurar uma versão nova, quando você pede ou liga o aviso diário.
+- **Leve.** Cerca de 0,3% de CPU e 270 MB de memória, medidos em um minuto de uso normal no meu desktop.
+
 ## Instalar
 
 1. Baixe o arquivo que termina em `setup.exe` na [última versão](https://github.com/lucascodev/aura-dock/releases/latest). Precisa do Windows 11, 64 bits.

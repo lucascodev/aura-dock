@@ -35,6 +35,16 @@ The same tour in the GNOME style, also on Windows:
 
 Everything goes back to normal when it closes. It does not replace or change files of Windows.
 
+## Why Aura Dock
+
+I tried many plugins and themes to make Windows look the way I wanted. There was always something broken, and little I could adjust. So I built my own.
+
+- **One app instead of several.** The dock, the top bar, the file manager, the terminal and the settings share the same look and the same theme.
+- **Two styles.** Switch between macOS and GNOME on the spot, and each one remembers its own adjustments.
+- **Reversible.** Close it, and the Windows taskbar, icons and title bars come back. No system file is changed.
+- **Private.** No telemetry. It only goes online to look for a new version, when you ask or turn on the daily notice.
+- **Light.** About 0.3% of CPU and 270 MB of memory, measured for one minute of normal use on my desktop.
+
 ## Install
 
 1. Download the file that ends in `setup.exe` from the [latest version](https://github.com/lucascodev/aura-dock/releases/latest). It needs Windows 11, 64-bit.
