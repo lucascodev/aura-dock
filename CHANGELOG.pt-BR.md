@@ -4,6 +4,14 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Adicionado
+
+- Duas pastas lado a lado no gerenciador de arquivos com `F3`, e `Shift+F5` e `Shift+F6` para copiar ou mover de uma para a outra.
+- Painel de informações no gerenciador de arquivos com `F11`: prévia, tipo, tamanho e datas do que está selecionado.
+- Terminal no gerenciador de arquivos com `F4`. O shell acompanha a pasta da tela, e a pasta acompanha o shell.
+
 ## [0.3.0] - 2026-12-24
 
 Chega o estilo KDE, e o gerenciador de arquivos ganha abas, desfazer e uma janela própria para as transferências.

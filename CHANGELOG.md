@@ -4,6 +4,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- Two folders side by side in the file manager with `F3`, and `Shift+F5` and `Shift+F6` to copy or move from one to the other.
+- Information panel in the file manager with `F11`: preview, type, size and dates of what is selected.
+- Terminal in the file manager with `F4`. The shell follows the folder on the screen, and the folder follows the shell.
+
 ## [0.3.0] - 2026-12-24
 
 The KDE style arrives, and the file manager gets tabs, undo and its own window for transfers.
