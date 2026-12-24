@@ -10,4 +10,5 @@ public sealed record FolderViewSettings
     public double Zoom { get; init; } = FolderZoom.Normal;
     public bool ShowsInformation { get; init; }
     public double InformationWidth { get; init; } = 250;
+    public double TerminalHeight { get; init; } = 220;
 }

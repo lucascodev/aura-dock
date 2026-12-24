@@ -6,9 +6,11 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Common.Tabs;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Menus;
+using AuraDock.Desktop.Features.Terminal;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Formatting;
@@ -29,7 +31,7 @@ public partial class FilesWindow : Window
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
-    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, string? start)
+    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, Func<string, Action<string>, TerminalPanel> createTerminal, string? start)
     {
         this.openFolder = openFolder;
         this.services = services;
@@ -45,10 +47,11 @@ public partial class FilesWindow : Window
         zoom.Changed += ApplyZoom;
         tabs = new TabGroup<FilesTab>(strip);
         tabs.Selected += ShowTab;
-        panels = CreatePanels();
+        panels = CreatePanels(createTerminal);
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
         Activated += (_, _) => Panes.RefreshIfFast();
+        Closing += OnClosing;
         RegionalDisplay.Changed += UpdateFormats;
         Closed += OnClosed;
         // Before the first folder, because the title of the window becomes the name of it.
@@ -95,12 +98,18 @@ public partial class FilesWindow : Window
         return new FolderView(viewModel, commands, ShowMenu);
     }
 
-    private FilesPanels CreatePanels()
+    private FilesPanels CreatePanels(Func<string, Action<string>, TerminalPanel> createTerminal)
     {
+        const double smallestFolder = 100;
+        const double smallestTerminal = 80;
         var settings = services.FolderView.Load();
+        // In a low window, the terminal gives way instead of leaving its last lines outside.
+        Body.SizeChanged += (_, _) => TerminalRow.MaxHeight = Math.Max(smallestTerminal, Body.ActualHeight - smallestFolder);
         return new FilesPanels(
             PanelSlot.Create(InformationArea, InformationColumn, FolderViewSettings.SmallestPanel, settings.InformationWidth),
+            PanelSlot.Create(TerminalArea, TerminalRow, smallestTerminal, settings.TerminalHeight),
             services,
+            createTerminal,
             () => Panes);
     }
 
@@ -159,6 +168,11 @@ public partial class FilesWindow : Window
     private void UpdateFormats()
     {
         foreach (var folder in Folders) folder.UpdateFormats();
+    }
+
+    private void OnClosing(object? sender, CancelEventArgs arguments)
+    {
+        arguments.Cancel = panels.IsBusy && !Confirmation.Ask(this, T("A command is running. Close anyway?"), "Terminal", true);
     }
 
     private void OnClosed(object? sender, EventArgs arguments)
@@ -341,6 +355,12 @@ public partial class FilesWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {
         var key = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
+        if (panels.IsTerminalFocused)
+        {
+            // The programs inside the terminal use the other keys.
+            arguments.Handled = key == Key.F4 && panels.TryRun(Keyboard.Modifiers, key);
+            return;
+        }
         arguments.Handled = panels.TryRun(Keyboard.Modifiers, key) || RunTabKey(Keyboard.Modifiers, key) || RunZoomKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
     }
 

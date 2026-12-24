@@ -41,7 +41,7 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 
     private void Show(ShellTheme theme, string? path)
     {
-        var window = new FilesWindow((folder, zoom) => OpenFolder(theme.Files, folder, zoom), services, theme, Actions, path);
+        var window = new FilesWindow((folder, zoom) => OpenFolder(theme.Files, folder, zoom), services, theme, Actions, terminal.CreatePanel, path);
         open.Add(window);
         window.Activated += (_, _) => MoveToEnd(window);
         window.Closed += (_, _) => open.Remove(window);

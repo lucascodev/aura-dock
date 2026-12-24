@@ -16,7 +16,8 @@ public sealed class JsonFolderViewRepository(ConfigurationFolder folder) : IFold
         return settings with
         {
             Zoom = Math.Clamp(settings.Zoom, FolderZoom.Smallest, FolderZoom.Largest),
-            InformationWidth = ClampPanel(settings.InformationWidth)
+            InformationWidth = ClampPanel(settings.InformationWidth),
+            TerminalHeight = ClampPanel(settings.TerminalHeight)
         };
     }
 

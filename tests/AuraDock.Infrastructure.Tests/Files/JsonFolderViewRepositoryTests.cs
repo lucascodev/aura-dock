@@ -31,11 +31,12 @@ public sealed class JsonFolderViewRepositoryTests : IDisposable
     [Fact]
     public void RemembersThePanels()
     {
-        repository.Save(new FolderViewSettings { ShowsInformation = true, InformationWidth = 5000 });
+        repository.Save(new FolderViewSettings { ShowsInformation = true, InformationWidth = 300, TerminalHeight = 5000 });
 
         var settings = repository.Load();
         Assert.True(settings.ShowsInformation);
-        Assert.Equal(FolderViewSettings.LargestPanel, settings.InformationWidth);
+        Assert.Equal(300, settings.InformationWidth);
+        Assert.Equal(FolderViewSettings.LargestPanel, settings.TerminalHeight);
     }
 
     [Fact]
