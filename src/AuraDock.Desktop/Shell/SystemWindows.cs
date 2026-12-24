@@ -2,6 +2,7 @@ using System.Windows;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Features.Files.Trash;
 using AuraDock.Desktop.Features.Machine;
+using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Desktop.Features.Preferences.Terminal;
 using AuraDock.Desktop.Features.Preferences.Wallpapers;
 using AuraDock.Desktop.Features.Preferences;
@@ -43,6 +44,8 @@ internal sealed class SystemWindows(
         Theme));
 
     public void ShowWallpapers() => ShowPreferences(WallpaperPage.Title);
+
+    public void ShowOwnSettings() => ShowPreferences(AuraDockPage.Title);
 
     public void ShowTerminalSettings() => ShowPreferences(TerminalPage.Title);
 

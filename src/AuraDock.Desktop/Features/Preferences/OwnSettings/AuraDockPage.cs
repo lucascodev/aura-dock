@@ -5,11 +5,16 @@ namespace AuraDock.Desktop.Features.Preferences.OwnSettings;
 
 internal sealed class AuraDockPage(OwnServices services, PageContext page) : IPreferencePage
 {
-    public PreferencePage Create() => new("Aura Dock", "\uE90E", "#2563EB", CreateRows);
+    public const string Title = "Aura Dock";
+
+    private readonly AppUpdateRows updates = new(services.Updates, page);
+
+    public PreferencePage Create() => new(Title, "\uE90E", "#2563EB", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
         new ViewRow("Sobre o Aura Dock", () => new AboutView(services.Machine, () => page.Navigation.OpenFolder(services.Folder)), "Versão, pasta de configurações e registro de erros"),
+        ..updates.Create(),
         new HeadingRow("Ajustes"),
         ActionRow.Open("Tema, dock e animações", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme)),
         ActionRow.Open("Apps do dock", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Apps)),
@@ -19,7 +24,7 @@ internal sealed class AuraDockPage(OwnServices services, PageContext page) : IPr
         new HeadingRow("Informações"),
         new InformationRow("Criado por", "Lucas Reis"),
         new InformationRow("Licença", "MIT, gratuito e de código aberto"),
-        new InformationRow("Privacidade", "Sem telemetria. Nada é enviado pela internet"),
+        new InformationRow("Privacidade", "Sem telemetria. A internet só é usada para procurar versão nova, se você pedir"),
         new InformationRow("Marcas", "Projeto independente, sem ligação com Apple, Microsoft ou GNOME")
     ];
 }

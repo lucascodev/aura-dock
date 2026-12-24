@@ -23,5 +23,6 @@ Cada escolha importante tem um registro com o contexto, as alternativas e as con
 | [0003](adr/0003-organized-by-context.md) | Pastas por contexto dentro de cada camada |
 | [0004](adr/0004-security-model.md) | Modelo de segurança |
 | [0005](adr/0005-own-test-runner.md) | Um executor de testes pequeno e próprio |
+| [0006](adr/0006-updates.md) | Atualização pelo GitHub, só quando pedida |
 
 Para registrar outra, copie o [modelo](adr/template.md) com o próximo número.

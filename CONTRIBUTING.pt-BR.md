@@ -30,6 +30,11 @@ powershell -ExecutionPolicy Bypass -File .\tools\test.ps1
 
 Onde cada coisa fica está em [Arquitetura](docs/pt-BR/architecture.md).
 
+## Branches
+
+- A `develop` tem o que vai na próxima versão. Crie seu branch a partir dela e abra o pull request para ela.
+- A `main` tem o que foi lançado. Ela só recebe a `develop`, quando uma versão está pronta.
+
 ## Commits
 
 Siga o [Conventional Commits](https://www.conventionalcommits.org/pt-br). O tipo é sempre em inglês. A descrição pode ser em inglês ou português, mas em um só deles por commit.
@@ -56,5 +61,7 @@ O escopo é o nome do contexto: `files`, `terminal`, `windowing`, `docking`, `th
 - A documentação muda nos dois idiomas. Se você só sabe um, escreva nele e avise. Alguém ajuda com o outro.
 - Conte como testou, com a versão do Windows e as telas. Boa parte do app só se confere olhando.
 - O que as pessoas vão notar entra na lista de mudanças.
+
+Não copie logos, ícones, fontes, imagens nem código do macOS, do GNOME, do Windows ou de outro produto. Se usar algo de outra pessoa, a licença precisa permitir, e isso entra em [Avisos](NOTICE.pt-BR.md).
 
 Ao contribuir, você concorda que o seu código segue a [licença MIT](LICENSE) do projeto.

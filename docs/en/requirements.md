@@ -26,6 +26,7 @@ People who use Windows 11 and prefer the way macOS or GNOME works, without insta
 | F12 | Show and clear the notifications of Windows, and turn Do Not Disturb on and off |
 | F13 | Switch between the macOS and GNOME styles without closing, keeping the adjustments of each |
 | F14 | Change the look and undo each change |
+| F15 | Look for a new version, install it when confirmed and open again |
 
 ## How well it does it
 
@@ -33,7 +34,7 @@ People who use Windows 11 and prefer the way macOS or GNOME works, without insta
 |---|---|---|
 | Q01 | **Reversible.** Closing it, even because of an error, brings back the taskbar, the icons and the headers | By hand, before each release |
 | Q02 | **No administrator.** It runs as an ordinary user, and Windows confirms each action that needs more | The app refuses to open as administrator |
-| Q03 | **Private.** Nothing goes to the internet and there is no telemetry | Review of the code |
+| Q03 | **Private.** There is no telemetry, and the internet is used only to look for a new version, when the person asks | `UpdateNoticeTests` and review of the code |
 | Q04 | **No third-party packages** in the app | `nuget.config` and review |
 | Q05 | **Resilient.** A failure in one part does not close the app, except when they repeat | `FailureToleranceTests` |
 | Q06 | **Safe files.** A broken file of settings never prevents it from opening | `JsonThemeRepositoryTests` |

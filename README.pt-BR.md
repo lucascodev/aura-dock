@@ -1,6 +1,6 @@
 # Aura Dock
 
-![Aura Dock. O Windows do seu jeito.](brand/png/banner-pt-BR.png)
+![Aura Dock. O Windows do seu jeito.](assets/brand/png/banner-pt-BR.png)
 
 [![Versão](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucascodev%2Faura-dock%2Fmain%2FDirectory.Build.props&query=%2F%2FVersion&style=flat-square&color=2563EB&label=vers%C3%A3o)](CHANGELOG.pt-BR.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/lucascodev/aura-dock/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/lucascodev/aura-dock/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@
 
 [English](README.md)
 
-Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
+Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
 
 ## O que tem
 
@@ -25,18 +25,17 @@ Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e confi
 
 Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Windows.
 
-## Versão
+## Instalar
 
-A primeira versão, 0.1.0, está sendo preparada e ainda não tem download. Até lá, compile com os passos abaixo. O que muda em cada uma está em [Mudanças](CHANGELOG.pt-BR.md), e os downloads vão ficar em [Releases](https://github.com/lucascodev/aura-dock/releases).
+1. Baixe o arquivo que termina em `setup.exe` na [última versão](https://github.com/lucascodev/aura-dock/releases/latest). Precisa do Windows 11, 64 bits.
+2. Abra e escolha o idioma do instalador. Ele não pede administrador, e o .NET já vem junto.
+3. Se o Windows mostrar um aviso azul, escolha **Mais informações** > **Executar assim mesmo**. Ele aparece porque o programa ainda não é assinado. Em [Versões](docs/pt-BR/releasing.md#assinatura) está como confirmar que o arquivo foi compilado a partir deste código.
 
-## Requisitos
+Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**. Como atualizar e remover está no [Guia do usuário](docs/pt-BR/user-guide.md#instalar-e-remover), e o que há de novo em cada versão está em [Mudanças](CHANGELOG.pt-BR.md).
 
-- Windows 11, 64 bits
-- [SDK do .NET 10](https://dotnet.microsoft.com/download), só para compilar
+## Compilar você mesmo
 
-## Compilar e abrir
-
-Na pasta do projeto:
+Precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download). Na pasta do projeto:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
@@ -44,7 +43,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
 
 O script fecha a versão aberta, compila em `app\`, cria um atalho na área de trabalho e abre o dock. Rode como usuário comum: o Aura Dock não abre como administrador.
 
-Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou rode `.\app\AuraDock.exe --quit`.
+Para fechar essa versão por comando, rode `.\app\AuraDock.exe --quit`.
 
 ## Documentos
 
@@ -55,6 +54,7 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 | [Como contribuir](CONTRIBUTING.pt-BR.md) | Quem quer mudar algo |
 | [Documentação técnica](docs/pt-BR/README.md) | Arquitetura, requisitos, testes, versões e decisões |
 | [Marca](docs/pt-BR/brand.md) | Quem vai usar o símbolo, o nome ou as cores |
+| [Avisos](NOTICE.pt-BR.md) | Marcas, inspiração e licenças |
 | [Mudanças](CHANGELOG.pt-BR.md) | O que há de novo em cada versão |
 
 ## Apoie o projeto
@@ -65,4 +65,4 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 
 ## Licença
 
-[MIT](LICENSE). O Aura Dock é um projeto independente, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. Os nomes dos produtos pertencem a elas.
+[MIT](LICENSE). O Aura Dock é um projeto independente, inspirado no macOS e no GNOME, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. As marcas e as licenças do que vem no download estão em [Avisos](NOTICE.pt-BR.md).

@@ -21,7 +21,8 @@ Run them in the folder of the project. If PowerShell blocks scripts, put `powers
 | `.\tools\test.ps1 -Filter Snap` | Runs the tests with that text in the name |
 | `.\tools\check-docs.ps1` | Checks the links, and that every document exists in both languages |
 | `.\tools\check-windows.ps1` | Writes the order of the open windows to `config\janelas.txt`, to investigate a window in the wrong place |
-| `.\tools\package.ps1` | Creates the zip of a release in `dist\` |
+| `.\tools\package.ps1` | Creates the zip and the installer of a release in `dist\`. The installer needs [Inno Setup 6](https://jrsoftware.org/isdl.php), and `-SkipInstaller` leaves it out |
+| `.\tools\test-installer.ps1` | Installs, updates and removes Aura Dock for real. It is for the CI |
 
 ## Folders
 
@@ -31,7 +32,8 @@ Run them in the folder of the project. If PowerShell blocks scripts, put `powers
 | `tests` | Tests and their runner | Yes |
 | `docs` | Documents in `en` and `pt-BR` | Yes |
 | `tools` | Scripts | Yes |
-| `brand` | Symbol, logo, icon and banners | Yes |
+| `installer` | Script of the installer | Yes |
+| `assets/brand` | Symbol, logo, icon and banners | Yes |
 | `wallpapers` | Wallpapers of the project | Yes |
 | `app`, `dist` | What the scripts build | No |
 | `config` | Your settings, history and log | No, it is personal |

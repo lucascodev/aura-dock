@@ -30,6 +30,11 @@ powershell -ExecutionPolicy Bypass -File .\tools\test.ps1
 
 Where each thing goes is in [Architecture](docs/en/architecture.md).
 
+## Branches
+
+- `develop` has what goes into the next version. Create your branch from it, and open the pull request to it.
+- `main` has what was released. It only receives `develop`, when a version is ready.
+
 ## Commits
 
 Follow [Conventional Commits](https://www.conventionalcommits.org). The type is always in English. The description can be in English or Portuguese, but in only one of them per commit.
@@ -56,5 +61,7 @@ The scope is the name of the context: `files`, `terminal`, `windowing`, `docking
 - Documents change in both languages. If you only know one, write it and say so. Someone helps with the other.
 - Tell how you tested it, with the version of Windows and the screens. Much of the app can only be checked by looking.
 - What people will notice goes to the changelog.
+
+Do not copy logos, icons, fonts, pictures or code of macOS, GNOME, Windows or any other product. If you use something from someone else, its license has to allow it, and it goes in [Notices](NOTICE.md).
 
 By contributing, you agree that your code follows the [MIT license](LICENSE) of the project.

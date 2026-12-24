@@ -15,7 +15,7 @@ internal sealed class ToastWindow : Window
 {
     private static readonly TimeSpan VisibleTime = TimeSpan.FromSeconds(6);
 
-    private ToastWindow(string title, string message, ShellTheme theme)
+    private ToastWindow(string title, string message, ShellTheme theme, Action? open)
     {
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -37,13 +37,17 @@ internal sealed class ToastWindow : Window
         surface.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         Left = SystemParameters.PrimaryScreenWidth - surface.DesiredSize.Width;
         Top = theme.TopBar.Height;
-        MouseLeftButtonUp += (_, _) => Close();
+        MouseLeftButtonUp += (_, _) =>
+        {
+            Close();
+            open?.Invoke();
+        };
         Loaded += (_, _) => PopupAnimator.Play(surface, theme.Menu, false);
     }
 
-    public static void Show(string title, string message, ShellTheme theme)
+    public static void Show(string title, string message, ShellTheme theme, Action? open = null)
     {
-        var toast = new ToastWindow(title, message, theme);
+        var toast = new ToastWindow(title, message, theme, open);
         WindowPlatform.Surfaces.DisableActivation(new WindowInteropHelper(toast).EnsureHandle());
         var timer = new DispatcherTimer { Interval = VisibleTime };
         timer.Tick += (_, _) => toast.Close();

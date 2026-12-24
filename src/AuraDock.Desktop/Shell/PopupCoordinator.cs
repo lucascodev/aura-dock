@@ -13,6 +13,7 @@ using AuraDock.Domain.Docking;
 using AuraDock.Domain.Theming.TopBar;
 using AuraDock.Domain.Theming;
 using AuraDock.Domain.Windowing;
+using AuraDock.UseCases.AppUpdates;
 using AuraDock.UseCases.Docking;
 using AuraDock.UseCases.Launcher;
 using AuraDock.UseCases.Notifications;
@@ -67,6 +68,9 @@ internal sealed class PopupCoordinator : IDisposable
     public ShellTheme Theme { get; set; } = new();
 
     public void Close() => host.Close();
+
+    public void ShowUpdate(AppRelease release, Action open) =>
+        ToastWindow.Show($"Aura Dock {release.Version} disponível", "Clique para ver e atualizar.", Theme, open);
 
     public void Focus() => host.Focus();
 

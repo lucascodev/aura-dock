@@ -13,7 +13,7 @@ Todo texto que vem de fora é tratado como suspeito: nome de arquivo e pasta, sa
 1. Programa do Windows é chamado pelo caminho completo, com `SystemProgram`. Só pelo nome, outro arquivo pode ser aberto no lugar.
 2. Argumentos vão em `ArgumentList`. Quando isso não é possível, o valor é validado antes.
 3. O que roda como administrador passa por `Elevation`, com valores fixos ou validados em `UseCases`. O PowerShell elevado só procura comandos na pasta do Windows.
-4. O que roda sozinho, sem um clique, não executa nada escolhido por terceiros nem acessa a rede.
+4. O que roda sozinho, sem um clique, não executa nada escolhido por terceiros nem acessa a rede. O aviso diário de versão nova é a exceção, e vem desligado. Veja o [ADR 0006](0006-updates.md).
 5. Só endereços `http` e `https` são abertos a partir de um texto (`WebAddress`).
 6. Senhas ficam nas janelas do Windows. Quando passam pelo app, não são guardadas nem registradas.
 7. Apagar arquivos exige confirmação, não segue atalhos de pasta e confere de novo antes de apagar.

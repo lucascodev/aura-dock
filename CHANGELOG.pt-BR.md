@@ -4,9 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.1.0] - 2026-12-23
 
-Primeira versão pública, prevista como 0.1.0.
+Primeira versão pública.
 
 ### Adicionado
 
@@ -17,6 +17,8 @@ Primeira versão pública, prevista como 0.1.0.
 - Animação de minimizar, encaixe, ajuste de janelas vizinhas e a visão das janelas abertas.
 - Área de trabalho com widgets, papéis de parede, gerenciador de arquivos, lixeira, terminal e gerenciador de tarefas.
 - Configurações do computador, de tela e som a armazenamento e contas.
+- Instalador para uma conta só, sem administrador, que fecha o dock antes de atualizar ou remover.
+- Busca de versão nova nas configurações, com aviso diário opcional, e atualização em um clique.
 - Página Sobre, com a versão e um botão que copia o que ajuda a relatar um problema.
 
 ### Segurança

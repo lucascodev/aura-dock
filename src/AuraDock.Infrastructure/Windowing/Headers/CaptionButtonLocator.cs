@@ -1,6 +1,9 @@
 using AuraDock.Domain.Windowing;
+using AuraDock.Domain.Windowing.Headers;
 using AuraDock.Infrastructure.Native.Drawing;
 using AuraDock.Infrastructure.Native.Libraries;
+using AuraDock.Infrastructure.Windowing.Catalog;
+using AuraDock.UseCases.Windowing.Headers;
 
 namespace AuraDock.Infrastructure.Windowing.Headers;
 
@@ -14,74 +17,43 @@ internal sealed class CaptionButtonLocator
     private const int MinimizeHit = 8;
     private const int MaximizeHit = 9;
     private const int CloseHit = 20;
-    private const int ResizeBorder = 14;
-    private const int Step = 2;
-    private const int MaximumWidth = 400;
-    private const int MaximumHeight = 80;
     private const int MaximumChildDepth = 3;
-    private const int MaximumAttempts = 6;
-    private const long RetryMs = 2000;
 
-    private readonly Dictionary<(nint Window, bool IsMaximized), Search> searches = [];
-
-    private sealed record Search(CaptionButtons? Result, int Attempts, long Time);
+    private readonly CaptionButtonMemory memory = new(TimeProvider.System);
 
     public CaptionButtons? Locate(nint window, ScreenRect visible, bool isMaximized)
     {
-        var key = (window, isMaximized);
-        searches.TryGetValue(key, out var last);
-        if (last?.Result is not null) return last.Result;
-        // An app that is still opening may not answer yet.
-        if (last is not null && (last.Attempts >= MaximumAttempts || Environment.TickCount64 - last.Time < RetryMs)) return null;
-
-        var result = Measure(window, visible);
-        searches[key] = new Search(result, (last?.Attempts ?? 0) + 1, Environment.TickCount64);
-        return result;
+        var bounds = WindowInspector.GetBounds(window);
+        var scan = new CaptionButtonScan(visible, (x, y) => HitTest(window, x, y));
+        return memory.Find(window, isMaximized, scan, () => WindowInspector.GetBounds(window) != bounds);
     }
 
-    public void Forget(Predicate<nint> isGone)
-    {
-        foreach (var key in searches.Keys.Where(key => isGone(key.Window)).ToList()) searches.Remove(key);
-    }
-
-    private static CaptionButtons? Measure(nint window, ScreenRect visible)
-    {
-        var right = (int)visible.Right - ResizeBorder;
-        var top = (int)visible.Top + ResizeBorder;
-        if (HitTest(window, right, top) != CloseHit) return null;
-
-        var left = right;
-        var foundMinimize = false;
-        while (visible.Right - left < MaximumWidth && HitTest(window, left - Step, top) is var hit && hit is MinimizeHit or MaximizeHit or CloseHit)
-        {
-            foundMinimize |= hit == MinimizeHit;
-            left -= Step;
-        }
-        if (!foundMinimize) return null;
-        // The search advances two pixels at a time and can stop one short of the edge.
-        if (HitTest(window, left - 1, top) == MinimizeHit) left--;
-
-        var bottom = top;
-        while (bottom - visible.Top < MaximumHeight && HitTest(window, right, bottom + 1) == CloseHit) bottom++;
-        return new CaptionButtons((int)visible.Right - left, bottom + 1 - (int)visible.Top);
-    }
+    public void Forget(Predicate<nint> isGone) => memory.Forget(isGone);
 
     // Some apps answer from an invisible child that sits over their header.
-    private static int HitTest(nint window, int x, int y)
+    private static CaptionButton? HitTest(nint window, int x, int y)
     {
         var position = (nint)((y << 16) | (x & 0xFFFF));
         var current = window;
         for (var depth = 0; depth <= MaximumChildDepth; depth++)
         {
-            if (User32.SendMessageTimeoutW(current, HitTestMessage, 0, position, AbortIfHung, TimeoutMs, out var answer) == 0) return 0;
-            if ((int)answer is MinimizeHit or MaximizeHit or CloseHit) return (int)answer;
+            if (User32.SendMessageTimeoutW(current, HitTestMessage, 0, position, AbortIfHung, TimeoutMs, out var answer) == 0) return null;
+            if (ToButton((int)answer) is var button && button != CaptionButton.None) return button;
 
             var point = new NativePoint { X = x, Y = y };
             User32.ScreenToClient(current, ref point);
             var child = User32.ChildWindowFromPointEx(current, point, SkipInvisible);
-            if (child == 0 || child == current) return 0;
+            if (child == 0 || child == current) return CaptionButton.None;
             current = child;
         }
-        return 0;
+        return CaptionButton.None;
     }
+
+    private static CaptionButton ToButton(int hit) => hit switch
+    {
+        MinimizeHit => CaptionButton.Minimize,
+        MaximizeHit => CaptionButton.Maximize,
+        CloseHit => CaptionButton.Close,
+        _ => CaptionButton.None
+    };
 }

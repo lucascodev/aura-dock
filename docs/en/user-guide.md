@@ -4,6 +4,14 @@
 
 The interface is in Brazilian Portuguese, so the names in **bold** are the ones on the screen.
 
+## Install and remove
+
+The installer puts Aura Dock in `%LOCALAPPDATA%\Programs\Aura Dock`, only for your account and without asking for administrator. It keeps your settings when it updates.
+
+To update, open **Configurações > Aura Dock** and choose **Procurar**. If there is a new version, **Atualizar** downloads it, closes the dock, installs and opens it again. Turn on **Avisar quando houver versão nova** to be told once a day. If you use the zip, the button opens the page of the download. Running the newer installer yourself also works.
+
+To remove it, use **Settings > Apps > Installed apps** in Windows. It asks if you also want to delete your settings, and keeps them if you say no. Pictures you added to `wallpapers` stay in the folder.
+
 ## Close it
 
 Right-click the dock and choose **Fechar o dock**. The Windows taskbar comes back by itself. If it does not, run `Stop-Process -Name explorer -Force`.

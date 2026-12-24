@@ -26,6 +26,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | F12 | Mostrar e limpar as notificações do Windows, e ligar e desligar o Não perturbe |
 | F13 | Trocar entre os estilos macOS e GNOME sem fechar, mantendo os ajustes de cada um |
 | F14 | Mudar o visual e desfazer cada mudança |
+| F15 | Procurar versão nova, instalar quando confirmado e abrir de novo |
 
 ## Com que qualidade
 
@@ -33,7 +34,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 |---|---|---|
 | Q01 | **Reversível.** Fechar, mesmo por erro, traz de volta a barra, os ícones e os headers | À mão, antes de cada versão |
 | Q02 | **Sem administrador.** Roda como usuário comum, e o Windows confirma cada ação que pede mais | O app se recusa a abrir como administrador |
-| Q03 | **Privado.** Nada vai para a internet e não há telemetria | Revisão do código |
+| Q03 | **Privado.** Não há telemetria, e a internet só é usada para procurar versão nova, quando a pessoa pede | `UpdateNoticeTests` e revisão do código |
 | Q04 | **Sem pacotes de terceiros** no app | `nuget.config` e revisão |
 | Q05 | **Resistente.** Uma falha em uma parte não fecha o app, a não ser que se repita | `FailureToleranceTests` |
 | Q06 | **Arquivos seguros.** Um arquivo de configuração com erro nunca impede de abrir | `JsonThemeRepositoryTests` |
