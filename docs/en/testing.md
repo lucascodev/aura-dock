@@ -63,4 +63,7 @@ Before a release, or after changing one of these:
 - [ ] Copy a file over another with the same name: the question of Windows appears
 - [ ] Close Aura Dock in the middle of a copy: the window of Windows comes back and the copy ends
 - [ ] Extract a zip, delete, and restore from the trash
+- [ ] In the files, copy, move, create a folder and delete, and undo each one with `Ctrl+Z`
+- [ ] Open folders in tabs with `Ctrl+T` and the middle button, and drag a file to another tab
+- [ ] Change the size of the icons with `Ctrl` and the wheel, close the window and open it again: the size is the same
 - [ ] Open PowerShell and WSL in the terminal

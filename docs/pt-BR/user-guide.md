@@ -153,15 +153,32 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+L` | Digitar um caminho, como `\\servidor\pasta` |
 | `Ctrl+K` | Conectar a servidor |
 | `Ctrl+N` | Nova janela |
+| `Ctrl+T` | Nova aba |
+| `Ctrl+W` | Fechar a aba, ou a janela quando for a última |
+| `Ctrl+Shift+W` | Fechar a janela com todas as abas |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
+| Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
+| `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
+| `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
 | `F2` | Renomear o que está selecionado, um item ou vários |
-| `Ctrl+Z` | Desfazer a última renomeação |
+| `Ctrl+Z` | Desfazer a última mudança nos arquivos |
+
+Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um instante sobre ela para abrir a aba e escolher uma pasta lá dentro.
 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
-Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes. `Ctrl+Z` desfaz até 20 renomeações, até o dock fechar.
+Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes.
+
+### Desfazer
+
+`Ctrl+Z` desfaz copiar, mover, renomear, criar, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
+
+- O que foi copiado ou criado vai para a Lixeira, e não é apagado.
+- Nenhum arquivo é substituído quando um item volta para o lugar.
+- O que foi excluído sem passar pela Lixeira, ou substituído por outro arquivo, não volta.
 
 ### Transferências de arquivos
 
