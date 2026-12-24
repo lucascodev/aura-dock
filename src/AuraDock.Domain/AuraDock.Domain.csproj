@@ -2,4 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <ItemGroup>
+    <Using Include="AuraDock.Domain.Common.Languages.Translator" Static="true" />
+  </ItemGroup>
 </Project>

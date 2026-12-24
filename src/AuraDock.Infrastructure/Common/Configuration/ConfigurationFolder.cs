@@ -31,6 +31,7 @@ public sealed class ConfigurationFolder : IActivityLog
     public string AccountPhotoFile => Path.Combine(FullPath, "state", "account-photo");
     public string QuietFile => Path.Combine(FullPath, "state", "do-not-disturb.json");
     public string UpdateNoticeFile => Path.Combine(FullPath, "state", "update-notice.json");
+    public string LanguageFile => Path.Combine(FullPath, "state", "language.json");
     public string PointersFolder => Path.Combine(FullPath, "pointers");
     public string ScreenColorsFile => Path.Combine(FullPath, "state", "screen-colors.json");
     public string WallpaperFile => Path.Combine(FullPath, "state", "wallpaper.json");
