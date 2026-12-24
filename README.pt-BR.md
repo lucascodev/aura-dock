@@ -16,6 +16,14 @@ Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e confi
 
 > A interface e os documentos estão em português do Brasil e em inglês. O Aura Dock abre no idioma do Windows, e você pode escolher o outro nas configurações.
 
+![Aura Dock abrindo o terminal, buscando apps, trocando o papel de parede e mudando do estilo macOS para o GNOME](assets/demo/aura-dock-pt-BR.gif)
+
+O mesmo passeio no estilo GNOME, também no Windows:
+
+![Aura Dock no estilo GNOME, abrindo o terminal, os apps, os ajustes rápidos e os papéis de parede](assets/demo/aura-dock-gnome-pt-BR.gif)
+
+*Gravado na [demonstração do navegador](https://lucascodev.github.io/aura-dock/pt-BR/), onde você pode testar antes de instalar.*
+
 ## O que tem
 
 - **Dock e barra superior** com menus dos apps, ícones da bandeja, ajustes rápidos, calendário e notificações
