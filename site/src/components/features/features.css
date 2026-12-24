@@ -63,7 +63,7 @@
   fill: currentColor;
 }
 
-.glimpses .only-gnome {
+.glimpses [class*=only-]:not(.only-mac) {
   display: none;
 }
 

@@ -12,4 +12,4 @@ body:
     id: idea
     attributes:
       label: Como poderia funcionar?
-      description: Imagens do macOS, do GNOME ou de outro sistema ajudam.
+      description: Imagens do macOS, do GNOME, do KDE ou de outro sistema ajudam.

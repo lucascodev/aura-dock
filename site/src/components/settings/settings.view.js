@@ -26,7 +26,7 @@ export const settings = page => {
   return appWindow(page, { app: 'settings', name: t('Settings'), canMaximize: false }, html`
   <div class="split">
     <aside class="side">
-      <div class="grip strip"><b class="only-gnome">${t('Settings')}</b></div>
+      <div class="grip strip"><b class="only-gnome only-kde">${t('Settings')}</b></div>
       <input type="search" class="field" data-find-page placeholder="${t('Search')}" aria-label="${t('Search settings')}">
       <div class="account only-mac"><span>${glyph('person')}</span><div><b>${t('Your name')}</b><small>${t('Microsoft account')}</small></div></div>
       <nav aria-label="${t('Pages')}">${pages.map(pageButton)}

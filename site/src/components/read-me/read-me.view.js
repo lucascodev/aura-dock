@@ -5,6 +5,7 @@ import { appWindow } from '../window/window.view.js';
 const createStyles = t => [
   { id: 'mac', name: 'macOS' },
   { id: 'gnome', name: 'GNOME' },
+  { id: 'kde', name: 'KDE' },
   { id: 'off', name: t('Closed') }
 ];
 
@@ -15,7 +16,7 @@ export const readMe = page => {
   <div class="grip strip"><b>${t('Read me')}</b></div>
   <div class="letter">
     <h1>${t('Windows, your way.')}</h1>
-    <p>${t('Aura Dock puts a dock, a top bar and its own apps on Windows 11, inspired by macOS and GNOME. Close it, and Windows is back as it was.')}</p>
+    <p>${t('Aura Dock puts a dock, a top bar and its own apps on Windows 11, inspired by macOS, GNOME and KDE. Close it, and Windows is back as it was.')}</p>
     <div class="actions"><a class="go" href="#install">${t('Install for free')}</a><a href="${repository}">${t('See the code')}</a></div>
     <div class="try">
       <span id="try">${t('This page works like the app. Try it as:')}</span>

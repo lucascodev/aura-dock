@@ -1,5 +1,5 @@
 import { html } from '../../lib/html.js';
-import { art, artOfBoth, glyph } from '../../lib/icons.js';
+import { appsArt, art, filesArt, glyph } from '../../lib/icons.js';
 import { smallPicture } from '../wallpapers/wallpapers.view.js';
 
 const loadLine = 'M0 32L6 30L12 33L18 26L24 29L30 20L36 24L42 12L48 18L54 15L60 25L66 22L72 30L78 24L84 27L90 17L100 21';
@@ -12,7 +12,7 @@ export const createFeatures = page => {
   return [
     {
       name: 'Dock', text: t('Pinned and open apps, live previews, and a bin. On any side of the screen.'),
-      glimpse: html`<div class="f-dock">${artOfBoth('files-mac', 'files-gnome')}${artOfBoth('apps-mac', 'apps-gnome')}${['browser', 'terminal', 'trash'].map(name => art(name))}</div>`
+      glimpse: html`<div class="f-dock">${filesArt()}${appsArt()}${['browser', 'terminal', 'trash'].map(name => art(name))}</div>`
     },
     {
       name: t('Top bar'), text: t('A menu for the window in use, tray icons, music, clock and quick settings.'),
