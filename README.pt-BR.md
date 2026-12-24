@@ -12,7 +12,7 @@
 
 [English](README.md)
 
-Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
+Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
 
 ## O que tem
 
@@ -55,6 +55,7 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 | [Como contribuir](CONTRIBUTING.pt-BR.md) | Quem quer mudar algo |
 | [Documentação técnica](docs/pt-BR/README.md) | Arquitetura, requisitos, testes, versões e decisões |
 | [Marca](docs/pt-BR/brand.md) | Quem vai usar o símbolo, o nome ou as cores |
+| [Avisos](NOTICE.pt-BR.md) | Marcas, inspiração e licenças |
 | [Mudanças](CHANGELOG.pt-BR.md) | O que há de novo em cada versão |
 
 ## Apoie o projeto
@@ -65,4 +66,4 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 
 ## Licença
 
-[MIT](LICENSE). O Aura Dock é um projeto independente, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. Os nomes dos produtos pertencem a elas.
+[MIT](LICENSE). O Aura Dock é um projeto independente, inspirado no macOS e no GNOME, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. As marcas e as licenças do que vem no download estão em [Avisos](NOTICE.pt-BR.md).
