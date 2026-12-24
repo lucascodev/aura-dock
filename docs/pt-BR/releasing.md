@@ -58,6 +58,8 @@ gh attestation verify AuraDock-0.1.0-win-x64-setup.exe --repo lucascodev/aura-do
 
 A [SignPath Foundation](https://signpath.org) assina projetos de código aberto de graça, mas só os que já têm uma versão lançada. O pedido vem depois da primeira versão e precisa de uma página com a política de assinatura. O editor que o Windows mostra será a SignPath Foundation. O aviso do SmartScreen some conforme os arquivos assinados ganham reputação, não logo depois de assinar.
 
+As regras estão na [Política de assinatura de código](code-signing.md). A SignPath pede um link para ela nas notas de cada release.
+
 ## Voltar atrás
 
 Marque a versão como pré-lançamento, diga o motivo nas notas e publique uma correção com número novo. Nunca troque o arquivo de uma versão publicada.

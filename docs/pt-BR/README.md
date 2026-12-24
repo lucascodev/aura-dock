@@ -10,6 +10,7 @@
 | [Desenvolvimento](development.md) | Como preparar o PC, compilar, rodar e achar problemas |
 | [Testes](testing.md) | O que é testado, como, e o que se confere olhando |
 | [Versões](releasing.md) | Como uma versão é numerada, empacotada e publicada |
+| [Política de assinatura de código](code-signing.md) | Quem aprova uma release e o que é assinado |
 | [Marca](brand.md) | Como usar o símbolo, o nome, as cores e a voz |
 
 ## Decisões

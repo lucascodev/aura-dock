@@ -10,6 +10,7 @@
 | [Development](development.md) | How to prepare the computer, build, run and find problems |
 | [Tests](testing.md) | What is tested, how, and what must be checked by eye |
 | [Releases](releasing.md) | How a version is numbered, packaged and published |
+| [Code signing policy](code-signing.md) | Who approves a release, and what is signed |
 | [Brand](brand.md) | How to use the symbol, the name, the colors and the voice |
 
 ## Decisions
