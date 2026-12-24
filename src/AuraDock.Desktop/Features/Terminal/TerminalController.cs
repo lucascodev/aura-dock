@@ -38,20 +38,36 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
     // Returns false when the user prefers the terminal of Windows for this.
     public bool TryOpenFolder(string folder)
     {
-        if (!services.Preferences.Settings.OpensFromFiles) return false;
-        var profile = TerminalProfiles.GetDefault(services);
+        if (!services.Preferences.Settings.OpensFromFiles || FindShell(folder) is not { } shell) return false;
+        AddTab(shell.Profile, shell.Folder);
+        return true;
+    }
+
+    // Places that are not folders, such as the network, open the shell in the folder of the person.
+    public TerminalPanel CreatePanel(string folder, Action<string> openFolder)
+    {
+        var (profile, start) = (LocationPath.AcceptsFiles(folder) ? FindShell(folder) : null) ?? (TerminalProfiles.GetDefault(services), TerminalProfiles.Home);
+        return new TerminalPanel(profile, start, services, CreateActions(openFolder));
+    }
+
+    private (TerminalProfile Profile, string Folder)? FindShell(string folder)
+    {
         if (LocationPath.IsLinux(folder))
         {
             var (distribution, path) = LocationPath.ToLinux(folder);
-            if (TerminalProfiles.GetAll(services).FirstOrDefault(candidate => candidate.Distribution == distribution) is not { } linux) return false;
-            AddTab(linux, path);
-            return true;
+            return TerminalProfiles.GetAll(services).FirstOrDefault(candidate => candidate.Distribution == distribution) is { } linux ? (linux, path) : null;
         }
         // A folder of Windows needs a shell of Windows, even when the usual one is Linux.
-        if (profile.IsLinux) profile = services.Launcher.FindInstalled()[0];
-        AddTab(profile, folder);
-        return true;
+        var profile = TerminalProfiles.GetDefault(services);
+        return (profile.IsLinux ? services.Launcher.FindInstalled()[0] : profile, folder);
     }
+
+    private TerminalActions CreateActions(Action<string> openFolder) => new(
+        popups.ShowMenuAt,
+        openFolder,
+        system.OpenAddress,
+        () => SettingsRequested?.Invoke(),
+        (title, message) => ToastWindow.Show(title, message, Theme));
 
     private void AddTab(TerminalProfile profile, string folder)
     {
@@ -62,13 +78,7 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
 
     private void CreateWindow()
     {
-        var actions = new TerminalActions(
-            popups.ShowMenuAt,
-            path => FolderRequested?.Invoke(path),
-            system.OpenAddress,
-            () => SettingsRequested?.Invoke(),
-            (title, message) => ToastWindow.Show(title, message, Theme));
-        var window = new TerminalWindow(services, actions, Theme);
+        var window = new TerminalWindow(services, CreateActions(path => FolderRequested?.Invoke(path)), Theme);
         open.Add(window);
         window.Activated += (_, _) =>
         {
