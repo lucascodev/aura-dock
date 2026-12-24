@@ -1,0 +1,10 @@
+namespace AuraDock.UseCases.Tray;
+
+public interface ITrayIcons : IDisposable
+{
+    // Raised outside the interface thread.
+    event Action? Changed;
+    IReadOnlyList<TrayIcon> GetAll();
+    void Start();
+    void Click(string key, TrayClick click);
+}
