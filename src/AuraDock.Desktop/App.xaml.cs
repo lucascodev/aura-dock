@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using AuraDock.Desktop.Composition;
+using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Infrastructure.Common.Configuration;
 using AuraDock.Infrastructure.Languages;
 using AuraDock.Infrastructure.Shell;
@@ -15,6 +17,7 @@ public partial class App : Application
     private readonly FailureTolerance tolerance = new(TimeProvider.System);
     private bool isRunning;
     private bool isShowingProblem;
+    private bool shouldOpenAgain;
     private SingleInstance? instance;
     private CompositionRoot? root;
 
@@ -50,7 +53,7 @@ public partial class App : Application
         }
 
         DispatcherUnhandledException += OnUnhandledException;
-        root = new CompositionRoot(folder);
+        root = new CompositionRoot(folder, new LanguageServices(language, Restart));
         AppDomain.CurrentDomain.ProcessExit += (_, _) => root.RestoreWindowsShell();
         root.Start();
         isRunning = true;
@@ -60,7 +63,15 @@ public partial class App : Application
     {
         root?.Dispose();
         instance?.Dispose();
+        // Only now, because the new one closes itself when it finds another open.
+        if (shouldOpenAgain) Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false })?.Dispose();
         base.OnExit(arguments);
+    }
+
+    private void Restart()
+    {
+        shouldOpenAgain = true;
+        Shutdown();
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs arguments)

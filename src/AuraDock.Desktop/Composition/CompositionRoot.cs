@@ -8,6 +8,7 @@ using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Desktop.Features.Panels.QuickSettings;
+using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Desktop.Features.Preferences;
 using AuraDock.Desktop.Features.Terminal;
 using AuraDock.Desktop.Features.ThemeEditing;
@@ -68,7 +69,7 @@ internal sealed class CompositionRoot : IDisposable
     private readonly NativeSnapBar nativeSnapBar;
     private readonly BackgroundServices background;
 
-    public CompositionRoot(ConfigurationFolder folder)
+    public CompositionRoot(ConfigurationFolder folder, LanguageServices language)
     {
         Folder = folder;
         Taskbar = new Taskbar(Folder);
@@ -102,7 +103,7 @@ internal sealed class CompositionRoot : IDisposable
             new KnownCommands(new ProgramCatalog()),
             new GitStatusReader(),
             TimeProvider.System);
-        var preferences = PreferencesModule.Create(core, background, terminalServices, wallpapers);
+        var preferences = PreferencesModule.Create(core, background, terminalServices, wallpapers, language);
         var systemWindows = new SystemWindows(new ProcessCatalog(windows, core.Titles), CoreServices.CreateLoadSources(), core.Machine, system, trash, iconLoader, preferences);
         var windowMotion = new WindowMotionController(windows, new WindowCommands(), previews, core.Thumbnails, new ScreenPictures(), new NativeMinimizeAnimation());
         var pinning = new WindowPinning(new WindowLayers());

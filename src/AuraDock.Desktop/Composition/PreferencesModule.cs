@@ -39,7 +39,7 @@ namespace AuraDock.Desktop.Composition;
 
 internal static class PreferencesModule
 {
-    public static PreferenceServices Create(CoreServices core, BackgroundServices background, TerminalServices terminal, WallpaperRotation wallpapers)
+    public static PreferenceServices Create(CoreServices core, BackgroundServices background, TerminalServices terminal, WallpaperRotation wallpapers, LanguageServices language)
     {
         var startup = new StartupApps();
         return new PreferenceServices
@@ -71,7 +71,7 @@ internal static class PreferencesModule
             Graphics = new GraphicsOptions(core.Titles),
             Updates = new UpdateServices(new SystemUpdates(), new UpdatePause(TimeProvider.System), core.Machine),
             Developer = new DeveloperOptions(),
-            Own = new OwnServices(startup, core.Machine, background.Updates, core.Folder.FullPath)
+            Own = new OwnServices(startup, core.Machine, background.Updates, language, core.Folder.FullPath)
         };
     }
 

@@ -16,6 +16,7 @@ internal sealed class AuraDockPage(OwnServices services, PageContext page) : IPr
         new ViewRow(T("About Aura Dock"), () => new AboutView(services.Machine, () => page.Navigation.OpenFolder(services.Folder)), T("Version, settings folder and error log")),
         ..updates.Create(),
         new HeadingRow(T("Preferences")),
+        new LanguageRow(services.Language, page).Create(),
         ActionRow.Open(T("Theme, dock and animations"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme)),
         ActionRow.Open(T("Apps of the dock"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Apps)),
         ActionRow.Open(T("Header of the apps"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Headers)),
