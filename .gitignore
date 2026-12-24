@@ -1,0 +1,44 @@
+# What the scripts build. The slash at the start keeps folders of the code with the same name.
+bin/
+obj/
+/app/
+/dist/
+/artifacts/
+/backup/
+/TestResults/
+*.binlog
+*.nupkg
+*.snupkg
+
+# Personal: settings, command history, notes and logs of whoever runs it from here.
+/config/
+/wallpapers/Minhas imagens/
+*.log
+*.dmp
+
+# Secrets and certificates. None of them belongs in the repository.
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+*.key
+*.pem
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Windows and leftovers
+Thumbs.db
+[Dd]esktop.ini
+*.lnk
+*.bak
+*.old
+*.orig
+*.tmp
+*~
