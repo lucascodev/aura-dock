@@ -4,7 +4,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.3.0] - 2026-12-24
+
+The KDE style arrives, and the file manager gets tabs, undo and its own window for transfers.
 
 ### Added
 
@@ -30,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Minimizing many windows at once no longer closes Aura Dock.
 - The sound of Windows no longer appears in the tray beside the one of the bar.
 - The panels and menus of the tray apps, such as OneDrive, open next to their icon in the bar.
+- In GNOME, the buttons of the windows of Aura Dock follow the order of the system: minimize, maximize and close.
 
 ## [0.2.0] - 2026-12-24
 

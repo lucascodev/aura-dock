@@ -4,7 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## [0.3.0] - 2026-12-24
+
+Chega o estilo KDE, e o gerenciador de arquivos ganha abas, desfazer e uma janela própria para as transferências.
 
 ### Adicionado
 
@@ -30,6 +32,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Minimizar muitas janelas de uma vez não fecha mais o Aura Dock.
 - O som do Windows não aparece mais na bandeja ao lado do som da barra.
 - Os painéis e menus dos apps da bandeja, como o OneDrive, abrem junto do ícone na barra.
+- No GNOME, os botões das janelas do Aura Dock seguem a ordem do sistema: minimizar, maximizar e fechar.
 
 ## [0.2.0] - 2026-12-24
 
