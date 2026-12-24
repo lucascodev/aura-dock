@@ -109,6 +109,12 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+H` | Show hidden files |
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
+| `F2` | Rename what is selected, one item or several |
+| `Ctrl+Z` | Undo the last renaming |
+
+To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
+
+No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names. `Ctrl+Z` undoes up to 20 renamings, until the dock closes.
 
 ## Desktop
 

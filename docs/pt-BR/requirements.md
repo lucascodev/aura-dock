@@ -19,7 +19,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | F05 | Dar às janelas dos outros apps os botões e o header do estilo escolhido |
 | F06 | Encaixar janelas nos lados e ajustar as vizinhas juntas |
 | F07 | Mostrar todas as janelas abertas de uma vez, para escolher |
-| F08 | Navegar, copiar, mover, compactar e excluir arquivos, em discos, rede e WSL |
+| F08 | Navegar, copiar, mover, renomear, compactar e excluir arquivos, em discos, rede e WSL |
 | F09 | Abrir PowerShell, Prompt de Comando, Git Bash e WSL em um terminal com abas |
 | F10 | Mostrar e encerrar os programas em execução |
 | F11 | Mudar as configurações do PC que o Windows deixa outros programas mudarem |

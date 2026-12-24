@@ -85,7 +85,7 @@ What comes next, without dates. The order can change with what people ask for.
 - [ ] Signed installer
 - [ ] Install and update with winget
 - [ ] More languages
-- [ ] Rename several files at once
+- [x] Rename several files at once
 
 Missing something? [Send an idea](https://github.com/lucascodev/aura-dock/issues/new/choose).
 

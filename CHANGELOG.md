@@ -4,6 +4,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- Rename several files at once, in the file manager and on the desktop: replace a text, add a text, or give a name with a number. The window shows the names before and after.
+- `Ctrl+Z` undoes the last renaming, of one item or of several.
+
 ## [0.2.0] - 2026-12-24
 
 The interface is now also in English.
