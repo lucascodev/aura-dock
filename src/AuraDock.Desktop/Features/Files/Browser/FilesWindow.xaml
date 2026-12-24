@@ -1,8 +1,9 @@
 <Window x:Class="AuraDock.Desktop.Features.Files.Browser.FilesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages"
         xmlns:controls="clr-namespace:AuraDock.Desktop.Common.Controls"
-        Title="Arquivos"
+        Title="{languages:Text Files}"
         Width="1080"
         Height="680"
         MinWidth="620"
@@ -93,9 +94,9 @@
         <DockPanel x:Name="Sidebar" Background="{DynamicResource SidebarFill}">
             <Border x:Name="SidebarHandle" DockPanel.Dock="Top" Height="52" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
-                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="Fechar" />
-                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="Minimizar" />
-                    <Button x:Name="ZoomButton" Style="{StaticResource WindowButton}" Background="#28C840" ToolTip="Ampliar ou restaurar" />
+                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="{languages:Text Close}" />
+                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="{languages:Text Minimize}" />
+                    <Button x:Name="ZoomButton" Style="{StaticResource WindowButton}" Background="#28C840" ToolTip="{languages:Text 'Zoom or restore'}" />
                 </StackPanel>
             </Border>
             <ListBox x:Name="PlacesList"
@@ -134,16 +135,16 @@
             <Border x:Name="Toolbar" DockPanel.Dock="Top" Height="52" Background="Transparent" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <DockPanel Margin="10,0" LastChildFill="True">
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BackButton" Style="{StaticResource ToolButton}" Content="&#xE76B;" IsEnabled="{Binding CanGoBack}" ToolTip="Voltar" />
-                        <Button x:Name="ForwardButton" Style="{StaticResource ToolButton}" Content="&#xE76C;" IsEnabled="{Binding CanGoForward}" ToolTip="Avançar" />
-                        <Button x:Name="UpButton" Style="{StaticResource ToolButton}" Content="&#xE74A;" IsEnabled="{Binding CanGoUp}" ToolTip="Pasta acima" />
+                        <Button x:Name="BackButton" Style="{StaticResource ToolButton}" Content="&#xE76B;" IsEnabled="{Binding CanGoBack}" ToolTip="{languages:Text Back}" />
+                        <Button x:Name="ForwardButton" Style="{StaticResource ToolButton}" Content="&#xE76C;" IsEnabled="{Binding CanGoForward}" ToolTip="{languages:Text Forward}" />
+                        <Button x:Name="UpButton" Style="{StaticResource ToolButton}" Content="&#xE74A;" IsEnabled="{Binding CanGoUp}" ToolTip="{languages:Text 'Parent folder'}" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="NewFolderButton" Style="{StaticResource ToolButton}" Content="&#xE8F4;" IsEnabled="{Binding AcceptsFiles}" ToolTip="Nova pasta" />
-                        <Button x:Name="SortButton" Style="{StaticResource ToolButton}" Content="&#xE8CB;" ToolTip="Ordenar" />
-                        <Button x:Name="ViewButton" Style="{StaticResource ToolButton}" Content="&#xEA37;" ToolTip="Alternar grade e lista" />
-                        <Button x:Name="ConnectButton" Style="{StaticResource ToolButton}" Content="&#xE968;" ToolTip="Conectar a servidor" />
-                        <Button x:Name="MoreButton" Style="{StaticResource ToolButton}" Content="&#xE712;" ToolTip="Mais ferramentas" />
+                        <Button x:Name="NewFolderButton" Style="{StaticResource ToolButton}" Content="&#xE8F4;" IsEnabled="{Binding AcceptsFiles}" ToolTip="{languages:Text 'New folder'}" />
+                        <Button x:Name="SortButton" Style="{StaticResource ToolButton}" Content="&#xE8CB;" ToolTip="{languages:Text Sort}" />
+                        <Button x:Name="ViewButton" Style="{StaticResource ToolButton}" Content="&#xEA37;" ToolTip="{languages:Text 'Switch between grid and list'}" />
+                        <Button x:Name="ConnectButton" Style="{StaticResource ToolButton}" Content="&#xE968;" ToolTip="{languages:Text 'Connect to server'}" />
+                        <Button x:Name="MoreButton" Style="{StaticResource ToolButton}" Content="&#xE712;" ToolTip="{languages:Text 'More tools'}" />
                         <Border Width="190" Height="30" Margin="8,0,0,0" CornerRadius="15" Background="{DynamicResource Fill}">
                             <DockPanel Margin="11,0">
                                 <TextBlock Text="&#xE721;"
@@ -154,7 +155,7 @@
                                            Margin="0,0,6,0" />
                                 <TextBox x:Name="SearchInput"
                                          Style="{StaticResource Field}"
-                                         controls:Placeholder.Text="Buscar nesta pasta"
+                                         controls:Placeholder.Text="{languages:Text 'Search this folder'}"
                                          Margin="-8,0"
                                          Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Background="Transparent"
@@ -162,13 +163,13 @@
                                          Foreground="{DynamicResource Ink}"
                                          CaretBrush="{DynamicResource Ink}"
                                          VerticalContentAlignment="Center"
-                                         ToolTip="Filtra esta pasta. Enter busca também nas subpastas" />
+                                         ToolTip="{languages:Text 'Filters this folder. Enter also searches the subfolders'}" />
                             </DockPanel>
                         </Border>
                     </StackPanel>
                     <Grid>
-                        <TextBlock x:Name="TitleText" Text="{Binding Title}" HorizontalAlignment="Left" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" Cursor="IBeam" ToolTip="Clique para digitar um caminho" />
-                        <TextBox x:Name="AddressInput" Style="{StaticResource Field}" Margin="8,0" Visibility="Collapsed" controls:Placeholder.Text="Digite um caminho, como C:\Users" />
+                        <TextBlock x:Name="TitleText" Text="{Binding Title}" HorizontalAlignment="Left" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" Cursor="IBeam" ToolTip="{languages:Text 'Click to type a path'}" />
+                        <TextBox x:Name="AddressInput" Style="{StaticResource Field}" Margin="8,0" Visibility="Collapsed" controls:Placeholder.Text="{languages:Text 'Type a path, like C:\\Users'}" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -199,9 +200,9 @@
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition Width="90" />
                 </Grid.ColumnDefinitions>
-                <Button x:Name="NameHeader" Grid.Column="1" Style="{StaticResource TextButton}" Content="Nome" FontSize="12" HorizontalContentAlignment="Left" />
-                <Button x:Name="ModifiedHeader" Grid.Column="2" Style="{StaticResource TextButton}" Content="Modificado em" FontSize="12" HorizontalContentAlignment="Left" />
-                <Button x:Name="SizeHeader" Grid.Column="3" Style="{StaticResource TextButton}" Content="Tamanho" FontSize="12" HorizontalContentAlignment="Right" />
+                <Button x:Name="NameHeader" Grid.Column="1" Style="{StaticResource TextButton}" Content="{languages:Text Name}" FontSize="12" HorizontalContentAlignment="Left" />
+                <Button x:Name="ModifiedHeader" Grid.Column="2" Style="{StaticResource TextButton}" Content="{languages:Text 'Modified on'}" FontSize="12" HorizontalContentAlignment="Left" />
+                <Button x:Name="SizeHeader" Grid.Column="3" Style="{StaticResource TextButton}" Content="{languages:Text Size}" FontSize="12" HorizontalContentAlignment="Right" />
             </Grid>
             <Grid>
                 <ListBox x:Name="ItemsList"
@@ -218,7 +219,7 @@
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Message}" Opacity="0.65" MaxWidth="460" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
-                    <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="Entrar com outra conta" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />
+                    <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="{languages:Text 'Sign in with another account'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />
                 </StackPanel>
             </Grid>
         </DockPanel>

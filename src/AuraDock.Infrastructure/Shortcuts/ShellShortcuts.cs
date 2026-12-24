@@ -47,7 +47,7 @@ public sealed class ShellShortcuts : IShellShortcuts
         var hook = KeyboardHook.SetWindowsHookExW(KeyboardHook.LowLevelKeyboard, procedure, Kernel32.GetModuleHandleW(null), 0);
         if (hook == 0)
         {
-            log($"Atalhos, falha ao observar o teclado: {Marshal.GetLastPInvokeError()}");
+            log($"Shortcuts, failed to watch the keyboard: {Marshal.GetLastPInvokeError()}");
             return;
         }
         while (User32.GetMessageW(out var message, 0, 0, 0) > 0) User32.DispatchMessageW(ref message);

@@ -13,7 +13,7 @@ internal sealed class TaskManagerWindow : GlassWindow
     private readonly TaskManagerView view;
     private readonly StackPanel scope = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 8, 0) };
 
-    public TaskManagerWindow(TaskMonitor monitor, MachineLoadSources load, IconLoader icons, ShellTheme theme) : base("Gerenciador de Tarefas", theme, true)
+    public TaskManagerWindow(TaskMonitor monitor, MachineLoadSources load, IconLoader icons, ShellTheme theme) : base(T("Task Manager"), theme, true)
     {
         Width = 900;
         Height = 640;
@@ -22,7 +22,7 @@ internal sealed class TaskManagerWindow : GlassWindow
         view = new TaskManagerView(monitor, load, icons);
         SetBody(view);
 
-        var search = new TextBox { Width = 170, Style = (Style)Application.Current.FindResource("Field") }.WithPlaceholder("Buscar processo");
+        var search = new TextBox { Width = 170, Style = (Style)Application.Current.FindResource("Field") }.WithPlaceholder(T("Search process"));
         search.TextChanged += (_, _) => view.Search(search.Text);
         AddTool(scope);
         AddTool(search);
@@ -33,7 +33,7 @@ internal sealed class TaskManagerWindow : GlassWindow
     {
         view.ShowOnlyApps(onlyApps);
         scope.Children.Clear();
-        scope.Children.Add(PillButton.Create("Apps abertos", () => ShowScope(true), onlyApps));
-        scope.Children.Add(PillButton.Create("Tudo", () => ShowScope(false), !onlyApps));
+        scope.Children.Add(PillButton.Create(T("Open apps"), () => ShowScope(true), onlyApps));
+        scope.Children.Add(PillButton.Create(T("Everything"), () => ShowScope(false), !onlyApps));
     }
 }

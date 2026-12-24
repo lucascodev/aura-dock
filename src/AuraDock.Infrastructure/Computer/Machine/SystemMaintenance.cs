@@ -43,18 +43,18 @@ public sealed class SystemMaintenance : ISystemMaintenance
     public Task RenameAsync(string name)
     {
         if (ComputerName.FindProblem(name) is { } problem) throw new InvalidOperationException(problem);
-        return Elevation.RunScriptAsync($"Rename-Computer -NewName '{name}' -Force", "O Windows não aceitou este nome.");
+        return Elevation.RunScriptAsync($"Rename-Computer -NewName '{name}' -Force", T("Windows did not accept this name."));
     }
 
     public Task AcceptRemoteDesktopAsync(bool isAccepted) => Elevation.RunScriptAsync(
         $"Set-ItemProperty -Path 'HKLM:\\{RemoteKey}' -Name {RemoteValue} -Value {(isAccepted ? 0 : 1)}; {(isAccepted ? "Enable" : "Disable")}-NetFirewallRule -Group '{RemoteFirewallGroup}'",
-        "A área de trabalho remota não pôde ser alterada.");
+        T("Remote desktop could not be changed."));
 
     public Task CreateRestorePointAsync() => Elevation.RunScriptAsync(
         "Checkpoint-Computer -Description 'Aura Dock' -RestorePointType MODIFY_SETTINGS",
-        "O ponto não foi criado. Confira se a Proteção do Sistema está ligada para o disco C.");
+        T("The point was not created. Check that System Protection is turned on for disk C."));
 
-    public Task RestartToRecoveryAsync() => Elevation.RunAsync("shutdown.exe", "/r /o /t 0", "O PC não pôde reiniciar nas opções avançadas.");
+    public Task RestartToRecoveryAsync() => Elevation.RunAsync("shutdown.exe", "/r /o /t 0", T("The PC could not restart in the advanced options."));
 
-    public Task RestartToFirmwareAsync() => Elevation.RunAsync("shutdown.exe", "/r /fw /t 0", "Este PC não permite abrir a BIOS por aqui.");
+    public Task RestartToFirmwareAsync() => Elevation.RunAsync("shutdown.exe", "/r /fw /t 0", T("This PC does not allow the BIOS to be opened from here."));
 }

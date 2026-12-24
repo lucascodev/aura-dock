@@ -13,7 +13,7 @@ internal sealed class DisplayConfirmationWindow : GlassWindow
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private int seconds = 15;
 
-    public DisplayConfirmationWindow(ShellTheme theme) : base("Manter esta tela?", theme, false)
+    public DisplayConfirmationWindow(ShellTheme theme) : base(T("Keep this display?"), theme, false)
     {
         Width = 420;
         SizeToContent = SizeToContent.Height;
@@ -21,8 +21,8 @@ internal sealed class DisplayConfirmationWindow : GlassWindow
         ShowInTaskbar = false;
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-        actions.Children.Add(PillButton.Create("Voltar à anterior", () => DialogResult = false));
-        actions.Children.Add(PillButton.Create("Manter", () => DialogResult = true, true));
+        actions.Children.Add(PillButton.Create(T("Go back to the previous one"), () => DialogResult = false));
+        actions.Children.Add(PillButton.Create(T("Keep"), () => DialogResult = true, true));
         var body = new StackPanel { Margin = new Thickness(20, 0, 14, 14) };
         body.Children.Add(countdown);
         body.Children.Add(actions);
@@ -41,5 +41,5 @@ internal sealed class DisplayConfirmationWindow : GlassWindow
         else ShowCountdown();
     }
 
-    private void ShowCountdown() => countdown.Text = $"Sem resposta, a configuração anterior volta em {seconds} s.";
+    private void ShowCountdown() => countdown.Text = T($"Without an answer, the previous setting comes back in {seconds} s.");
 }

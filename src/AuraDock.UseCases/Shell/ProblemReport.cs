@@ -10,8 +10,8 @@ public static class ProblemReport
         $"Aura Dock: {version}",
         $"Windows: {machine.WindowsName}, {machine.WindowsVersion}",
         $".NET: {runtime}",
-        $"Tela: {screen}",
-        $"Processador: {machine.Processor}",
-        $"Vídeo: {string.Join(", ", machine.Graphics)}"
+        T($"Display: {screen}"),
+        T($"Processor: {machine.Processor}"),
+        T($"Graphics: {string.Join(", ", machine.Graphics)}")
     ]);
 }

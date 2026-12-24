@@ -82,12 +82,12 @@ internal sealed class TerminalWindow : Window
     private Border CreateHeader(ShellTheme theme)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 14, 0) };
-        buttons.Children.Add(CreateWindowButton("#FF5F57", "Fechar", Close));
-        buttons.Children.Add(CreateWindowButton("#FEBC2E", "Minimizar", () => WindowState = WindowState.Minimized));
-        buttons.Children.Add(CreateWindowButton("#28C840", "Ampliar ou restaurar", ToggleZoom));
+        buttons.Children.Add(CreateWindowButton("#FF5F57", T("Close"), Close));
+        buttons.Children.Add(CreateWindowButton("#FEBC2E", T("Minimize"), () => WindowState = WindowState.Minimized));
+        buttons.Children.Add(CreateWindowButton("#28C840", T("Zoom or restore"), ToggleZoom));
 
-        var add = CreateTool("\uE710", "Nova aba (Ctrl+Shift+T)", () => AddDefaultTab());
-        var choose = CreateTool("\uE70D", "Escolher o shell", ShowProfiles);
+        var add = CreateTool("\uE710", T("New tab (Ctrl+Shift+T)"), () => AddDefaultTab());
+        var choose = CreateTool("\uE70D", T("Choose the shell"), ShowProfiles);
         tools.Children.Add(add);
         tools.Children.Add(choose);
 
@@ -133,7 +133,7 @@ internal sealed class TerminalWindow : Window
     private void CloseTab(TerminalTab tab, bool asksFirst)
     {
         var index = tabs.IndexOf(tab);
-        if (index < 0 || (asksFirst && tab.Pane.IsBusy && !Confirm($"\"{tab.Pane.Title}\" ainda está em execução. Fechar mesmo assim?"))) return;
+        if (index < 0 || (asksFirst && tab.Pane.IsBusy && !Confirm(T($"\"{tab.Pane.Title}\" is still running. Close it anyway?")))) return;
         tabs.RemoveAt(index);
         strip.Show(tabs);
         content.Children.Remove(tab.Pane);
@@ -153,7 +153,7 @@ internal sealed class TerminalWindow : Window
     {
         var entries = TerminalProfiles.GetAll(services).Select(profile => new MenuEntry(profile.Name, () => AddTab(profile, TerminalProfiles.Home))).ToList();
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Plugins, aparência e shells…", actions.OpenSettings));
+        entries.Add(new MenuEntry(T("Plugins, appearance and shells…"), actions.OpenSettings));
         var point = tools.PointToScreen(new Point(0, tools.ActualHeight));
         actions.ShowMenu(entries, PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice.Transform(point) ?? point);
     }
@@ -181,7 +181,7 @@ internal sealed class TerminalWindow : Window
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs arguments)
     {
         var busy = tabs.Count(tab => tab.Pane.IsBusy);
-        if (busy > 0 && !Confirm(busy == 1 ? "Há um comando em execução. Fechar mesmo assim?" : $"Há {busy} comandos em execução. Fechar mesmo assim?"))
+        if (busy > 0 && !Confirm(busy == 1 ? T("A command is running. Close anyway?") : T($"{busy} commands are running. Close anyway?")))
         {
             arguments.Cancel = true;
             return;

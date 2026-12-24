@@ -65,7 +65,7 @@ public sealed class Taskbar(ConfigurationFolder folder) : ITaskbar
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            folder.Log($"Espaço da barra do Windows: {exception.Message}");
+            folder.Log($"Space of the Windows taskbar: {exception.Message}");
         }
     }
 }

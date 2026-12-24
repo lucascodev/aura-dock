@@ -16,7 +16,7 @@ internal sealed class AboutWindow : GlassWindow
 {
     private readonly MachineInformation machine;
 
-    public AboutWindow(MachineInformation machine, ShellTheme theme, Action openMore) : base("Sobre este PC", theme, false)
+    public AboutWindow(MachineInformation machine, ShellTheme theme, Action openMore) : base(T("About this PC"), theme, false)
     {
         this.machine = machine;
         Width = 460;
@@ -34,12 +34,12 @@ internal sealed class AboutWindow : GlassWindow
 
     private IEnumerable<(string Label, string Value)> GetRows()
     {
-        yield return ("Processador", $"{machine.Processor} ({machine.LogicalProcessors} threads)");
-        yield return ("Memória", FormatMemory(machine.MemoryBytes));
-        yield return ("Placa de vídeo", string.Join("\n", machine.Graphics));
-        yield return ("Sistema", machine.WindowsName);
-        yield return ("Versão", machine.WindowsVersion);
-        yield return ("Ligado há", FormatUptime(machine.Uptime));
+        yield return (T("Processor"), $"{machine.Processor} ({machine.LogicalProcessors} threads)");
+        yield return (T("Memory"), FormatMemory(machine.MemoryBytes));
+        yield return (T("Graphics card"), string.Join("\n", machine.Graphics));
+        yield return (T("System"), machine.WindowsName);
+        yield return (T("Version"), machine.WindowsVersion);
+        yield return (T("Up for"), FormatUptime(machine.Uptime));
     }
 
     private static Canvas CreateScreen(ShellTheme theme)
@@ -101,7 +101,7 @@ internal sealed class AboutWindow : GlassWindow
         track.Children.Add(used);
 
         var panel = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
-        panel.Children.Add(new TextBlock { Text = $"{drive.Name}: {FileSizeFormatter.Format(drive.FreeBytes)} livres de {FileSizeFormatter.Format(drive.TotalBytes)}", FontSize = 13 });
+        panel.Children.Add(new TextBlock { Text = T($"{drive.Name}: {FileSizeFormatter.Format(drive.FreeBytes)} free of {FileSizeFormatter.Format(drive.TotalBytes)}"), FontSize = 13 });
         panel.Children.Add(track);
         return panel;
     }
@@ -109,8 +109,8 @@ internal sealed class AboutWindow : GlassWindow
     private WrapPanel CreateActions(Action openMore)
     {
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 22, 0, 0) };
-        actions.Children.Add(PillButton.Create("Copiar especificações", CopySpecifications));
-        actions.Children.Add(PillButton.Create("Mais informações", openMore));
+        actions.Children.Add(PillButton.Create(T("Copy specifications"), CopySpecifications));
+        actions.Children.Add(PillButton.Create(T("More information"), openMore));
         return actions;
     }
 
@@ -122,7 +122,7 @@ internal sealed class AboutWindow : GlassWindow
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            MessageBox.Show(this, "A área de transferência está em uso por outro programa. Tente de novo.", "Sobre este PC");
+            MessageBox.Show(this, T("The clipboard is in use by another program. Try again."), T("About this PC"));
         }
     }
 

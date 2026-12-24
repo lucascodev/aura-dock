@@ -67,7 +67,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     public IReadOnlyList<PlaceViewModel> Places { get; private set; } = [];
     public ObservableCollection<FileItemViewModel> Items { get; } = [];
     public string CurrentPath => history.Current;
-    public string Title => IsShowingSearch ? $"Busca em {FolderName}" : FolderName;
+    public string Title => IsShowingSearch ? T($"Search in {FolderName}") : FolderName;
     public PlaceViewModel? CurrentPlace => Places.FirstOrDefault(place => LocationPath.Same(place.Place.Path, CurrentPath));
     public IReadOnlyList<BreadcrumbViewModel> Trail { get; private set; } = [];
     public bool CanGoBack => history.CanGoBack;
@@ -215,13 +215,13 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         var cancellation = searching = new CancellationTokenSource();
         var version = ++folderVersion;
         IsShowingSearch = true;
-        ShowLoading("Buscando nas subpastas…");
+        ShowLoading(T("Searching the subfolders…"));
         var found = await FindAsync(text, cancellation.Token);
         if (version != folderVersion) return;
         isLoading = false;
         content = found;
         Render();
-        if (found.Items.Count == SearchFolder.MaximumResults) ShowProgress($"Mostrando os primeiros {SearchFolder.MaximumResults} itens");
+        if (found.Items.Count == SearchFolder.MaximumResults) ShowProgress(T($"Showing the first {SearchFolder.MaximumResults} items"));
     }
 
     private async Task<FolderContent> FindAsync(string text, CancellationToken cancellation)
@@ -236,7 +236,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new FolderContent([], "Não foi possível buscar nesta pasta.");
+            return new FolderContent([], T("This folder could not be searched."));
         }
     }
 
@@ -268,7 +268,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         var loading = browse.ExecuteAsync(CurrentPath, showsHidden);
         await Task.WhenAny(loading, Task.Delay(LoadingNoticeMs));
         if (version != folderVersion) return;
-        if (!loading.IsCompleted) ShowLoading("Carregando…");
+        if (!loading.IsCompleted) ShowLoading(T("Loading…"));
 
         var loaded = await loading;
         if (version != folderVersion) return;
@@ -313,8 +313,8 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     {
         if (isLoading) return;
         var visible = FileSorter.Sort(content.Items.Where(Matches), sort, isReversed);
-        Message = content.Error ?? (visible.Count > 0 ? "" : query.Length > 0 ? "Nenhum item encontrado" : "Pasta vazia");
-        Summary = visible.Count == 1 ? "1 item" : $"{visible.Count} itens";
+        Message = content.Error ?? (visible.Count > 0 ? "" : query.Length > 0 ? T("No items found") : T("Empty folder"));
+        Summary = visible.Count == 1 ? T("1 item") : T($"{visible.Count} items");
         Items.Clear();
         renderVersion++;
         AddBatch(visible, 0, renderVersion);

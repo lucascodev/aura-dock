@@ -9,17 +9,17 @@ internal sealed class AccessibilityPage(IAccessibilityOptions options, ScreenCol
 {
     private readonly AccessibilityRows accessibility = new(options, colors);
 
-    public PreferencePage Create() => new("Acessibilidade", "\uE776", "#0A84FF", CreateRows);
+    public PreferencePage Create() => new(T("Accessibility"), "\uE776", "#0A84FF", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
         ..accessibility.CreateVision(),
-        page.CreateSwitch("Sempre mostrar as barras de rolagem", WindowsSwitch.AlwaysShowScrollBars),
+        page.CreateSwitch(T("Always show the scroll bars"), WindowsSwitch.AlwaysShowScrollBars),
         ..accessibility.CreateTools(),
-        new HeadingRow("Mais opções"),
-        page.Link("Tamanho do texto", "easeofaccess-display"),
-        page.Link("Temas de contraste", "easeofaccess-highcontrast"),
-        page.Link("Legendas", "easeofaccess-closedcaptioning"),
-        page.Link("Áudio mono e alertas visuais", "easeofaccess-audio")
+        new HeadingRow(T("More options")),
+        page.Link(T("Text size"), "easeofaccess-display"),
+        page.Link(T("Contrast themes"), "easeofaccess-highcontrast"),
+        page.Link(T("Captions"), "easeofaccess-closedcaptioning"),
+        page.Link(T("Mono audio and visual alerts"), "easeofaccess-audio")
     ];
 }

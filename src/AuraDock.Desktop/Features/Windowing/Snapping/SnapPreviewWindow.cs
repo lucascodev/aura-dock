@@ -18,7 +18,7 @@ internal sealed class SnapPreviewWindow : Window
 
     public SnapPreviewWindow(ShellTheme theme)
     {
-        Title = "Prévia do encaixe";
+        Title = T("Snap preview");
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;

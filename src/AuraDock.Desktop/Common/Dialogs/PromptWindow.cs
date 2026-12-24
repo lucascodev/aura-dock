@@ -20,7 +20,7 @@ internal abstract class PromptWindow : GlassWindow
     protected void SetContent(string confirmText, params UIElement[] parts)
     {
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        actions.Children.Add(PillButton.Create("Cancelar", () => DialogResult = false));
+        actions.Children.Add(PillButton.Create(T("Cancel"), () => DialogResult = false));
         actions.Children.Add(PillButton.Create(confirmText, Confirm, true));
 
         var body = new StackPanel { Margin = new Thickness(20, 4, 14, 14) };

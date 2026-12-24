@@ -23,13 +23,13 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
     {
         Place[] personal =
         [
-            new("Início", HomePath, PlaceKind.Home),
-            new("Área de Trabalho", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), PlaceKind.Desktop),
-            new("Documentos", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), PlaceKind.Documents),
+            new(T("Home"), HomePath, PlaceKind.Home),
+            new(T("Desktop", "folder"), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), PlaceKind.Desktop),
+            new(T("Documents"), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), PlaceKind.Documents),
             new("Downloads", Path.Combine(HomePath, "Downloads"), PlaceKind.Downloads),
-            new("Imagens", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), PlaceKind.Pictures),
-            new("Músicas", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), PlaceKind.Music),
-            new("Vídeos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), PlaceKind.Videos),
+            new(T("Pictures"), Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), PlaceKind.Pictures),
+            new(T("Music", "folder"), Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), PlaceKind.Music),
+            new(T("Videos"), Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), PlaceKind.Videos),
             new("OneDrive", Environment.GetEnvironmentVariable("OneDrive") ?? "", PlaceKind.Cloud)
         ];
         var pinned = favorites.Select(path => new Place(LocationPath.GetName(path), path, PlaceKind.Favorite));
@@ -75,7 +75,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         var path = LocationPath.Normalize(Environment.ExpandEnvironmentVariables(address));
         if (File.Exists(path)) return Path.GetDirectoryName(path)!;
         if (!LocationPath.AcceptsFiles(path) || path.StartsWith(@"\\", StringComparison.Ordinal) || Directory.Exists(path)) return path;
-        throw new IOException($"Não encontrei \"{path}\". Confira o caminho.");
+        throw new IOException(T($"\"{path}\" was not found. Check the path."));
     }
 
     public void CreateFolder(string parent, string baseName) => Directory.CreateDirectory(AvailablePath.Find(parent, baseName, ""));
@@ -85,7 +85,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
     public void CreateShortcut(string target, string folder)
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
-        var shortcut = shell.CreateShortcut(AvailablePath.Find(folder, $"{Path.GetFileNameWithoutExtension(target)} - Atalho", ".lnk"));
+        var shortcut = shell.CreateShortcut(AvailablePath.Find(folder, T($"{Path.GetFileNameWithoutExtension(target)} - Shortcut"), ".lnk"));
         shortcut.TargetPath = target;
         shortcut.WorkingDirectory = Path.GetDirectoryName(target) ?? "";
         shortcut.Save();
@@ -93,11 +93,11 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
 
     public void Rename(string path, string name)
     {
-        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new IOException("O nome não pode ficar vazio nem conter \\ / : * ? \" < > |");
+        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new IOException(T("The name cannot be empty or contain \\ / : * ? \" < > |"));
         var target = Path.Combine(Path.GetDirectoryName(path)!, name);
         if (target == path) return;
         var changesOnlyCase = target.Equals(path, StringComparison.OrdinalIgnoreCase);
-        if (!changesOnlyCase && Path.Exists(target)) throw new IOException("Já existe um item com esse nome nesta pasta.");
+        if (!changesOnlyCase && Path.Exists(target)) throw new IOException(T("There is already an item with this name in this folder."));
         if (Directory.Exists(path)) Directory.Move(path, target);
         else File.Move(path, target);
     }

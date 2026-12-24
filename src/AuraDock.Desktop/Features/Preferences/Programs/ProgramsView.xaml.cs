@@ -9,7 +9,7 @@ namespace AuraDock.Desktop.Features.Preferences.Programs;
 
 public partial class ProgramsView : UserControl
 {
-    private static readonly (string Text, ProgramSort Sort)[] Sorts = [("Nome", ProgramSort.Name), ("Tamanho", ProgramSort.Size), ("Data", ProgramSort.Date)];
+    private static readonly (string Text, ProgramSort Sort)[] Sorts = [(T("Name"), ProgramSort.Name), (T("Size"), ProgramSort.Size), (T("Date"), ProgramSort.Date)];
 
     private readonly IInstalledPrograms programs;
     private readonly Window owner;
@@ -28,7 +28,7 @@ public partial class ProgramsView : UserControl
 
     private async Task LoadAsync()
     {
-        StatusText.Text = "Carregando…";
+        StatusText.Text = T("Loading…");
         await PreferenceGuard.TryAsync(async () => all = await programs.GetAllAsync(), this);
         Render();
     }
@@ -52,11 +52,11 @@ public partial class ProgramsView : UserControl
     private async void OnUninstallClicked(object sender, RoutedEventArgs arguments)
     {
         if ((arguments.OriginalSource as FrameworkElement)?.DataContext is not ProgramViewModel { Program: var program }) return;
-        var explanation = program.IsStoreApp ? "O app e os dados dele neste PC serão removidos." : "O desinstalador do próprio app será aberto.";
-        if (!Confirmation.Ask(owner, $"Desinstalar {program.Name}?\n\n{explanation}", "Apps instalados", true)) return;
+        var explanation = program.IsStoreApp ? T("The app and its data on this PC will be removed.") : T("The uninstaller of the app itself will be opened.");
+        if (!Confirmation.Ask(owner, T($"Uninstall {program.Name}?\n\n{explanation}"), T("Installed apps"), true)) return;
 
         ProgramsList.IsEnabled = false;
-        StatusText.Text = $"Desinstalando {program.Name}…";
+        StatusText.Text = T($"Uninstalling {program.Name}…");
         await PreferenceGuard.TryAsync(() => programs.UninstallAsync(program), this);
         ProgramsList.IsEnabled = true;
         await LoadAsync();

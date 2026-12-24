@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using AuraDock.Desktop.Features.Preferences.Layout;
+using AuraDock.Domain.Common.Languages;
 using AuraDock.UseCases.Common.Formatting;
 
 namespace AuraDock.Desktop.Features.Preferences.Region;
@@ -40,7 +41,7 @@ internal sealed class RegionPreview : CardSurface
         var formats = RegionalDisplay.Current;
         var now = DateTime.Now;
         time.Text = formats.FormatTime(now, true);
-        details.Text = $"{now.ToString("dddd", Cultures.Brazilian)}, {formats.FormatDate(now)}  ·  {FormatSample(formats)}";
+        details.Text = $"{now.ToString("dddd", Translator.Culture)}, {formats.FormatDate(now)}  ·  {FormatSample(formats)}";
     }
 
     private static string FormatSample(DisplayFormats formats)

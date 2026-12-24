@@ -48,7 +48,7 @@ internal sealed class BluetoothView : StackPanel
         var header = new DockPanel { Margin = new Thickness(2, 10, 0, 8) };
         DockPanel.SetDock(searchButton, System.Windows.Controls.Dock.Right);
         header.Children.Add(searchButton);
-        header.Children.Add(new TextBlock { Text = "Adicionar aparelho", FontWeight = FontWeights.Bold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
+        header.Children.Add(new TextBlock { Text = T("Add device"), FontWeight = FontWeights.Bold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
         searchArea.Children.Add(header);
         searchArea.Children.Add(hint);
         searchArea.Children.Add(progress);
@@ -103,10 +103,10 @@ internal sealed class BluetoothView : StackPanel
     private void RenderPaired()
     {
         pairedCard.Children.Clear();
-        if (!hasRead) pairedCard.Children.Add(Spinner.CreateLine("Procurando aparelhos conectados e pareados…"));
-        else if (isOn is null) pairedCard.Children.Add(CreateNote("Este PC não tem Bluetooth, ou o adaptador está desconectado."));
-        else if (isOn == false) pairedCard.Children.Add(SettingRow.Create("O Bluetooth está desligado", "", CreateButton("Ligar", TurnOnAsync, true), null));
-        else if (paired.Count == 0) pairedCard.Children.Add(CreateNote("Nenhum aparelho pareado. Procure um abaixo."));
+        if (!hasRead) pairedCard.Children.Add(Spinner.CreateLine(T("Looking for connected and paired devices…")));
+        else if (isOn is null) pairedCard.Children.Add(CreateNote(T("This PC has no Bluetooth, or the adapter is disconnected.")));
+        else if (isOn == false) pairedCard.Children.Add(SettingRow.Create(T("Bluetooth is off"), "", CreateButton(T("Turn on"), TurnOnAsync, true), null));
+        else if (paired.Count == 0) pairedCard.Children.Add(CreateNote(T("No paired devices. Look for one below.")));
         else foreach (var item in paired) pairedCard.Children.Add(CreatePaired(item));
     }
 
@@ -114,29 +114,29 @@ internal sealed class BluetoothView : StackPanel
     {
         if (busy.TryGetValue(item.Name, out var action)) return BluetoothRow.Create(item, action, new Spinner());
         var status = problems.TryGetValue(item.Name, out var problem) ? problem : Describe(item);
-        var remove = new Button { Content = "\uE74D", ToolTip = $"Remover {item.Name}", Style = (Style)Application.Current.FindResource("ToolButton") };
+        var remove = new Button { Content = "\uE74D", ToolTip = T($"Remove {item.Name}"), Style = (Style)Application.Current.FindResource("ToolButton") };
         remove.Click += async (_, _) => await RemoveAsync(item);
         if (!item.CanConnect) return BluetoothRow.Create(item, status, remove);
         var link = item.IsConnected
-            ? CreateButton("Desconectar", () => ChangeLinkAsync(item, false))
-            : CreateButton("Conectar", () => ChangeLinkAsync(item, true), true);
+            ? CreateButton(T("Disconnect"), () => ChangeLinkAsync(item, false))
+            : CreateButton(T("Connect"), () => ChangeLinkAsync(item, true), true);
         return BluetoothRow.Create(item, status, link, remove);
     }
 
     private static string Describe(BluetoothItem item)
     {
-        if (item.IsConnected) return "Conectado";
-        return item.CanConnect ? "Não conectado" : "Não conectado. Ligue o aparelho e ele conecta sozinho.";
+        if (item.IsConnected) return T("Connected");
+        return item.CanConnect ? T("Not connected") : T("Not connected. Turn on the device and it connects by itself.");
     }
 
     private void RenderSearch()
     {
         searchArea.Visibility = isOn == true ? Visibility.Visible : Visibility.Collapsed;
         var isSearching = search is not null;
-        searchButton.Content = isSearching ? CreateSearching() : CreateButton("Procurar", StartSearch, true);
+        searchButton.Content = isSearching ? CreateSearching() : CreateButton(T("Find"), StartSearch, true);
         hint.Text = isSearching
-            ? found.Count == 0 ? "Procurando… Os aparelhos aparecem aqui assim que respondem." : "Procurando mais…"
-            : "Deixe o aparelho em modo de pareamento, normalmente segurando o botão de Bluetooth até a luz piscar.";
+            ? found.Count == 0 ? T("Searching… The devices appear here as soon as they answer.") : T("Searching for more…")
+            : T("Put the device in pairing mode, usually by holding the Bluetooth button until the light blinks.");
 
         foundCard.Children.Clear();
         foreach (var item in found.Where(item => paired.All(known => known.Name != item.Name))) foundCard.Children.Add(CreateFound(item));
@@ -146,14 +146,14 @@ internal sealed class BluetoothView : StackPanel
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal };
         content.Children.Add(new Spinner { Margin = new Thickness(0, 0, 10, 0) });
-        content.Children.Add(CreateButton("Parar", StopSearch));
+        content.Children.Add(CreateButton(T("Stop"), StopSearch));
         return content;
     }
 
     private Border CreateFound(BluetoothItem item)
     {
         if (busy.TryGetValue(item.Name, out var action)) return BluetoothRow.Create(item, action, new Spinner());
-        return BluetoothRow.Create(item, problems.GetValueOrDefault(item.Name, "Pronto para parear"), CreateButton("Parear", () => PairAsync(item), true));
+        return BluetoothRow.Create(item, problems.GetValueOrDefault(item.Name, T("Ready to pair")), CreateButton(T("Pair"), () => PairAsync(item), true));
     }
 
     private void StartSearch()
@@ -170,7 +170,7 @@ internal sealed class BluetoothView : StackPanel
         }
         catch (Exception exception) when (PreferenceGuard.IsExpected(exception))
         {
-            hint.Text = $"A busca não começou: {exception.Message}";
+            hint.Text = T($"The search did not start: {exception.Message}");
             return;
         }
         progress.Start(SearchTime);
@@ -187,28 +187,28 @@ internal sealed class BluetoothView : StackPanel
         searchEnd.Stop();
         progress.Stop();
         RenderSearch();
-        if (found.Count == 0) hint.Text = "Nenhum aparelho novo respondeu. Confira se ele está em modo de pareamento e procure de novo.";
+        if (found.Count == 0) hint.Text = T("No new device answered. Check that it is in pairing mode and search again.");
     }
 
-    private Task ChangeLinkAsync(BluetoothItem item, bool isConnected) => WorkAsync(item, isConnected ? "Conectando…" : "Desconectando…", async () =>
+    private Task ChangeLinkAsync(BluetoothItem item, bool isConnected) => WorkAsync(item, isConnected ? T("Connecting…") : T("Disconnecting…"), async () =>
     {
         var isDone = isConnected ? await devices.ConnectAsync(item) : await devices.DisconnectAsync(item);
         if (isDone) return "";
-        return isConnected ? "Não respondeu. Veja se está ligado, por perto e livre de outro aparelho." : "Não desconectou. Tente de novo.";
+        return isConnected ? T("It did not answer. Check that it is on, nearby and not in use by another device.") : T("It did not disconnect. Try again.");
     });
 
     // Searching while pairing makes many devices fail.
     private Task PairAsync(BluetoothItem item)
     {
         StopSearch();
-        return WorkAsync(item, "Pareando…", async () => await devices.PairAsync(item, AskAsync) ? "" : "Não aceitou. Deixe em modo de pareamento e tente de novo.");
+        return WorkAsync(item, T("Pairing…"), async () => await devices.PairAsync(item, AskAsync) ? "" : T("It did not accept. Put it in pairing mode and try again."));
     }
 
     private async Task RemoveAsync(BluetoothItem item)
     {
-        var question = $"Remover {item.Name}? Para usar de novo, será preciso parear.";
-        if (!Confirmation.Ask(owner, question, "Remover aparelho")) return;
-        await WorkAsync(item, "Removendo…", async () =>
+        var question = T($"Remove {item.Name}? To use it again, you will have to pair it.");
+        if (!Confirmation.Ask(owner, question, T("Remove device"))) return;
+        await WorkAsync(item, T("Removing…"), async () =>
         {
             await devices.RemoveAsync(item);
             return "";
@@ -246,11 +246,11 @@ internal sealed class BluetoothView : StackPanel
     {
         if (question.AsksForCode)
         {
-            var prompt = new TextPromptWindow($"Código de {question.DeviceName}", "", theme, "Código mostrado no aparelho") { Owner = owner };
+            var prompt = new TextPromptWindow(T($"Code of {question.DeviceName}"), "", theme, T("Code shown on the device")) { Owner = owner };
             return prompt.ShowDialog() == true ? prompt.Value : null;
         }
-        var message = $"O código {question.Code} aparece em {question.DeviceName}?\n\nSe for um teclado, digite este código nele.";
-        return MessageBox.Show(owner, message, "Parear aparelho", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes ? "" : null;
+        var message = T($"Does the code {question.Code} appear on {question.DeviceName}?\n\nIf it is a keyboard, type this code on it.");
+        return MessageBox.Show(owner, message, T("Pair device"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes ? "" : null;
     }).Task;
 
     private static Button CreateButton(string text, Func<Task> execute, bool isMain = false) => CreateButton(text, async void () => await execute(), isMain);

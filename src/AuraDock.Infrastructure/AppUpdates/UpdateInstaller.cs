@@ -23,7 +23,7 @@ public sealed class UpdateInstaller(UpdateDownload download, string applicationF
         }
         catch (Win32Exception exception)
         {
-            throw new UpdateFailedException("O Windows não abriu o instalador da versão nova.", exception);
+            throw new UpdateFailedException(T("Windows did not open the installer of the new version."), exception);
         }
     }
 }

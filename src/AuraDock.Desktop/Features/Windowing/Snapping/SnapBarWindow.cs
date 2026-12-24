@@ -28,7 +28,7 @@ internal sealed class SnapBarWindow : Window
     public SnapBarWindow(IReadOnlyList<SnapLayout> layouts, ShellTheme theme)
     {
         this.theme = theme;
-        Title = "Barra de encaixe";
+        Title = T("Snap bar");
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;

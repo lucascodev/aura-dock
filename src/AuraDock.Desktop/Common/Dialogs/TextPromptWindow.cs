@@ -14,7 +14,7 @@ internal sealed class TextPromptWindow : PromptWindow
     public TextPromptWindow(string title, string value, ShellTheme theme, string placeholder = "") : base(title, theme, PromptWidth)
     {
         input = new TextBox { Text = value, Style = (Style)Application.Current.FindResource("Field") }.WithPlaceholder(placeholder);
-        SetContent("Confirmar", input);
+        SetContent(T("Confirm"), input);
         Loaded += (_, _) =>
         {
             input.Focus();

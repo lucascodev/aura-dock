@@ -17,7 +17,7 @@ internal sealed class MusicWidget : DockPanel, IDesktopWidget
 
     private readonly IMediaControl media;
     private readonly PopupBrushes brushes;
-    private readonly TextBlock title = new() { Text = "Nada tocando", FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock title = new() { Text = T("Nothing playing"), FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock artist = new() { FontSize = 12, Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock playGlyph = GlyphText.Create("\uE768", 15);
     private readonly TextBlock coverGlyph = GlyphText.Create("\uE8D6", 26);
@@ -30,9 +30,9 @@ internal sealed class MusicWidget : DockPanel, IDesktopWidget
         this.media = media;
         this.brushes = brushes;
         cover = new Border { Width = CoverSize, Height = CoverSize, CornerRadius = new CornerRadius(CoverRadius), Background = brushes.Fill, Child = coverGlyph, Margin = new Thickness(0, 0, 14, 0) };
-        controls.Children.Add(CreateButton(GlyphText.Create("\uE892", 13), "Anterior", media.SkipPreviousAsync));
-        controls.Children.Add(CreateButton(playGlyph, "Tocar ou pausar", media.TogglePlaybackAsync));
-        controls.Children.Add(CreateButton(GlyphText.Create("\uE893", 13), "Próxima", media.SkipNextAsync));
+        controls.Children.Add(CreateButton(GlyphText.Create("\uE892", 13), T("Previous"), media.SkipPreviousAsync));
+        controls.Children.Add(CreateButton(playGlyph, T("Play or pause"), media.TogglePlaybackAsync));
+        controls.Children.Add(CreateButton(GlyphText.Create("\uE893", 13), T("Next"), media.SkipNextAsync));
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(title);
@@ -52,7 +52,7 @@ internal sealed class MusicWidget : DockPanel, IDesktopWidget
         var current = track is null ? ((string, string)?)null : (track.Title, track.Artist);
         if (current == shown) return;
         shown = current;
-        title.Text = track?.Title ?? "Nada tocando";
+        title.Text = track?.Title ?? T("Nothing playing");
         title.ToolTip = track?.Title;
         artist.Text = track?.Artist ?? "";
         ShowCover(track is null ? null : await LoadCoverAsync(track));

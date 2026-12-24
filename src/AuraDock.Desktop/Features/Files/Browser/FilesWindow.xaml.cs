@@ -122,10 +122,10 @@ public partial class FilesWindow : Window
 
     private void ShowSortMenu()
     {
-        (string Text, FileSort Sort)[] options = [("Nome", FileSort.Name), ("Data de modificação", FileSort.Modified), ("Tamanho", FileSort.Size), ("Tipo", FileSort.Type)];
-        var entries = options.Select(option => new MenuEntry(option.Text, () => viewModel.Sort = option.Sort, viewModel.Sort == option.Sort ? "Atual" : "")).ToList();
+        (string Text, FileSort Sort)[] options = [(T("Name"), FileSort.Name), (T("Date modified"), FileSort.Modified), (T("Size"), FileSort.Size), (T("Type"), FileSort.Type)];
+        var entries = options.Select(option => new MenuEntry(option.Text, () => viewModel.Sort = option.Sort, viewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Ordem inversa", () => viewModel.IsReversed = !viewModel.IsReversed, viewModel.IsReversed ? "Ativa" : ""));
+        entries.Add(new MenuEntry(T("Reverse order"), () => viewModel.IsReversed = !viewModel.IsReversed, viewModel.IsReversed ? T("Active", "feminine") : ""));
         ShowMenuBelow(SortButton, entries);
     }
 

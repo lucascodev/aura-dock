@@ -8,7 +8,7 @@ internal sealed class GeneralPage(GeneralServices services, PageContext page) : 
 {
     private readonly MaintenanceRows maintenance = new(services.Maintenance, page.OpenWindows, page.Theme, page.Owner);
 
-    public PreferencePage Create() => new("Geral", "\uE713", "#8E8E93", CreateRows);
+    public PreferencePage Create() => new(T("General"), "\uE713", "#8E8E93", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows()
     {
@@ -16,15 +16,15 @@ internal sealed class GeneralPage(GeneralServices services, PageContext page) : 
         return
         [
             maintenance.CreateIdentity(),
-            new HeadingRow("Este PC"),
-            new InformationRow("Sistema", $"{machine.WindowsName}, versão {machine.WindowsVersion}"),
-            new InformationRow("Processador", machine.Processor),
-            new InformationRow("Memória", FileSizeFormatter.Format(machine.MemoryBytes)),
-            new InformationRow("Ligado há", FormatUptime(machine.Uptime)),
-            ActionRow.Open("Detalhes do PC", page.Navigation.ShowAbout),
-            ActionRow.Open("Gerenciador de Tarefas", page.Navigation.ShowTaskManager),
-            new HeadingRow("Área de transferência e acesso"),
-            page.CreateSwitch("Histórico da área de transferência", WindowsSwitch.ClipboardHistory, "Win+V mostra os últimos itens copiados."),
+            new HeadingRow(T("This PC")),
+            new InformationRow(T("System"), T($"{machine.WindowsName}, version {machine.WindowsVersion}")),
+            new InformationRow(T("Processor"), machine.Processor),
+            new InformationRow(T("Memory"), FileSizeFormatter.Format(machine.MemoryBytes)),
+            new InformationRow(T("Up for"), FormatUptime(machine.Uptime)),
+            ActionRow.Open(T("PC details"), page.Navigation.ShowAbout),
+            ActionRow.Open(T("Task Manager"), page.Navigation.ShowTaskManager),
+            new HeadingRow(T("Clipboard and access")),
+            page.CreateSwitch(T("Clipboard history"), WindowsSwitch.ClipboardHistory, T("Win+V shows the last copied items.")),
             maintenance.CreateClipboard(),
             maintenance.CreateRemoteDesktop(),
             ..maintenance.CreateRecovery()

@@ -10,17 +10,17 @@ internal sealed class DisplayPage(DisplayServices services, ScreenColorControl c
     private readonly MonitorRows monitors = new(services.Monitors, page.Theme);
     private readonly NightRows night = new(colors);
 
-    public PreferencePage Create() => new("Tela", "\uE7F4", "#0A84FF", CreateRows);
+    public PreferencePage Create() => new(T("Display"), "\uE7F4", "#0A84FF", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
-        new SliderRow("Brilho", 0, 100, "%", () => Percent.From(services.Brightness.GetLevel()), value => services.Brightness.SetLevel(value / 100), "Aparece quando o monitor aceita o controle pelo cabo."),
-        new ChoiceRow("Resolução", CreateResolutions, "Você tem 15 segundos para confirmar. Sem resposta, volta à anterior."),
-        new ChoiceRow("Taxa de atualização", CreateFrequencies),
-        new LiveRows("Escala, HDR, monitor principal e posição dos monitores", monitors.ReadAsync),
+        new SliderRow(T("Brightness"), 0, 100, "%", () => Percent.From(services.Brightness.GetLevel()), value => services.Brightness.SetLevel(value / 100), T("Appears when the monitor accepts control through the cable.")),
+        new ChoiceRow(T("Resolution"), CreateResolutions, T("You have 15 seconds to confirm. Without an answer, it goes back to the previous one.")),
+        new ChoiceRow(T("Refresh rate"), CreateFrequencies),
+        new LiveRows(T("Scale, HDR, main monitor and position of the monitors"), monitors.ReadAsync),
         ..night.Create(),
-        new HeadingRow("Mais opções"),
-        page.Link("Luz noturna do Windows", "nightlight")
+        new HeadingRow(T("More options")),
+        page.Link(T("Windows night light"), "nightlight")
     ];
 
     private List<ChoiceItem> CreateResolutions()
@@ -50,7 +50,7 @@ internal sealed class DisplayPage(DisplayServices services, ScreenColorControl c
     private Task ChangeDisplayAsync(DisplayMode mode)
     {
         if (mode == services.Modes.GetCurrent()) return Task.CompletedTask;
-        if (!services.Modes.Try(mode)) throw new InvalidOperationException("O monitor não aceitou esta configuração.");
+        if (!services.Modes.Try(mode)) throw new InvalidOperationException(T("The monitor did not accept this setting."));
         var isConfirmed = new DisplayConfirmationWindow(page.Theme).ShowDialog() == true;
         if (isConfirmed) services.Modes.Keep(mode);
         else services.Modes.Revert();

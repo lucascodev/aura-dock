@@ -7,7 +7,7 @@ using AuraDock.UseCases.Docking;
 
 namespace AuraDock.Infrastructure.Docking;
 
-public sealed class JsonDockEntryRepository(ConfigurationFolder folder, StartAppCatalog startApps) : IDockEntryRepository
+public sealed class JsonDockEntryRepository(ConfigurationFolder folder, StartAppCatalog startApps, OwnEntryNames ownNames) : IDockEntryRepository
 {
     private const string OwnProcessName = "AuraDock";
     private const string RecycleBinTarget = "shell:RecycleBinFolder";
@@ -34,7 +34,7 @@ public sealed class JsonDockEntryRepository(ConfigurationFolder folder, StartApp
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            folder.Log($"apps.json não foi salvo: {exception.Message}");
+            folder.Log($"apps.json was not saved: {exception.Message}");
         }
     }
 
@@ -47,11 +47,12 @@ public sealed class JsonDockEntryRepository(ConfigurationFolder folder, StartApp
                 File.WriteAllText(folder.AppsFile, JsonSerializer.Serialize(lastValid, JsonConfiguration.Options));
                 return;
             }
-            lastValid = JsonSerializer.Deserialize<List<DockItemDefinition>>(File.ReadAllText(folder.AppsFile), JsonConfiguration.Options) ?? lastValid;
+            var saved = JsonSerializer.Deserialize<List<DockItemDefinition>>(File.ReadAllText(folder.AppsFile), JsonConfiguration.Options);
+            if (saved is not null) lastValid = saved.Select(ownNames.Translate).ToList();
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
-            folder.Log($"apps.json ignorado: {exception.Message}");
+            folder.Log($"apps.json ignored: {exception.Message}");
         }
     }
 
@@ -71,7 +72,7 @@ public sealed class JsonDockEntryRepository(ConfigurationFolder folder, StartApp
         var target = GetTarget(definition);
         if (target is null)
         {
-            folder.Log($"App não encontrado: {definition.Name}");
+            folder.Log($"App not found: {definition.Name}");
             return null;
         }
         return new DockEntry(DockEntryKind.App, definition.Name, definition.Process, target, definition.StartApp is not null, !definition.FullIcon);

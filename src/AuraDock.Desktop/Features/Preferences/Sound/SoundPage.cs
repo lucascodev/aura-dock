@@ -5,19 +5,19 @@ namespace AuraDock.Desktop.Features.Preferences.Sound;
 
 internal sealed class SoundPage(SoundServices services, PageContext page) : IPreferencePage
 {
-    public PreferencePage Create() => new("Som", "\uE767", "#FF375F", CreateRows);
+    public PreferencePage Create() => new(T("Sound"), "\uE767", "#FF375F", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
         new SliderRow("Volume", 0, 100, "%", () => Percent.From(services.Volume.GetLevel()), value => services.Volume.SetLevel(value / 100)),
-        SwitchRow.Create("Sem som", services.Volume.IsMuted, services.Volume.SetMuted),
-        new ChoiceRow("Saída de som", () => CreateAudioChoices(AudioFlow.Output)),
-        new ChoiceRow("Microfone", () => CreateAudioChoices(AudioFlow.Input)),
-        new SliderRow("Volume do microfone", 0, 100, "%", () => Percent.From(services.Devices.GetMicrophoneLevel()), value => services.Devices.SetMicrophoneLevel(value / 100)),
-        new HeadingRow("Volume de cada app"),
-        new LiveRows("Volume de cada app", ReadAppVolumesAsync),
-        new HeadingRow("Mais opções"),
-        page.Link("Formato, efeitos e som espacial", "sound-devices")
+        SwitchRow.Create(T("Mute"), services.Volume.IsMuted, services.Volume.SetMuted),
+        new ChoiceRow(T("Sound output"), () => CreateAudioChoices(AudioFlow.Output)),
+        new ChoiceRow(T("Microphone"), () => CreateAudioChoices(AudioFlow.Input)),
+        new SliderRow(T("Microphone volume"), 0, 100, "%", () => Percent.From(services.Devices.GetMicrophoneLevel()), value => services.Devices.SetMicrophoneLevel(value / 100)),
+        new HeadingRow(T("Volume of each app")),
+        new LiveRows(T("Volume of each app"), ReadAppVolumesAsync),
+        new HeadingRow(T("More options")),
+        page.Link(T("Format, effects and spatial sound"), "sound-devices")
     ];
 
     private List<ChoiceItem> CreateAudioChoices(AudioFlow flow) => services.Devices.GetAll(flow)
@@ -28,8 +28,8 @@ internal sealed class SoundPage(SoundServices services, PageContext page) : IPre
     {
         var apps = await Task.Run(services.Apps.GetAll);
         var rows = apps.Select(app => (PreferenceRow)new SliderRow(app.Name, 0, 100, "%", () => app.IsMuted ? 0 : Math.Round(app.Level * 100), value => services.Apps.SetLevel(app.ProcessPath, value / 100))).ToList();
-        if (rows.Count == 0) rows.Add(new InformationRow("Nenhum app está usando o som agora", ""));
-        rows.Add(new ActionRow("Lista de apps", "Atualizar", () => RowActions.Run(refresh), "Um app só aparece depois de tocar alguma coisa."));
+        if (rows.Count == 0) rows.Add(new InformationRow(T("No app is using sound now"), ""));
+        rows.Add(new ActionRow(T("List of apps"), T("Refresh"), () => RowActions.Run(refresh), T("An app only appears after playing something.")));
         return rows;
     }
 }

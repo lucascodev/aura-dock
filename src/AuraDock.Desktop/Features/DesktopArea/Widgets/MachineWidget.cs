@@ -17,9 +17,9 @@ internal sealed class MachineWidget : StackPanel, IDesktopWidget
     public MachineWidget(MachineLoadSources load, PopupBrushes brushes)
     {
         this.load = load;
-        processor = new MeterRow("Processador", brushes);
-        memory = new MeterRow("Memória", brushes);
-        graphics = new MeterRow("Placa de vídeo", brushes);
+        processor = new MeterRow(T("Processor"), brushes);
+        memory = new MeterRow(T("Memory"), brushes);
+        graphics = new MeterRow(T("Graphics card"), brushes);
         Children.Add(processor);
         Children.Add(memory);
         Children.Add(graphics);
@@ -30,7 +30,7 @@ internal sealed class MachineWidget : StackPanel, IDesktopWidget
     {
         var (system, card, rate) = await Task.Run(() => (load.System.Read(), load.Graphics.Read(), load.Network.Read()));
         processor.Show(system.CpuPercent, $"{system.CpuPercent:0}%");
-        memory.Show(system.MemoryPercent, $"{FileSizeFormatter.Format(system.UsedMemory)} de {FileSizeFormatter.Format(system.TotalMemory)}");
+        memory.Show(system.MemoryPercent, T($"{FileSizeFormatter.Format(system.UsedMemory)} of {FileSizeFormatter.Format(system.TotalMemory)}"));
         graphics.Visibility = card is null ? Visibility.Collapsed : Visibility.Visible;
         if (card is not null) graphics.Show(card.Percent, $"{card.Percent:0}%");
         network.Text = $"↓ {FileSizeFormatter.FormatRate(rate.ReceivedPerSecond)}    ↑ {FileSizeFormatter.FormatRate(rate.SentPerSecond)}";

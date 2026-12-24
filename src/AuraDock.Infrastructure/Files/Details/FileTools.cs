@@ -46,7 +46,7 @@ public sealed class FileTools : IFileTools
 
     public void ShowProperties(string path)
     {
-        if (!Shell32.SHObjectProperties(0, FilePathObject, path, null)) throw new IOException("O Windows não abriu as propriedades deste item.");
+        if (!Shell32.SHObjectProperties(0, FilePathObject, path, null)) throw new IOException(T("Windows did not open the properties of this item."));
     }
 
     public void Eject(string drive)
@@ -78,7 +78,7 @@ public sealed class FileTools : IFileTools
         FileSystemInfo info = isFolder ? new DirectoryInfo(path) : new FileInfo(path);
         return new FileDetails(
             info.Name,
-            isFolder ? "Pasta" : GetKind(info.Extension),
+            isFolder ? T("Folder") : GetKind(info.Extension),
             Path.GetDirectoryName(path) ?? path,
             info.CreationTime,
             info.LastWriteTime,
@@ -118,7 +118,7 @@ public sealed class FileTools : IFileTools
             using var typeKey = Registry.ClassesRoot.OpenSubKey(type);
             if (typeKey?.GetValue(null)?.ToString() is { Length: > 0 } description) return description;
         }
-        return extension.Length > 1 ? $"Arquivo {extension[1..].ToUpperInvariant()}" : "Arquivo";
+        return extension.Length > 1 ? T($"{extension[1..].ToUpperInvariant()} file") : T("File");
     }
 
     // For this program a semicolon begins another command, and the name of a folder may have one.

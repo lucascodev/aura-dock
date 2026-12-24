@@ -50,22 +50,22 @@ internal sealed class ProfileView : CardSurface
     {
         avatar.Show(profile.DisplayName, profile.PhotoPath);
         title.Text = profile.DisplayName;
-        detail.Text = $"{(profile.IsMicrosoftAccount ? profile.Email : "Conta local")}  ·  {(profile.IsAdministrator ? "Administrador" : "Usuário padrão")}";
+        detail.Text = $"{(profile.IsMicrosoftAccount ? profile.Email : T("Local account"))}  ·  {(profile.IsAdministrator ? T("Administrator") : T("Standard user"))}";
         actions.Children.Clear();
-        actions.Children.Add(PillButton.Create("Trocar foto", ChoosePhoto));
-        if (profile.HasOwnPhoto) actions.Children.Add(PillButton.Create("Usar a foto do Windows", () => Run(accounts.RemovePhoto)));
+        actions.Children.Add(PillButton.Create(T("Change picture"), ChoosePhoto));
+        if (profile.HasOwnPhoto) actions.Children.Add(PillButton.Create(T("Use the Windows picture"), () => Run(accounts.RemovePhoto)));
         // The name of a Microsoft account comes back from the internet.
-        if (!profile.IsMicrosoftAccount) actions.Children.Add(PillButton.Create("Mudar nome", () => Rename(profile)));
+        if (!profile.IsMicrosoftAccount) actions.Children.Add(PillButton.Create(T("Change name"), () => Rename(profile)));
     }
 
     private void ChoosePhoto()
     {
-        if (FilePicker.ChooseImage(owner, "Escolher foto") is { } photo) Run(() => accounts.SetPhoto(photo));
+        if (FilePicker.ChooseImage(owner, T("Choose photo")) is { } photo) Run(() => accounts.SetPhoto(photo));
     }
 
     private async void Rename(AccountProfile profile)
     {
-        var prompt = new TextPromptWindow("Mudar nome", profile.DisplayName, theme, "Seu nome") { Owner = owner };
+        var prompt = new TextPromptWindow(T("Change name"), profile.DisplayName, theme, T("Your name")) { Owner = owner };
         if (prompt.ShowDialog() != true || prompt.Value == profile.DisplayName) return;
         await PreferenceGuard.TryAsync(() => accounts.RenameAsync(prompt.Value), this);
     }

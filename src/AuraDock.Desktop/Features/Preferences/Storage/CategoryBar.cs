@@ -15,15 +15,15 @@ internal sealed class CategoryBar : StackPanel
 
     private static readonly Dictionary<FileCategory, (string Name, string Color)> Looks = new()
     {
-        [FileCategory.Programs] = ("Programas e jogos", "#0A84FF"),
-        [FileCategory.Code] = ("Código", "#30D158"),
-        [FileCategory.Disks] = ("Discos virtuais", "#5E5CE6"),
-        [FileCategory.Videos] = ("Vídeos", "#FF375F"),
-        [FileCategory.Images] = ("Imagens", "#FF9F0A"),
-        [FileCategory.Audio] = ("Áudio", "#BF5AF2"),
-        [FileCategory.Documents] = ("Documentos", "#FFD60A"),
-        [FileCategory.Archives] = ("Compactados e instaladores", "#40C8E0"),
-        [FileCategory.Other] = ("Outros", "#8E8E93")
+        [FileCategory.Programs] = (T("Programs and games"), "#0A84FF"),
+        [FileCategory.Code] = (T("Code"), "#30D158"),
+        [FileCategory.Disks] = (T("Virtual disks"), "#5E5CE6"),
+        [FileCategory.Videos] = (T("Videos"), "#FF375F"),
+        [FileCategory.Images] = (T("Pictures"), "#FF9F0A"),
+        [FileCategory.Audio] = (T("Audio"), "#BF5AF2"),
+        [FileCategory.Documents] = (T("Documents"), "#FFD60A"),
+        [FileCategory.Archives] = (T("Archives and installers"), "#40C8E0"),
+        [FileCategory.Other] = (T("Others"), "#8E8E93")
     };
 
     public CategoryBar(IReadOnlyList<CategoryUsage> usages)

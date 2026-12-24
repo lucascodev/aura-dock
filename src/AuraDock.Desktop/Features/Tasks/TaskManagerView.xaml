@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraDock.Desktop.Features.Tasks.TaskManagerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages">
     <UserControl.Resources>
         <Style x:Key="ColumnButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Ink}" />
@@ -20,7 +21,7 @@
     <DockPanel Margin="16,0,16,12">
         <ContentControl x:Name="GraphsHost" DockPanel.Dock="Top" Focusable="False" Margin="-5,0,-5,10" />
         <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="True">
-            <Button x:Name="EndButton" DockPanel.Dock="Right" Style="{StaticResource SelectedPill}" Content="Encerrar" IsEnabled="False" />
+            <Button x:Name="EndButton" DockPanel.Dock="Right" Style="{StaticResource SelectedPill}" Content="{languages:Text End}" IsEnabled="False" />
             <TextBlock x:Name="Summary" Opacity="0.65" FontSize="12" VerticalAlignment="Center" />
         </DockPanel>
         <Grid DockPanel.Dock="Top" Margin="11,0,20,0">

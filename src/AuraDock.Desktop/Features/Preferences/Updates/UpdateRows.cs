@@ -11,27 +11,27 @@ internal sealed class UpdateRows(ISystemUpdates updates, Action<string> openWind
 
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new LiveRows("Procurar atualizações pendentes", ReadPendingAsync),
-        new HeadingRow("Instaladas por último"),
-        new LiveRows("Histórico de atualizações", ReadRecentAsync, "", "Lendo histórico…")
+        new LiveRows(T("Look for pending updates"), ReadPendingAsync),
+        new HeadingRow(T("Last installed")),
+        new LiveRows(T("Update history"), ReadRecentAsync, "", T("Reading history…"))
     ];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadPendingAsync(Action refresh)
     {
         var rows = new List<PreferenceRow>();
-        if (await Task.Run(() => updates.NeedsRestart)) rows.Add(new InformationRow("Reinício pendente", "Reinicie o PC para terminar de instalar"));
-        rows.Add(new ActionRow("Procurar atualizações", "Procurar", () => SearchAsync(refresh), "Pode levar um minuto."));
+        if (await Task.Run(() => updates.NeedsRestart)) rows.Add(new InformationRow(T("Restart pending"), T("Restart the PC to finish installing")));
+        rows.Add(new ActionRow(T("Look for updates"), T("Check"), () => SearchAsync(refresh), T("It may take a minute.")));
         if (pending is null) return rows;
         if (pending.Count == 0)
         {
-            rows.Add(new InformationRow("Tudo em dia", ""));
+            rows.Add(new InformationRow(T("Everything up to date"), ""));
             return rows;
         }
-        rows.AddRange(pending.Select(title => new ActionRow(title, "Instalar ↗", () =>
+        rows.AddRange(pending.Select(title => new ActionRow(title, T("Install ↗"), () =>
         {
             openWindowsPage("windowsupdate");
             return Task.CompletedTask;
-        }, "A instalação exige administrador e é feita pelo Windows.")));
+        }, T("The installation requires administrator and is done by Windows."))));
         return rows;
     }
 
@@ -54,7 +54,7 @@ internal sealed class UpdateRows(ISystemUpdates updates, Action<string> openWind
     {
         var recent = await Task.Run(updates.GetRecent);
         return recent.Count == 0
-            ? [new InformationRow("Nenhuma registrada", "")]
-            : recent.Select(update => (PreferenceRow)new InformationRow(update.Title, update.IsInstalled ? RegionalDisplay.Current.FormatDate(update.Date) : $"{RegionalDisplay.Current.FormatDate(update.Date)}, falhou")).ToList();
+            ? [new InformationRow(T("None recorded"), "")]
+            : recent.Select(update => (PreferenceRow)new InformationRow(update.Title, update.IsInstalled ? RegionalDisplay.Current.FormatDate(update.Date) : T($"{RegionalDisplay.Current.FormatDate(update.Date)}, failed"))).ToList();
     }
 }

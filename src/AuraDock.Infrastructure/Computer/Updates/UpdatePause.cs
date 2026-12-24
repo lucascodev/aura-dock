@@ -27,12 +27,12 @@ public sealed class UpdatePause(TimeProvider clock) : IUpdatePause
         var start = clock.GetUtcNow();
         var end = start.AddDays(Math.Clamp(days, 1, MaximumDays));
         var commands = StartValues.Select(name => CreateWrite(name, start)).Concat(EndValues.Select(name => CreateWrite(name, end)));
-        return Elevation.RunScriptAsync(string.Join("; ", commands), "As atualizações não puderam ser pausadas.");
+        return Elevation.RunScriptAsync(string.Join("; ", commands), T("The updates could not be paused."));
     }
 
     public Task ResumeAsync() => Elevation.RunScriptAsync(
         $"Remove-ItemProperty -Path 'HKLM:\\{SettingsKey}' -Name {string.Join(',', StartValues.Concat(EndValues))} -ErrorAction SilentlyContinue",
-        "As atualizações não puderam ser retomadas.");
+        T("The updates could not be resumed."));
 
     private static string CreateWrite(string name, DateTimeOffset date) =>
         $"Set-ItemProperty -Path 'HKLM:\\{SettingsKey}' -Name {name} -Value '{date.UtcDateTime.ToString(DateFormat, CultureInfo.InvariantCulture)}' -Type String";

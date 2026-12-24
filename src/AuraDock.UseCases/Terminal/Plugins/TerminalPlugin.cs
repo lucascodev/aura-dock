@@ -15,15 +15,15 @@ public sealed record TerminalPlugin(string Id, string Name, string Description)
 
     public static IReadOnlyList<TerminalPlugin> All { get; } =
     [
-        new(Syntax, "Cores no comando", "Comando, opções, textos e variáveis com cores diferentes enquanto você digita. Comando conhecido fica verde."),
-        new(Suggestions, "Sugestões automáticas", "Mostra em cinza o resto de um comando já usado. Seta para a direita aceita tudo, Ctrl + seta aceita uma palavra."),
-        new(HistorySearch, "Busca no histórico", "Ctrl+R abre uma lista dos comandos de todos os shells."),
-        new(Typos, "Você quis dizer", "Sugere o comando certo quando o digitado não existe."),
-        new(Danger, "Aviso de comando perigoso", "Pede confirmação antes de apagar tudo, formatar um disco ou forçar um push."),
-        new(Paste, "Aviso ao colar várias linhas", "Mostra o texto antes, porque cada linha colada pode virar um comando."),
-        new(Marks, "Marcas de resultado", "Um ponto verde ou vermelho ao lado de cada comando. Ctrl + seta para cima e para baixo pula entre eles."),
-        new(Git, "Barra com pasta e Git", "Pasta atual, branch, mudanças e quanto tempo levou o último comando."),
-        new(Links, "Links clicáveis", "Ctrl + clique abre endereços da web e arquivos."),
-        new(LongCommands, "Aviso de comando demorado", "Avisa quando um comando longo termina e você está em outra janela.")
+        new(Syntax, T("Colors in the command"), T("Command, options, texts and variables in different colors while you type. A known command turns green.")),
+        new(Suggestions, T("Automatic suggestions"), T("Shows in gray the rest of a command already used. The right arrow accepts all of it, Ctrl + arrow accepts one word.")),
+        new(HistorySearch, T("Search in the history"), T("Ctrl+R opens a list of the commands of every shell.")),
+        new(Typos, T("Did you mean"), T("Suggests the right command when the one typed does not exist.")),
+        new(Danger, T("Dangerous command warning"), T("Asks for confirmation before deleting everything, formatting a disk or forcing a push.")),
+        new(Paste, T("Warning when pasting several lines"), T("Shows the text first, because each pasted line may become a command.")),
+        new(Marks, T("Result marks"), T("A green or red dot beside each command. Ctrl + up and down arrows jump between them.")),
+        new(Git, T("Bar with folder and Git"), T("Current folder, branch, changes and how long the last command took.")),
+        new(Links, T("Clickable links"), T("Ctrl + click opens web addresses and files.")),
+        new(LongCommands, T("Long command notice"), T("Tells you when a long command finishes and you are in another window."))
     ];
 }

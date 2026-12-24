@@ -43,12 +43,12 @@ internal sealed class QuickSettingsView : StackPanel
         isPill = theme.Panels.Tiles == TileStyle.Pills;
         radius = isPill ? PillRadius : Math.Max(4, theme.Menu.CornerRadius - 1);
 
-        network = CreateTile("Rede", "\uE839", () => OpenSettings("network"), "network");
+        network = CreateTile(T("Network"), "\uE839", () => OpenSettings("network"), "network");
         wireless = CreateTile("Wi-Fi", "\uE701", () => ToggleRadio(RadioType.Wireless), "network-wifi");
         bluetooth = CreateTile("Bluetooth", "\uE702", () => ToggleRadio(RadioType.Bluetooth), "bluetooth");
-        darkMode = CreateTile("Modo escuro", "\uE793", ToggleDarkMode, "colors");
-        quiet = CreateTile("Não perturbe", "\uE708", ToggleQuiet, "quiethours");
-        night = CreateTile("Luz noturna", "\uE706", ToggleNight, "display");
+        darkMode = CreateTile(T("Dark mode"), "\uE793", ToggleDarkMode, "colors");
+        quiet = CreateTile(T("Do Not Disturb"), "\uE708", ToggleQuiet, "quiethours");
+        night = CreateTile(T("Night light"), "\uE706", ToggleNight, "display");
         media = new MediaCard(services.Media, brushes, isPill ? 14 : radius);
 
         var tiles = new UniformGrid { Columns = theme.Panels.QuickSettingsColumns };
@@ -81,27 +81,27 @@ internal sealed class QuickSettingsView : StackPanel
         ShowQuiet();
         await media.RefreshAsync();
         radios = await services.Radios.GetAsync();
-        ShowRadio(wireless, RadioType.Wireless, "Sem adaptador");
-        ShowRadio(bluetooth, RadioType.Bluetooth, "Sem adaptador");
+        ShowRadio(wireless, RadioType.Wireless, T("No adapter"));
+        ShowRadio(bluetooth, RadioType.Bluetooth, T("No adapter"));
     }
 
     private void ShowNetwork()
     {
         var status = services.Network.GetStatus();
         var isWired = status.Kind == NetworkKind.Ethernet;
-        var name = status.Name.Length > 0 ? status.Name : "Conectada";
+        var name = status.Name.Length > 0 ? status.Name : T("Connected", "feminine");
         network.Show(status.Kind != NetworkKind.None, status.Kind switch
         {
             NetworkKind.Ethernet => $"Ethernet, {name}",
             NetworkKind.Wireless => name,
-            _ => "Desconectada"
+            _ => T("Disconnected")
         }, isWired ? "\uE839" : status.Kind == NetworkKind.Wireless ? "\uE701" : "\uF384");
     }
 
     private void ShowRadio(ToggleTile tile, RadioType type, string missing)
     {
         var radio = radios.FirstOrDefault(candidate => candidate.Type == type);
-        tile.Show(radio?.IsOn ?? false, radio is null ? missing : radio.IsOn ? "Ligado" : "Desligado");
+        tile.Show(radio?.IsOn ?? false, radio is null ? missing : radio.IsOn ? T("On") : T("Off"));
     }
 
     private async void ToggleRadio(RadioType type)
@@ -123,7 +123,7 @@ internal sealed class QuickSettingsView : StackPanel
         ShowDarkMode();
     }
 
-    private void ShowDarkMode() => darkMode.Show(services.ColorMode.IsDark, services.ColorMode.IsDark ? "Ligado" : "Desligado");
+    private void ShowDarkMode() => darkMode.Show(services.ColorMode.IsDark, services.ColorMode.IsDark ? T("On") : T("Off"));
 
     private async void ToggleQuiet()
     {
@@ -139,7 +139,7 @@ internal sealed class QuickSettingsView : StackPanel
     private void ShowQuiet()
     {
         var end = services.Quiet.Settings.Until;
-        quiet.Show(services.Quiet.IsOn, !services.Quiet.IsOn ? "Desligado" : end is null ? "Ligado" : $"Até {RegionalDisplay.Current.FormatTime(end.Value)}");
+        quiet.Show(services.Quiet.IsOn, !services.Quiet.IsOn ? T("Off") : end is null ? T("On") : T($"Until {RegionalDisplay.Current.FormatTime(end.Value)}"));
     }
 
     // Turning it off here also leaves the schedule, which can be chosen again in the settings.
@@ -152,16 +152,16 @@ internal sealed class QuickSettingsView : StackPanel
 
     private void ShowNight() => night.Show(services.Colors.IsNight, services.Colors.Settings.Night switch
     {
-        NightMode.On => "Ligada",
-        NightMode.Off => "Desligada",
-        _ => $"Das {services.Colors.Settings.StartHour} h às {services.Colors.Settings.EndHour} h"
+        NightMode.On => T("On", "feminine"),
+        NightMode.Off => T("Off", "feminine"),
+        _ => T($"From {services.Colors.Settings.StartHour}:00 to {services.Colors.Settings.EndHour}:00")
     });
 
     private void AddVolume()
     {
         if (services.Volume.GetLevel() is not { } level) return;
         LevelSlider? slider = null;
-        slider = new LevelSlider("Som", GetVolumeIcon(), level, brushes, radius, isPill, services.Volume.SetLevel, () =>
+        slider = new LevelSlider(T("Sound"), GetVolumeIcon(), level, brushes, radius, isPill, services.Volume.SetLevel, () =>
         {
             services.Volume.SetMuted(!services.Volume.IsMuted());
             slider!.ShowIcon(GetVolumeIcon());
@@ -176,17 +176,17 @@ internal sealed class QuickSettingsView : StackPanel
         if (levels.Children.Count > 1) return;
         var level = await Task.Run(services.Brightness.GetLevel);
         if (level is null) return;
-        levels.Children.Insert(0, new LevelSlider("Brilho do monitor", "\uE706", level.Value, brushes, radius, isPill, value => Task.Run(() => services.Brightness.SetLevel(value))));
+        levels.Children.Insert(0, new LevelSlider(T("Monitor brightness"), "\uE706", level.Value, brushes, radius, isPill, value => Task.Run(() => services.Brightness.SetLevel(value))));
     }
 
     private UniformGrid CreateShortcuts()
     {
         var shortcuts = new UniformGrid { Rows = 1 };
-        shortcuts.Children.Add(CreateShortcut("\uE722", "Capturar tela", () => services.System.OpenScreenCapture()));
-        shortcuts.Children.Add(CreateShortcut("\uE7F4", "Tela", () => services.System.OpenSettings("display")));
-        shortcuts.Children.Add(CreateShortcut("\uE945", "Energia", () => services.System.OpenSettings("powersleep")));
-        shortcuts.Children.Add(CreateShortcut("\uE72E", "Bloquear", services.System.Lock));
-        shortcuts.Children.Add(CreateShortcut("\uE713", "Configurações", () => services.System.OpenSettings()));
+        shortcuts.Children.Add(CreateShortcut("\uE722", T("Take a screenshot"), () => services.System.OpenScreenCapture()));
+        shortcuts.Children.Add(CreateShortcut("\uE7F4", T("Display"), () => services.System.OpenSettings("display")));
+        shortcuts.Children.Add(CreateShortcut("\uE945", T("Power"), () => services.System.OpenSettings("powersleep")));
+        shortcuts.Children.Add(CreateShortcut("\uE72E", T("Lock"), services.System.Lock));
+        shortcuts.Children.Add(CreateShortcut("\uE713", T("Settings"), () => services.System.OpenSettings()));
         return shortcuts;
     }
 

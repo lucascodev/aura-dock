@@ -54,8 +54,8 @@ internal abstract class GlassWindow : Window
     private void BuildHeader(string title, ShellTheme theme)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-        buttons.Children.Add(CreateWindowButton("#FF5F57", "Fechar", Close));
-        buttons.Children.Add(CreateWindowButton("#FEBC2E", "Minimizar", () => WindowState = WindowState.Minimized));
+        buttons.Children.Add(CreateWindowButton("#FF5F57", T("Close"), Close));
+        buttons.Children.Add(CreateWindowButton("#FEBC2E", T("Minimize"), () => WindowState = WindowState.Minimized));
         WindowControls.UseSymbols(buttons, theme);
         header.Children.Add(buttons);
         header.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });

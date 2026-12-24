@@ -28,13 +28,13 @@ internal sealed class StorageView : StackPanel
         this.system = system;
         this.navigation = navigation;
         this.owner = owner;
-        Children.Add(StorageParts.CreateHeading("Discos"));
+        Children.Add(StorageParts.CreateHeading(T("Disks")));
         Children.Add(drives);
-        Children.Add(StorageParts.CreateHeading("Limpeza"));
+        Children.Add(StorageParts.CreateHeading(T("Cleaning")));
         Children.Add(cleanupArea);
         Children.Add(new LeftoversView(services, owner));
         Children.Add(new DuplicatesView(services, navigation, owner));
-        Children.Add(StorageParts.CreateHeading("O que ocupa espaço"));
+        Children.Add(StorageParts.CreateHeading(T("What takes up space")));
         Children.Add(new StorageScanView(services, navigation, owner));
         ShowDrives();
         Loaded += async (_, _) => await ShowCleanupAsync("");
@@ -46,14 +46,14 @@ internal sealed class StorageView : StackPanel
         foreach (var drive in services.Analyzer.GetDrives())
         {
             var bar = new UsageBar(drive.UsedFraction, DriveBarHeight, GetBarColor(drive.UsedFraction)) { Margin = new Thickness(0, 8, 0, 0) };
-            drives.Children.Add(SettingRow.Create($"Disco {drive.Name.TrimEnd('\\')}", $"{FileSizeFormatter.Format(drive.FreeBytes)} livres de {FileSizeFormatter.Format(drive.TotalBytes)}, {drive.UsedFraction:0%} em uso{DescribeRoom(drive.UsedFraction)}", StorageParts.CreatePill("Abrir", () => navigation.OpenFolder(drive.Name)), bar));
+            drives.Children.Add(SettingRow.Create(T($"Disk {drive.Name.TrimEnd('\\')}"), T($"{FileSizeFormatter.Format(drive.FreeBytes)} free of {FileSizeFormatter.Format(drive.TotalBytes)}, {drive.UsedFraction:0%} in use{DescribeRoom(drive.UsedFraction)}"), StorageParts.CreatePill(T("Open"), () => navigation.OpenFolder(drive.Name)), bar));
         }
     }
 
     private static string DescribeRoom(double used) => used switch
     {
-        >= FullShare => ". Quase cheio, o Windows pode ficar lento",
-        >= TightShare => ". Vale limpar em breve",
+        >= FullShare => T(". Almost full, Windows may become slow"),
+        >= TightShare => T(". Worth cleaning soon"),
         _ => ""
     };
 
@@ -67,7 +67,7 @@ internal sealed class StorageView : StackPanel
     private async Task ShowCleanupAsync(string result)
     {
         cleanupArea.Children.Clear();
-        cleanupArea.Children.Add(Spinner.CreateLine("Calculando…"));
+        cleanupArea.Children.Add(Spinner.CreateLine(T("Calculating…")));
         IReadOnlyList<CleanupItem> items = [];
         await PreferenceGuard.TryAsync(async () => items = await services.Cleanup.MeasureAsync(), this);
 
@@ -75,7 +75,7 @@ internal sealed class StorageView : StackPanel
         if (result.Length > 0) cleanupArea.Children.Add(StorageParts.CreateNote(result));
         if (items.Count == 0)
         {
-            cleanupArea.Children.Add(StorageParts.CreateNote("Nada para limpar."));
+            cleanupArea.Children.Add(StorageParts.CreateNote(T("Nothing to clean.")));
             cleanupArea.Children.Add(CreateSystemRow());
             return;
         }
@@ -84,22 +84,22 @@ internal sealed class StorageView : StackPanel
         var button = StorageParts.CreatePill("", () => { }, true);
         foreach (var item in items) cleanupArea.Children.Add(CreateCleanupRow(item, selected, UpdateButton));
         button.Click += async (_, _) => await CleanAsync(items.Where(item => selected.Contains(item.Id)).ToList());
-        cleanupArea.Children.Add(SettingRow.Create("Limpar os itens marcados", "", button, null));
+        cleanupArea.Children.Add(SettingRow.Create(T("Clean the checked items"), "", button, null));
         cleanupArea.Children.Add(CreateSystemRow());
         UpdateButton();
 
         void UpdateButton()
         {
             var total = items.Where(item => selected.Contains(item.Id)).Sum(item => item.Bytes);
-            button.Content = $"Limpar {FileSizeFormatter.Format(total)}";
+            button.Content = T($"Clean {FileSizeFormatter.Format(total)}");
             button.IsEnabled = selected.Count > 0;
         }
     }
 
     private Border CreateSystemRow() => SettingRow.Create(
-        "Arquivos do sistema",
-        "Atualizações antigas e a versão anterior do Windows, que costumam ser as maiores. Exige administrador.",
-        StorageParts.CreatePill("Limpeza de Disco ↗", async () => await PreferenceGuard.TryAsync(() =>
+        T("System files"),
+        T("Old updates and the previous version of Windows, which are usually the largest. Requires administrator."),
+        StorageParts.CreatePill(T("Disk Cleanup ↗"), async () => await PreferenceGuard.TryAsync(() =>
         {
             system.OpenDiskCleanup();
             return Task.CompletedTask;
@@ -124,11 +124,11 @@ internal sealed class StorageView : StackPanel
     private async Task CleanAsync(IReadOnlyList<CleanupItem> items)
     {
         var list = string.Join("\n", items.Select(item => $"• {item.Name}: {FileSizeFormatter.Format(item.Bytes)}"));
-        var question = $"Apagar estes itens de vez?\n\n{list}\n\nEles não vão para a Lixeira.";
-        if (!Confirmation.Ask(owner, question, "Limpeza", true)) return;
+        var question = T($"Delete these items for good?\n\n{list}\n\nThey do not go to the Trash.");
+        if (!Confirmation.Ask(owner, question, T("Cleaning"), true)) return;
 
         cleanupArea.Children.Clear();
-        cleanupArea.Children.Add(Spinner.CreateLine("Limpando…"));
+        cleanupArea.Children.Add(Spinner.CreateLine(T("Cleaning…")));
         CleanupResult? result = null;
         await PreferenceGuard.TryAsync(async () => result = await services.Cleanup.CleanAsync(items.Select(item => item.Id).ToList()), this);
         ShowDrives();
@@ -137,7 +137,7 @@ internal sealed class StorageView : StackPanel
 
     private static string Describe(CleanupResult result)
     {
-        var freed = $"{FileSizeFormatter.Format(result.FreedBytes)} liberados.";
-        return result.SkippedFiles == 0 ? freed : $"{freed} {result.SkippedFiles:N0} arquivos em uso ou protegidos ficaram.";
+        var freed = T($"{FileSizeFormatter.Format(result.FreedBytes)} freed.");
+        return result.SkippedFiles == 0 ? freed : T($"{freed} {result.SkippedFiles:N0} files in use or protected were kept.");
     }
 }

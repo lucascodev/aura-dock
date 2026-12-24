@@ -9,22 +9,22 @@ internal sealed class NotificationsPage(INotifyingApps apps, DoNotDisturb doNotD
 {
     private readonly QuietRows quiet = new(doNotDisturb, page.OpenWindows);
 
-    public PreferencePage Create() => new("Notificações", "\uEA8F", "#FF453A", CreateRows);
+    public PreferencePage Create() => new(T("Notifications"), "\uEA8F", "#FF453A", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
         ..quiet.Create(),
-        page.CreateSwitch("Avisos do Windows na tela", WindowsSwitch.NotificationBanners, "Desligue para ver as notificações só no painel do Aura Dock. Pode valer depois de sair e entrar na conta."),
-        page.Link("Permitir que o Aura Dock leia as notificações", "privacy-notifications"),
-        new HeadingRow("Notificações de cada app"),
-        new LiveRows("Notificações de cada app", ReadNotifyingAppsAsync, "", "Lendo apps…")
+        page.CreateSwitch(T("Windows notices on the screen"), WindowsSwitch.NotificationBanners, T("Turn off to see the notifications only in the panel of Aura Dock. It may take effect after signing out and in again.")),
+        page.Link(T("Allow Aura Dock to read the notifications"), "privacy-notifications"),
+        new HeadingRow(T("Notifications of each app")),
+        new LiveRows(T("Notifications of each app"), ReadNotifyingAppsAsync, "", T("Reading apps…"))
     ];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadNotifyingAppsAsync(Action refresh)
     {
         var known = await Task.Run(apps.GetAll);
         return known.Count == 0
-            ? [new InformationRow("Nenhum app enviou notificações ainda", "")]
+            ? [new InformationRow(T("No app has sent notifications yet"), "")]
             : known.Select(app => (PreferenceRow)SwitchRow.Create(app.Name, () => apps.IsEnabled(app.Id), value => apps.SetEnabled(app.Id, value))).ToList();
     }
 }

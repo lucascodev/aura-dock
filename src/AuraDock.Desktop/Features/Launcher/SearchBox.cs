@@ -11,7 +11,7 @@ internal sealed class SearchBox : Border
     private readonly TextBox input;
     private readonly TextBlock placeholder;
 
-    public SearchBox(PopupBrushes brushes, string hint = "Buscar apps")
+    public SearchBox(PopupBrushes brushes, string hint)
     {
         input = new TextBox
         {

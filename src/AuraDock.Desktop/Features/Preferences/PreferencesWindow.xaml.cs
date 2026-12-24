@@ -76,17 +76,17 @@ public partial class PreferencesWindow : Window
         }
 
         PagesList.SelectedItem = null;
-        PageTitle.Text = $"Resultados para \"{query}\"";
+        PageTitle.Text = T($"Results for \"{query}\"");
         var content = CreateColumn();
         foreach (var page in pages)
         {
             var matchesPage = TextMatch.Contains(page.Title, query);
             var rows = page.CreateRows().Where(row => row is not (HeadingRow or InformationRow) && (matchesPage || TextMatch.Contains(row.Label, query) || TextMatch.Contains(row.Note, query))).ToList();
-            if (page.CreateView is not null && matchesPage) rows.Insert(0, ActionRow.Open($"Abrir {page.Title}", () => PagesList.SelectedItem = page));
+            if (page.CreateView is not null && matchesPage) rows.Insert(0, ActionRow.Open(T($"Open {page.Title}"), () => PagesList.SelectedItem = page));
             if (rows.Count == 0) continue;
             RowCards.Fill(content, rows.Prepend(new HeadingRow(page.Title)));
         }
-        if (content.Children.Count == 0) content.Children.Add(new TextBlock { Text = "Nenhuma configuração encontrada.", Opacity = 0.7, Margin = new Thickness(0, 20, 0, 0) });
+        if (content.Children.Count == 0) content.Children.Add(new TextBlock { Text = T("No settings found."), Opacity = 0.7, Margin = new Thickness(0, 20, 0, 0) });
         PageHost.Content = CreateScroll(content);
     }
 

@@ -14,7 +14,7 @@ namespace AuraDock.Infrastructure.Computer.Connectivity;
 public sealed class NetworkAdapters : INetworkAdapters
 {
     private const string InterfacesKey = @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\";
-    private const string Problem = "A rede não pôde ser alterada.";
+    private static string Problem => T("The network could not be changed.");
     private const int PublicCategory = 0;
     private static readonly Guid NetworkList = new("DCB00C01-570F-4A9B-8D69-199FDBA5723B");
 
@@ -30,7 +30,7 @@ public sealed class NetworkAdapters : INetworkAdapters
 
     public async Task FlushDnsAsync()
     {
-        if (await SystemProgram.RunAsync(SystemProgram.GetPath("ipconfig.exe"), "/flushdns") != 0) throw new InvalidOperationException("O cache de DNS não pôde ser limpo.");
+        if (await SystemProgram.RunAsync(SystemProgram.GetPath("ipconfig.exe"), "/flushdns") != 0) throw new InvalidOperationException(T("The DNS cache could not be cleared."));
     }
 
     public Task SetDnsAsync(AdapterSettings adapter, IReadOnlyList<string> servers) => Elevation.RunScriptAsync($"{CreateDnsCommand(adapter, servers)}; Clear-DnsClientCache", Problem);
@@ -56,7 +56,7 @@ public sealed class NetworkAdapters : INetworkAdapters
 
     private static string CreateDnsCommand(AdapterSettings adapter, IReadOnlyList<string> servers)
     {
-        if (servers.Any(server => !AddressRules.IsAddress(server))) throw new InvalidOperationException("Digite os servidores como 1.1.1.1, 8.8.8.8.");
+        if (servers.Any(server => !AddressRules.IsAddress(server))) throw new InvalidOperationException(T("Type the servers like 1.1.1.1, 8.8.8.8."));
         return servers.Count == 0
             ? $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ResetServerAddresses"
             : $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ServerAddresses @({string.Join(',', servers.Select(server => $"'{server}'"))})";

@@ -15,10 +15,10 @@ internal sealed class AdapterRows(INetworkAdapters adapters, ShellTheme theme, W
         ("Cloudflare", ["1.1.1.1", "1.0.0.1"]),
         ("Google", ["8.8.8.8", "8.8.4.4"]),
         ("Quad9", ["9.9.9.9", "149.112.112.112"]),
-        ("AdGuard, sem anúncios", ["94.140.14.14", "94.140.15.15"])
+        (T("AdGuard, without ads"), ["94.140.14.14", "94.140.15.15"])
     ];
 
-    public IReadOnlyList<PreferenceRow> Create() => [new LiveRows("DNS, IP fixo e perfil da rede", ReadAsync, "", "Lendo conexões…")];
+    public IReadOnlyList<PreferenceRow> Create() => [new LiveRows(T("DNS, fixed IP and network profile"), ReadAsync, "", T("Reading connections…"))];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadAsync(Action refresh)
     {
@@ -26,44 +26,44 @@ internal sealed class AdapterRows(INetworkAdapters adapters, ShellTheme theme, W
         var rows = new List<PreferenceRow>();
         foreach (var adapter in connected)
         {
-            rows.Add(new HeadingRow($"Endereço e DNS de {adapter.Name}"));
-            rows.Add(new ChoiceRow("DNS", () => CreateDns(adapter, refresh), $"Em uso: {string.Join(", ", adapter.DnsServers)}. Exige administrador."));
-            rows.Add(new ChoiceRow("Endereço IP", () => CreateAddress(adapter, refresh), $"Em uso: {adapter.Address}. Um endereço fixo ajuda quando outro aparelho precisa achar este PC."));
-            if (adapter.IsPrivate is { } isPrivate) rows.Add(new ChoiceRow("Perfil da rede", () =>
+            rows.Add(new HeadingRow(T($"Address and DNS of {adapter.Name}")));
+            rows.Add(new ChoiceRow("DNS", () => CreateDns(adapter, refresh), T($"In use: {string.Join(", ", adapter.DnsServers)}. Requires administrator.")));
+            rows.Add(new ChoiceRow(T("IP address"), () => CreateAddress(adapter, refresh), T($"In use: {adapter.Address}. A fixed address helps when another device needs to find this PC.")));
+            if (adapter.IsPrivate is { } isPrivate) rows.Add(new ChoiceRow(T("Network profile"), () =>
             [
-                new ChoiceItem("Particular", isPrivate, () => ChangeAsync(() => adapters.SetPrivateAsync(adapter, true), refresh)),
-                new ChoiceItem("Pública", !isPrivate, () => ChangeAsync(() => adapters.SetPrivateAsync(adapter, false), refresh))
-            ], "Particular deixa outros aparelhos da rede verem este PC. Use só em casa ou no trabalho."));
+                new ChoiceItem(T("Private"), isPrivate, () => ChangeAsync(() => adapters.SetPrivateAsync(adapter, true), refresh)),
+                new ChoiceItem(T("Public"), !isPrivate, () => ChangeAsync(() => adapters.SetPrivateAsync(adapter, false), refresh))
+            ], T("Private lets other devices on the network see this PC. Use it only at home or at work.")));
         }
-        rows.Add(new ActionRow("Limpar o cache de DNS", "Limpar", adapters.FlushDnsAsync, "Ajuda quando um site mudou de endereço e não abre."));
+        rows.Add(new ActionRow(T("Clear the DNS cache"), T("Clear"), adapters.FlushDnsAsync, T("Helps when a site changed its address and does not open.")));
         return rows;
     }
 
     private List<ChoiceItem> CreateDns(AdapterSettings adapter, Action refresh)
     {
         var known = Providers.FirstOrDefault(provider => !adapter.HasAutomaticDns && provider.Servers.SequenceEqual(adapter.DnsServers)).Text;
-        var items = new List<ChoiceItem> { new("Do roteador", adapter.HasAutomaticDns, () => ChangeAsync(() => adapters.SetDnsAsync(adapter, []), refresh)) };
+        var items = new List<ChoiceItem> { new(T("From the router"), adapter.HasAutomaticDns, () => ChangeAsync(() => adapters.SetDnsAsync(adapter, []), refresh)) };
         items.AddRange(Providers.Select(provider => new ChoiceItem(provider.Text, provider.Text == known, () => ChangeAsync(() => adapters.SetDnsAsync(adapter, provider.Servers), refresh))));
-        items.Add(new ChoiceItem("Outro", !adapter.HasAutomaticDns && known is null, () => AskDnsAsync(adapter, refresh)));
+        items.Add(new ChoiceItem(T("Other"), !adapter.HasAutomaticDns && known is null, () => AskDnsAsync(adapter, refresh)));
         return items;
     }
 
     private List<ChoiceItem> CreateAddress(AdapterSettings adapter, Action refresh) =>
     [
-        new("Automático", adapter.HasAutomaticAddress, () => ChangeAsync(() => adapters.UseAutomaticAddressAsync(adapter), refresh)),
-        new("Fixar o atual", !adapter.HasAutomaticAddress, () => ChangeAsync(() => adapters.FixAddressAsync(adapter, adapter.Address), refresh)),
-        new("Fixar outro", false, () => AskAddressAsync(adapter, refresh))
+        new(T("Automatic"), adapter.HasAutomaticAddress, () => ChangeAsync(() => adapters.UseAutomaticAddressAsync(adapter), refresh)),
+        new(T("Fix the current one"), !adapter.HasAutomaticAddress, () => ChangeAsync(() => adapters.FixAddressAsync(adapter, adapter.Address), refresh)),
+        new(T("Fix another one"), false, () => AskAddressAsync(adapter, refresh))
     ];
 
     private Task AskDnsAsync(AdapterSettings adapter, Action refresh)
     {
-        var prompt = new TextPromptWindow("Servidores DNS", string.Join(", ", adapter.DnsServers), theme, "1.1.1.1, 8.8.8.8") { Owner = owner };
+        var prompt = new TextPromptWindow(T("DNS servers"), string.Join(", ", adapter.DnsServers), theme, "1.1.1.1, 8.8.8.8") { Owner = owner };
         return prompt.ShowDialog() == true ? ChangeAsync(() => adapters.SetDnsAsync(adapter, AddressRules.ReadServers(prompt.Value)), refresh) : Task.CompletedTask;
     }
 
     private Task AskAddressAsync(AdapterSettings adapter, Action refresh)
     {
-        var prompt = new TextPromptWindow("Endereço fixo", adapter.Address, theme, "192.168.0.50") { Owner = owner };
+        var prompt = new TextPromptWindow(T("Fixed address"), adapter.Address, theme, "192.168.0.50") { Owner = owner };
         return prompt.ShowDialog() == true ? ChangeAsync(() => adapters.FixAddressAsync(adapter, prompt.Value.Trim()), refresh) : Task.CompletedTask;
     }
 

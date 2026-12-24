@@ -8,20 +8,20 @@ internal sealed class PermissionRows(IAppPermissions permissions, Action<string>
 {
     private static readonly (string Text, AppCapability Capability, string Page)[] Options =
     [
-        ("Câmera", AppCapability.Camera, "privacy-webcam"),
-        ("Microfone", AppCapability.Microphone, "privacy-microphone"),
-        ("Localização", AppCapability.Location, "privacy-location"),
-        ("Contatos", AppCapability.Contacts, "privacy-contacts"),
-        ("Calendário", AppCapability.Calendar, "privacy-calendar"),
-        ("Captura de tela", AppCapability.ScreenCapture, "privacy-graphicscaptureprogrammatic")
+        (T("Camera"), AppCapability.Camera, "privacy-webcam"),
+        (T("Microphone"), AppCapability.Microphone, "privacy-microphone"),
+        (T("Location", "permission"), AppCapability.Location, "privacy-location"),
+        (T("Contacts"), AppCapability.Contacts, "privacy-contacts"),
+        (T("Calendar"), AppCapability.Calendar, "privacy-calendar"),
+        (T("Screen capture"), AppCapability.ScreenCapture, "privacy-graphicscaptureprogrammatic")
     ];
 
     private AppCapability selected = AppCapability.Camera;
 
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new HeadingRow("O que cada app pode usar"),
-        new LiveRows("Câmera, microfone, localização e outras permissões", ReadAsync, "", "Lendo permissões…")
+        new HeadingRow(T("What each app can use")),
+        new LiveRows(T("Camera, microphone, location and other permissions"), ReadAsync, "", T("Reading permissions…"))
     ];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadAsync(Action refresh)
@@ -30,20 +30,20 @@ internal sealed class PermissionRows(IAppPermissions permissions, Action<string>
         var (canChange, apps, recent) = await Task.Run(() => (permissions.CanChange(capability), permissions.GetApps(capability), permissions.GetRecentPrograms(capability)));
         var rows = new List<PreferenceRow>
         {
-            new ChoiceRow("Permissão", () => Options.Select(option => new ChoiceItem(option.Text, option.Capability == selected, () => Select(option.Capability, refresh))).ToList())
+            new ChoiceRow(T("Permission"), () => Options.Select(option => new ChoiceItem(option.Text, option.Capability == selected, () => Select(option.Capability, refresh))).ToList())
         };
         if (!canChange)
         {
-            rows.Add(new ActionRow($"{text}: desligada para o PC inteiro", "Windows ↗", () => RowActions.Run(() => openWindowsPage(page)), "Só um administrador pode ligar de novo."));
+            rows.Add(new ActionRow(T($"{text}: off for the whole PC"), "Windows ↗", () => RowActions.Run(() => openWindowsPage(page)), T("Only an administrator can turn it on again.")));
             return rows;
         }
 
-        rows.Add(SwitchRow.Create($"{text}: permitir para apps", () => permissions.IsAllowed(capability), value => permissions.Allow(capability, value), "Desligado, nenhum app da Store usa, mesmo os ligados abaixo."));
-        rows.Add(SwitchRow.Create($"{text}: permitir para programas comuns", () => permissions.AreProgramsAllowed(capability), value => permissions.AllowPrograms(capability, value), "Navegadores, Discord e outros instalados fora da Store. O Windows só tem um botão para todos eles."));
+        rows.Add(SwitchRow.Create(T($"{text}: allow for apps"), () => permissions.IsAllowed(capability), value => permissions.Allow(capability, value), T("When off, no Store app uses it, even the ones turned on below.")));
+        rows.Add(SwitchRow.Create(T($"{text}: allow for ordinary programs"), () => permissions.AreProgramsAllowed(capability), value => permissions.AllowPrograms(capability, value), T("Browsers, Discord and others installed outside the Store. Windows has a single switch for all of them.")));
         rows.AddRange(apps.Select(app => SwitchRow.Create(app.Name, () => permissions.IsAllowed(capability, app.Id), value => permissions.Allow(capability, app.Id, value))));
         if (recent.Count == 0) return rows;
-        rows.Add(new HeadingRow("Programas que usaram por último"));
-        rows.AddRange(recent.Select(use => new InformationRow(use.Name, use.End is null ? "Usando agora" : RegionalDisplay.Current.FormatMoment(use.Start))));
+        rows.Add(new HeadingRow(T("Programs that used it last")));
+        rows.AddRange(recent.Select(use => new InformationRow(use.Name, use.End is null ? T("Using it now") : RegionalDisplay.Current.FormatMoment(use.Start))));
         return rows;
     }
 

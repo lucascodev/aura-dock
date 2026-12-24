@@ -20,10 +20,10 @@ internal sealed class SystemRow : StackPanel
         this.close = close;
         var power = CreatePower(powerActions);
         var row = new DockPanel { Margin = new Thickness(4, 0, 4, 6), LastChildFill = false };
-        Add(row, System.Windows.Controls.Dock.Left, "\uE722", "Capturar tela", CloseThen(() => system.OpenScreenCapture()));
-        Add(row, System.Windows.Controls.Dock.Right, "\uE7E8", "Desligar", () => power.Visibility = power.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible);
-        Add(row, System.Windows.Controls.Dock.Right, "\uE72E", "Bloquear", CloseThen(system.Lock));
-        Add(row, System.Windows.Controls.Dock.Right, "\uE713", "Configurações", CloseThen(() => system.OpenSettings()));
+        Add(row, System.Windows.Controls.Dock.Left, "\uE722", T("Take a screenshot"), CloseThen(() => system.OpenScreenCapture()));
+        Add(row, System.Windows.Controls.Dock.Right, "\uE7E8", T("Shut down"), () => power.Visibility = power.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible);
+        Add(row, System.Windows.Controls.Dock.Right, "\uE72E", T("Lock"), CloseThen(system.Lock));
+        Add(row, System.Windows.Controls.Dock.Right, "\uE713", T("Settings"), CloseThen(() => system.OpenSettings()));
         Children.Add(row);
         Children.Add(power);
     }

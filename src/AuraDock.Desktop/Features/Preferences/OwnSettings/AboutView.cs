@@ -14,7 +14,7 @@ namespace AuraDock.Desktop.Features.Preferences.OwnSettings;
 
 internal sealed class AboutView : CardSurface
 {
-    private const string CopyText = "Copiar informações";
+    private static string CopyText => T("Copy information");
     private const double MarkSize = 92;
     private static readonly TimeSpan CopiedTime = TimeSpan.FromSeconds(2);
 
@@ -26,19 +26,19 @@ internal sealed class AboutView : CardSurface
     {
         this.machine = machine;
         copy = PillButton.Create(CopyText, Copy);
-        copy.ToolTip = "Versões do Aura Dock e do Windows, para contar um problema";
+        copy.ToolTip = T("Versions of Aura Dock and Windows, to report a problem");
         copiedTimer.Tick += (_, _) => ShowCopied(false);
         Unloaded += (_, _) => ShowCopied(false);
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         actions.Children.Add(copy);
-        actions.Children.Add(PillButton.Create("Pasta de configurações", openFolder));
+        actions.Children.Add(PillButton.Create(T("Settings folder"), openFolder));
 
         var layout = new StackPanel();
         layout.Children.Add(new Image { Source = BrandMark.Image, Width = MarkSize, Height = MarkSize, HorizontalAlignment = HorizontalAlignment.Center });
         layout.Children.Add(CreateText("Aura Dock", 22, 1, FontWeights.SemiBold, new Thickness(0, 10, 0, 0)));
-        layout.Children.Add(CreateText("O Windows do seu jeito.", 13, 0.85, FontWeights.Normal, new Thickness(0, 2, 0, 0)));
-        layout.Children.Add(CreateText($"Versão {AppVersion.Current}", 12, 0.65, FontWeights.Normal, new Thickness(0, 2, 0, 12)));
+        layout.Children.Add(CreateText(T("Windows, your way."), 13, 0.85, FontWeights.Normal, new Thickness(0, 2, 0, 0)));
+        layout.Children.Add(CreateText(T($"Version {AppVersion.Current}"), 12, 0.65, FontWeights.Normal, new Thickness(0, 2, 0, 12)));
         layout.Children.Add(actions);
         Child = layout;
         Padding = new Thickness(16, 20, 16, 12);
@@ -57,7 +57,7 @@ internal sealed class AboutView : CardSurface
     private void ShowCopied(bool isCopied)
     {
         copiedTimer.Stop();
-        copy.Content = isCopied ? "Copiado" : CopyText;
+        copy.Content = isCopied ? T("Copied") : CopyText;
         if (isCopied) copiedTimer.Start();
     }
 

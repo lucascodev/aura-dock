@@ -19,11 +19,11 @@ internal sealed class ListPickerWindow : PromptWindow
     public ListPickerWindow(string title, IReadOnlyList<string> options, string selected, ShellTheme theme) : base(title, theme, PickerWidth)
     {
         this.options = options;
-        search = new TextBox { Style = (Style)Application.Current.FindResource("Field"), Margin = new Thickness(0, 0, 0, 10) }.WithPlaceholder("Buscar");
+        search = new TextBox { Style = (Style)Application.Current.FindResource("Field"), Margin = new Thickness(0, 0, 0, 10) }.WithPlaceholder(T("Search"));
         list.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "RowContainer");
         list.SetResourceReference(ForegroundProperty, "Ink");
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
-        SetContent("Escolher", search, list);
+        SetContent(T("Choose"), search, list);
 
         search.TextChanged += (_, _) => Render();
         PreviewKeyDown += OnKeyDown;

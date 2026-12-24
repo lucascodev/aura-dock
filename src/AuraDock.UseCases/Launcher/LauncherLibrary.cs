@@ -32,10 +32,10 @@ public sealed class LauncherLibrary(IInstalledApps installedApps, ILauncherState
         }
 
         var groups = new List<LauncherGroup>();
-        AddGroup(groups, "Favoritos", SortApps(visible.Where(IsFavorite)));
-        if (state.Sort == LauncherSort.Name) AddGroup(groups, "Usados com frequência", GetFrequent(visible, frequentCount));
+        AddGroup(groups, T("Favorites"), SortApps(visible.Where(IsFavorite)));
+        if (state.Sort == LauncherSort.Name) AddGroup(groups, T("Frequently used"), GetFrequent(visible, frequentCount));
         var main = SortApps(visible.Where(app => AppCategorizer.Categorize(app.Name) != AppCategory.Documentation));
-        groups.Add(new LauncherGroup(groups.Count > 0 ? "Todos os apps" : "", main));
+        groups.Add(new LauncherGroup(groups.Count > 0 ? T("All apps") : "", main));
         return groups;
     }
 

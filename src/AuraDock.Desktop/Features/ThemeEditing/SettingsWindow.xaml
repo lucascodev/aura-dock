@@ -1,7 +1,8 @@
 <Window x:Class="AuraDock.Desktop.Features.ThemeEditing.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ajustes do Aura Dock"
+        xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages"
+        Title="{languages:Text 'Aura Dock Preferences'}"
         Width="960"
         Height="680"
         MinWidth="760"
@@ -23,8 +24,8 @@
         <DockPanel Background="{DynamicResource SidebarFill}">
             <Border x:Name="SidebarHandle" DockPanel.Dock="Top" Height="52" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
-                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="Fechar" />
-                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="Minimizar" />
+                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="{languages:Text Close}" />
+                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="{languages:Text Minimize}" />
                 </StackPanel>
             </Border>
             <ListBox x:Name="SectionsList"
@@ -51,8 +52,8 @@
             <Border x:Name="Toolbar" DockPanel.Dock="Top" Height="52" Background="Transparent" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <DockPanel Margin="20,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="UndoButton" Style="{StaticResource Pill}" Content="Desfazer" Margin="0,0,6,0" />
-                        <Button x:Name="ResetButton" Style="{StaticResource Pill}" Content="Voltar ao padrão" />
+                        <Button x:Name="UndoButton" Style="{StaticResource Pill}" Content="{languages:Text Undo}" Margin="0,0,6,0" />
+                        <Button x:Name="ResetButton" Style="{StaticResource Pill}" Content="{languages:Text 'Back to default'}" />
                     </StackPanel>
                     <TextBlock x:Name="PageTitle" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
                 </DockPanel>
