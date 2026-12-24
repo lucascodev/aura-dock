@@ -20,9 +20,9 @@ internal sealed class MediaCard : Border
     {
         this.media = media;
         var controls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        controls.Children.Add(CreateButton(GlyphText.Create("\uE892", 13), "Anterior", brushes, media.SkipPreviousAsync));
-        controls.Children.Add(CreateButton(playGlyph, "Tocar ou pausar", brushes, media.TogglePlaybackAsync));
-        controls.Children.Add(CreateButton(GlyphText.Create("\uE893", 13), "Próxima", brushes, media.SkipNextAsync));
+        controls.Children.Add(CreateButton(GlyphText.Create("\uE892", 13), T("Previous"), brushes, media.SkipPreviousAsync));
+        controls.Children.Add(CreateButton(playGlyph, T("Play or pause"), brushes, media.TogglePlaybackAsync));
+        controls.Children.Add(CreateButton(GlyphText.Create("\uE893", 13), T("Next"), brushes, media.SkipNextAsync));
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(title);

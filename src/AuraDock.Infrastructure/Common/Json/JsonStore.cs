@@ -22,7 +22,7 @@ internal sealed class JsonStore(ConfigurationFolder folder, string path)
         catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {
             if (KeepsCopy) Copy();
-            folder.Log($"{name} ignorado: {exception.Message}");
+            folder.Log($"{name} ignored: {exception.Message}");
             return null;
         }
     }
@@ -38,7 +38,7 @@ internal sealed class JsonStore(ConfigurationFolder folder, string path)
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            folder.Log($"{name} não foi salvo: {exception.Message}");
+            folder.Log($"{name} was not saved: {exception.Message}");
         }
     }
 
@@ -58,7 +58,7 @@ internal sealed class JsonStore(ConfigurationFolder folder, string path)
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            folder.Log($"{name} sem cópia: {exception.Message}");
+            folder.Log($"{name} without a copy: {exception.Message}");
         }
     }
 }

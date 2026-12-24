@@ -14,6 +14,12 @@ Para remover, use **Configurações > Aplicativos > Aplicativos instalados** no 
 
 Botão direito no dock > **Fechar o dock**. A barra do Windows volta sozinha. Se não voltar, rode `Stop-Process -Name explorer -Force`.
 
+## Idioma
+
+O Aura Dock está em inglês e em português do Brasil. Ele abre no idioma do Windows, e em inglês quando não tem esse idioma. Para escolher outro, abra **Configurações** > **Aura Dock** > **Idioma (Language)**. Ele fecha e abre de novo, e o que estiver rodando no terminal dele termina.
+
+Datas, horas e números seguem a região do Windows, que pode ser mudada em **Configurações** > **Data, hora e idioma**.
+
 ## Estilos
 
 Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha entre **macOS** e **Linux (GNOME)**. A troca é na hora, e cada estilo guarda os próprios ajustes. Favoritos, apps escondidos, atalhos e área de trabalho valem para os dois.

@@ -32,7 +32,7 @@ internal sealed class OverviewWindow : Window
     private readonly SearchBox search;
     private readonly LauncherView results;
     private readonly Canvas canvas = new();
-    private readonly TextBlock message = new() { Text = "Nenhuma janela aberta", FontSize = 18, Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly TextBlock message = new() { Text = T("No open windows"), FontSize = 18, Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
     private readonly List<OverviewItem> items = [];
     private readonly double scale;
     private double progress;
@@ -50,10 +50,10 @@ internal sealed class OverviewWindow : Window
         this.icons = icons;
         this.thumbnails = thumbnails;
         brushes = new PopupBrushes(theme);
-        search = new SearchBox(brushes, "Digite para buscar") { Margin = new Thickness(0, 24, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        search = new SearchBox(brushes, T("Type to search")) { Margin = new Thickness(0, 24, 0, 0), VerticalAlignment = VerticalAlignment.Top };
         results = createResults(search);
 
-        Title = "Atividades";
+        Title = T("Activities");
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;

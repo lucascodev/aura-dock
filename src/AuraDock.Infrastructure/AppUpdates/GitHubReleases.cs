@@ -23,7 +23,7 @@ public sealed class GitHubReleases(HttpClient client) : IReleaseSource
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or JsonException)
         {
-            throw new UpdateFailedException("Não foi possível consultar o GitHub. Verifique a internet e tente de novo.", exception);
+            throw new UpdateFailedException(T("GitHub could not be reached. Check the internet and try again."), exception);
         }
     }
 

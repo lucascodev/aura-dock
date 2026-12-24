@@ -123,7 +123,7 @@ public partial class TopBarWindow : Window
         NotificationDot.Fill = ThemeColors.ToBrush(theme.Appearance.AccentColor);
         CenterNotificationDot.Fill = NotificationDot.Fill;
         CenterNotificationDot.Visibility = NotificationDot.Visibility = ToVisibility(count > 0);
-        CenterClockButton.ToolTip = ClockButton.ToolTip = count == 0 ? "Calendário e notificações" : count == 1 ? "1 notificação" : $"{count} notificações";
+        CenterClockButton.ToolTip = ClockButton.ToolTip = count == 0 ? T("Calendar and notifications") : count == 1 ? T("1 notification") : T($"{count} notifications");
     }
 
     internal void SetQuiet(bool isQuiet)

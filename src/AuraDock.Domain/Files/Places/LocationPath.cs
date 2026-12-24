@@ -42,8 +42,8 @@ public static class LocationPath
 
     public static string GetName(string path)
     {
-        if (path == Computer) return "Este PC";
-        if (path == Network) return "Rede";
+        if (path == Computer) return T("This PC");
+        if (path == Network) return T("Network");
         if (Same(path, Linux)) return "Linux";
         var trimmed = Trim(path);
         return trimmed[(trimmed.LastIndexOf(Separator) + 1)..];

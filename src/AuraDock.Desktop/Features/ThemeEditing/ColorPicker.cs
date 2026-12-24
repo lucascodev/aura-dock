@@ -28,7 +28,7 @@ internal sealed class ColorPicker : StackPanel
         this.setting = setting;
         this.editor = editor;
         input.Style = (Style)Application.Current.FindResource("Field");
-        input.ToolTip = "Código da cor, como #3FA2F7";
+        input.ToolTip = T("Code of the color, like #3FA2F7");
         input.TextChanged += (_, _) => OnTextChanged();
         Children.Add(swatches);
         Render();
@@ -40,7 +40,7 @@ internal sealed class ColorPicker : StackPanel
         swatches.Children.Clear();
         if (setting.AllowsAutomatic)
         {
-            swatches.Children.Add(PillButton.Create("Automática", () => Select(TopBarTheme.AutomaticColor), current == TopBarTheme.AutomaticColor));
+            swatches.Children.Add(PillButton.Create(T("Automatic", "color"), () => Select(TopBarTheme.AutomaticColor), current == TopBarTheme.AutomaticColor));
         }
         foreach (var color in Palette) swatches.Children.Add(CreateSwatch(color, color.Equals(current, StringComparison.OrdinalIgnoreCase)));
         swatches.Children.Add(input);

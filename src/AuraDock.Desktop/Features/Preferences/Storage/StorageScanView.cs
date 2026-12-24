@@ -41,8 +41,8 @@ internal sealed class StorageScanView : StackPanel
     private void ShowStart()
     {
         trail.Children.Clear();
-        foreach (var drive in services.Analyzer.GetDrives()) trail.Children.Add(PillButton.Create($"Analisar disco {drive.Name.TrimEnd('\\')}", () => Start(drive.Name)));
-        trail.Children.Add(PillButton.Create("Analisar minha pasta", () => Start(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+        foreach (var drive in services.Analyzer.GetDrives()) trail.Children.Add(PillButton.Create(T($"Analyze disk {drive.Name.TrimEnd('\\')}"), () => Start(drive.Name)));
+        trail.Children.Add(PillButton.Create(T("Analyze my folder"), () => Start(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
     }
 
     private void Start(string root)
@@ -81,7 +81,7 @@ internal sealed class StorageScanView : StackPanel
         ClearResults();
         if (!known.TryGetValue(folder, out var scan))
         {
-            summary.Children.Add(Spinner.CreateLine(path.Count == 1 ? "Analisando… Um disco inteiro pode levar alguns minutos." : "Analisando…"));
+            summary.Children.Add(Spinner.CreateLine(path.Count == 1 ? T("Analyzing… A whole disk may take a few minutes.") : T("Analyzing…")));
             try
             {
                 await PreferenceGuard.TryAsync(async () => scan = await services.Analyzer.ScanAsync(folder, current.Token), this);
@@ -114,15 +114,15 @@ internal sealed class StorageScanView : StackPanel
             var name = Path.GetFileName(folder.TrimEnd('\\'));
             trail.Children.Add(PillButton.Create(name.Length > 0 ? name : folder.TrimEnd('\\'), () => ReturnTo(folder), isCurrent));
         }
-        trail.Children.Add(PillButton.Create("Fechar análise", Close));
+        trail.Children.Add(PillButton.Create(T("Close analysis"), Close));
     }
 
     private void Show(StorageScan scan)
     {
         var overview = new StackPanel();
-        overview.Children.Add(new TextBlock { Text = $"{FileSizeFormatter.Format(scan.TotalBytes)} por tipo de arquivo", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
+        overview.Children.Add(new TextBlock { Text = T($"{FileSizeFormatter.Format(scan.TotalBytes)} by file type"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
         overview.Children.Add(new CategoryBar(scan.Categories));
-        overview.Children.Add(new TextBlock { Text = "Pastas protegidas e arquivos que estão só na nuvem não entram na conta.", FontSize = 12, Opacity = 0.6, Margin = new Thickness(0, 6, 0, 0) });
+        overview.Children.Add(new TextBlock { Text = T("Protected folders and files that are only in the cloud are not counted."), FontSize = 12, Opacity = 0.6, Margin = new Thickness(0, 6, 0, 0) });
         summary.Children.Add(new Border { Child = overview });
 
         var largest = Math.Max(1, scan.Folders.Count == 0 ? 1 : scan.Folders[0].Bytes);
@@ -133,9 +133,9 @@ internal sealed class StorageScanView : StackPanel
     private Border CreateFolder(FolderUsage folder, long largest)
     {
         var size = new TextBlock { Text = FileSizeFormatter.Format(folder.Bytes), FontWeight = FontWeights.SemiBold };
-        var open = StorageParts.CreateTool("\uE838", "Abrir em Arquivos", () => navigation.OpenFolder(folder.Path));
+        var open = StorageParts.CreateTool("\uE838", T("Open in Files"), () => navigation.OpenFolder(folder.Path));
         var side = folder.HasInside
-            ? StorageParts.CreateSide(size, open, StorageParts.CreatePill("Ver dentro", () => Enter(folder.Path)))
+            ? StorageParts.CreateSide(size, open, StorageParts.CreatePill(T("See inside"), () => Enter(folder.Path)))
             : StorageParts.CreateSide(size, open);
         return SettingRow.Create(folder.Name, "", side, new UsageBar((double)folder.Bytes / largest, BarHeight) { Margin = new Thickness(0, 6, 0, 0) });
     }
@@ -144,16 +144,16 @@ internal sealed class StorageScanView : StackPanel
     {
         filesArea.Children.Clear();
         if (scan.LargeFiles.Count == 0) return;
-        filesArea.Children.Add(StorageParts.CreateHeading("Arquivos com mais de 200 MB"));
+        filesArea.Children.Add(StorageParts.CreateHeading(T("Files larger than 200 MB")));
         var card = new RowCard();
         foreach (var file in scan.LargeFiles)
         {
             var folder = Path.GetDirectoryName(file.Path) ?? file.Path;
-            var note = $"{folder}\nModificado em {RegionalDisplay.Current.FormatDate(file.ModifiedAt)}";
+            var note = T($"{folder}\nModified on {RegionalDisplay.Current.FormatDate(file.ModifiedAt)}");
             var row = SettingRow.Create(file.Name, note, StorageParts.CreateSide(
                 new TextBlock { Text = FileSizeFormatter.Format(file.Bytes), FontWeight = FontWeights.SemiBold },
-                StorageParts.CreateTool("\uE838", "Mostrar em Arquivos", () => navigation.OpenFolder(folder)),
-                StorageParts.CreateTool("\uE74D", "Mover para a Lixeira", () => _ = DiscardAsync(file))), null);
+                StorageParts.CreateTool("\uE838", T("Show in Files"), () => navigation.OpenFolder(folder)),
+                StorageParts.CreateTool("\uE74D", T("Move to Trash"), () => _ = DiscardAsync(file))), null);
             card.Children.Add(row);
         }
         filesArea.Children.Add(card);
@@ -161,7 +161,7 @@ internal sealed class StorageScanView : StackPanel
 
     private async Task DiscardAsync(LargeFile file)
     {
-        if (!Confirmation.Ask(owner, $"Mover {file.Name} para a Lixeira?\n\nO espaço só é liberado quando a Lixeira for esvaziada.", "Mover para a Lixeira")) return;
+        if (!Confirmation.Ask(owner, T($"Move {file.Name} to the Trash?\n\nThe space is only freed when the Trash is emptied."), T("Move to Trash"))) return;
         if (!await PreferenceGuard.TryAsync(() => Task.Run(() => services.Trash.MoveToTrash(file.Path)), this) || path.Count == 0) return;
         // The sizes of the folders are only measured again in a new analysis.
         foreach (var folder in known.Keys.ToList()) known[folder] = known[folder] with { LargeFiles = known[folder].LargeFiles.Where(other => other.Path != file.Path).ToList() };

@@ -25,7 +25,7 @@ public sealed class StorageAnalyzer : IStorageAnalyzer
             if (bytes > 0) folders.Add(new FolderUsage(folder.Name, folder.FullName, bytes));
         });
         var loose = Measure(new DirectoryInfo(root), false, largeFiles, categories, cancellation);
-        if (loose > 0) folders.Add(new FolderUsage("Arquivos soltos", root, loose) { HasInside = false });
+        if (loose > 0) folders.Add(new FolderUsage(T("Loose files"), root, loose) { HasInside = false });
         return new StorageScan(
             folders.OrderByDescending(folder => folder.Bytes).ToList(),
             largeFiles.OrderByDescending(file => file.Bytes).Take(MaximumLargeFiles).ToList())

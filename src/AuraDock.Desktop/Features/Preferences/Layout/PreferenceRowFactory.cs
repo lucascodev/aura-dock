@@ -35,7 +35,7 @@ internal static class PreferenceRowFactory
             if (view.Children.Count == 0)
             {
                 var card = new RowCard();
-                card.Children.Add(Spinner.CreateLine(rows.Waiting));
+                card.Children.Add(Spinner.CreateLine(rows.Waiting ?? T("Loading…")));
                 view.Children.Add(card);
             }
             IReadOnlyList<PreferenceRow> current = [];

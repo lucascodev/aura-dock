@@ -22,9 +22,9 @@ internal sealed class WidgetFactory(WidgetServices services)
 
     public static string GetName(WidgetKind kind) => kind switch
     {
-        WidgetKind.Calendar => "Calendário",
-        WidgetKind.Machine => "Uso do PC",
-        WidgetKind.Music => "Música",
-        _ => "Nota"
+        WidgetKind.Calendar => T("Calendar"),
+        WidgetKind.Machine => T("PC usage"),
+        WidgetKind.Music => T("Music"),
+        _ => T("Note")
     };
 }

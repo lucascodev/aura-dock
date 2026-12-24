@@ -38,7 +38,7 @@ public sealed class UpdateNotice(UpdateSearch search, IUpdateNoticeRepository re
         }
         catch (UpdateFailedException exception)
         {
-            log.Log($"Aviso de versão nova: {exception.InnerException?.Message ?? exception.Message}");
+            log.Log($"New version notice: {exception.InnerException?.Message ?? exception.Message}");
         }
     }
 

@@ -274,7 +274,7 @@ internal sealed class TerminalPane : DockPanel
         }
         catch (Exception exception) when (exception is Win32Exception or COMException or IOException)
         {
-            session.Emulator.Write($"\x1b[31mNão foi possível abrir {Profile.Name}.\x1b[0m\r\n{exception.Message}\r\n");
+            session.Emulator.Write(T($"\u001b[31m{Profile.Name} could not be opened.\u001b[0m\r\n{exception.Message}\r\n"));
             OnEnded(-1);
         }
         UpdateGit();
@@ -422,7 +422,7 @@ internal sealed class TerminalPane : DockPanel
     private bool ConfirmCommand()
     {
         if (!Settings.IsEnabled(TerminalPlugin.Danger) || session!.Tracker.ReadInput() is not { } input || DangerDetector.GetWarning(input.Text) is not { } warning) return true;
-        var isAccepted = Confirmation.Ask(Owner, $"{warning}\n\n{input.Text}\n\nExecutar mesmo assim?", "Comando perigoso", true);
+        var isAccepted = Confirmation.Ask(Owner, T($"{warning}\n\n{input.Text}\n\nRun it anyway?"), T("Dangerous command"), true);
         Focus();
         return isAccepted;
     }
@@ -430,7 +430,7 @@ internal sealed class TerminalPane : DockPanel
     private bool ConfirmPaste(string text)
     {
         var preview = text.Length > MaximumPastePreview ? text[..MaximumPastePreview] + "…" : text;
-        var isAccepted = Confirmation.Ask(Owner, $"Colar {text.Split('\n').Length} linhas? Cada uma pode ser executada assim que for colada.\n\n{preview}", "Colar no terminal");
+        var isAccepted = Confirmation.Ask(Owner, T($"Paste {text.Split('\n').Length} lines? Each one may run as soon as it is pasted.\n\n{preview}"), T("Paste in the terminal"));
         Focus();
         return isAccepted;
     }
@@ -442,7 +442,7 @@ internal sealed class TerminalPane : DockPanel
         if (Settings.IsEnabled(TerminalPlugin.Typos) && services.Typos.Correct(record, Profile) is { } correction) typo.Show(correction, AcceptCorrection);
         if (Settings.IsEnabled(TerminalPlugin.LongCommands) && record.Duration > LongCommand && Window.GetWindow(this) is { IsActive: false })
         {
-            actions.Notify(record.HasFailed ? "Comando terminou com erro" : "Comando terminou", $"{record.Text} ({TerminalStatusBar.Format(record.Duration.Value)})");
+            actions.Notify(record.HasFailed ? T("Command finished with an error") : T("Command finished"), $"{record.Text} ({TerminalStatusBar.Format(record.Duration.Value)})");
         }
         UpdateGit();
     }
@@ -568,15 +568,15 @@ internal sealed class TerminalPane : DockPanel
     private List<MenuEntry> CreateMenu()
     {
         var entries = new List<MenuEntry>();
-        if (!selection.IsEmpty) entries.Add(new MenuEntry("Copiar", Copy, "Ctrl+C"));
-        entries.Add(new MenuEntry("Colar", Paste, "Ctrl+V"));
-        entries.Add(new MenuEntry("Selecionar tudo", SelectAll));
+        if (!selection.IsEmpty) entries.Add(new MenuEntry(T("Copy"), Copy, "Ctrl+C"));
+        entries.Add(new MenuEntry(T("Paste"), Paste, "Ctrl+V"));
+        entries.Add(new MenuEntry(T("Select all"), SelectAll));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Buscar no texto", OpenFind, "Ctrl+Shift+F"));
-        if (Settings.IsEnabled(TerminalPlugin.HistorySearch) && session!.Tracker.IsEditing) entries.Add(new MenuEntry("Buscar no histórico", () => palette.Open(""), "Ctrl+R"));
+        entries.Add(new MenuEntry(T("Search the text"), OpenFind, "Ctrl+Shift+F"));
+        if (Settings.IsEnabled(TerminalPlugin.HistorySearch) && session!.Tracker.IsEditing) entries.Add(new MenuEntry(T("Search the history"), () => palette.Open(""), "Ctrl+R"));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Abrir pasta em Arquivos", OpenFolder));
-        entries.Add(new MenuEntry("Plugins e aparência…", actions.OpenSettings));
+        entries.Add(new MenuEntry(T("Open folder in Files"), OpenFolder));
+        entries.Add(new MenuEntry(T("Plugins and appearance…"), actions.OpenSettings));
         return entries;
     }
 
@@ -655,7 +655,7 @@ internal sealed class TerminalPane : DockPanel
             Ended?.Invoke();
             return;
         }
-        session!.Emulator.Write($"\r\n\x1b[90m{Profile.Name} terminou com o código {code}. Enter fecha a aba.\x1b[0m\r\n");
+        session!.Emulator.Write(T($"\r\n\u001b[90m{Profile.Name} ended with code {code}. Enter closes the tab.\u001b[0m\r\n"));
         Render();
     }
 

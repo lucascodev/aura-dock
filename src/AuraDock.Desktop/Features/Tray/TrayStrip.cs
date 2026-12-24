@@ -37,7 +37,7 @@ internal sealed class TrayStrip : StackPanel
         var image = new Image { Width = IconSize, Height = IconSize, Source = ToImage(icon.Image!), VerticalAlignment = VerticalAlignment.Center };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
         var name = icon.ToolTip.Length > 0 ? icon.ToolTip : icon.ProcessName;
-        var item = new Border { Style = itemStyle, Padding = new Thickness(5, 0, 5, 0), Child = image, ToolTip = $"{name}\nCtrl+clique para esconder" };
+        var item = new Border { Style = itemStyle, Padding = new Thickness(5, 0, 5, 0), Child = image, ToolTip = T($"{name}\nCtrl+click to hide") };
         item.MouseLeftButtonDown += (_, arguments) => OnPressed(icon, arguments);
         item.MouseLeftButtonUp += (_, _) => OnReleased(icon);
         item.MouseRightButtonUp += (_, _) => Clicked?.Invoke(icon, TrayClick.Right);

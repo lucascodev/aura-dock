@@ -47,7 +47,7 @@ public sealed class ScreenColorEffect(Action<string> log) : IScreenColorEffect, 
             isActive = isActive || Magnification.MagInitialize();
             var effect = new ColorEffect { Matrix = matrix };
             var isApplied = isActive && Magnification.MagSetFullscreenColorEffect(ref effect);
-            if (!isApplied) log($"Cores da tela: o Windows recusou a mudança, código {Marshal.GetLastPInvokeError()}");
+            if (!isApplied) log($"Screen colors: Windows refused the change, code {Marshal.GetLastPInvokeError()}");
             result.SetResult(isApplied);
         }
         if (isActive) Magnification.MagUninitialize();

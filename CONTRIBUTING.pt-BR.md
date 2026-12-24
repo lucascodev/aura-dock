@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\test.ps1
 
 ## Regras do código
 
-1. Nomes e comentários em inglês. Textos que aparecem na tela em português do Brasil.
+1. Nomes, comentários e textos da tela em inglês. Cada texto vai dentro de `T("…")`, e o português dele no `pt-BR.json`. Veja [Textos da tela](docs/pt-BR/development.md#textos-da-tela).
 2. Um tipo por arquivo, e o namespace é o caminho da pasta.
 3. As telas não usam `AuraDock.Infrastructure`. A compilação falha se usarem.
 4. Comentário explica o porquê, nunca o quê.

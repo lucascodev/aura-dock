@@ -18,7 +18,7 @@ internal sealed class FilesCommands(Window window, FilesViewModel viewModel, Fil
 
     public void ConnectToServer()
     {
-        var dialog = new TextPromptWindow("Conectar a servidor", @"\\", theme, @"\\servidor\pasta") { Owner = window };
+        var dialog = new TextPromptWindow(T("Connect to server"), @"\\", theme, T("\\\\server\\folder")) { Owner = window };
         if (dialog.ShowDialog() != true) return;
         var address = LocationPath.Normalize(dialog.Value);
         GoTo(address.StartsWith(@"\\", StringComparison.Ordinal) ? address : $@"\\{address}");

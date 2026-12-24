@@ -369,7 +369,7 @@ internal sealed class ShellController : IDisposable
         }
         var thickness = ToPixels(DockPlacement.GetReservedThickness(theme.Dock), snapping.Scale);
         clearDockSide.Execute(getSnapshot.Execute(entries).OpenWindows, theme.Dock.Position, thickness, SystemParameters.PrimaryScreenWidth * snapping.Scale, SystemParameters.PrimaryScreenHeight * snapping.Scale);
-        log.Log($"Espaço do dock: {theme.Dock.Position}, {thickness} px pedidos, área livre {freeArea}, {(isHonored ? "certo" : "o Windows não atendeu")} após {renewals} novas tentativas");
+        log.Log($"Space of the dock: {theme.Dock.Position}, {thickness} px requested, free area {freeArea}, {(isHonored ? "right" : "Windows did not comply")} after {renewals} more attempts");
     }
 
     private void PaintGlass()
@@ -394,14 +394,14 @@ internal sealed class ShellController : IDisposable
 
         var visibility = snapshot.IsFullscreen ? Visibility.Hidden : Visibility.Visible;
         if (!dock.IsLoaded || dock.Visibility == visibility) return;
-        if (snapshot.IsFullscreen) log.Log($"Dock escondido: {snapshot.ActiveWindow?.ProcessName} em tela cheia");
+        if (snapshot.IsFullscreen) log.Log($"Dock hidden: {snapshot.ActiveWindow?.ProcessName} in full screen");
         dock.Visibility = visibility;
         topBar.Visibility = visibility;
     }
 
     private void ReleaseStuckWindows(IReadOnlyList<AppWindow> windows)
     {
-        foreach (var window in pinning.ReleaseStuck(windows, theme.Header.UnpinnedApps)) log.Log($"{window.ProcessName} estava preso na frente e foi solto");
+        foreach (var window in pinning.ReleaseStuck(windows, theme.Header.UnpinnedApps)) log.Log($"{window.ProcessName} was stuck on top and was released");
     }
 
     private void OnSecond()
@@ -476,7 +476,7 @@ internal sealed class ShellController : IDisposable
         }
         catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
         {
-            log.Log($"Falha ao abrir {entry.Name}: {exception.Message}");
+            log.Log($"Failed to open {entry.Name}: {exception.Message}");
         }
     }
 

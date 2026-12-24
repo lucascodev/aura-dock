@@ -25,6 +25,6 @@ internal static class ShellFileOperation
             Flags = flags
         };
         var result = Shell32.SHFileOperationW(ref operation);
-        if (result is not 0 and not Cancelled && !operation.WasAborted) throw new IOException("O Windows não concluiu a operação. Um dos itens pode estar em uso ou protegido.");
+        if (result is not 0 and not Cancelled && !operation.WasAborted) throw new IOException(T("Windows did not finish the operation. One of the items may be in use or protected."));
     }
 }

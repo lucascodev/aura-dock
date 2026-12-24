@@ -13,10 +13,10 @@ internal sealed class ConnectionRows(ConnectionServices services, Action<string>
 {
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new HeadingRow("Redes Wi-Fi"),
-        new LiveRows("Redes Wi-Fi", ReadWirelessAsync, "", "Procurando redes…"),
-        new HeadingRow("Aparelhos Bluetooth"),
-        new ViewRow("Aparelhos Bluetooth", () => new BluetoothView(services.Bluetooth, services.Radios, theme, owner)),
+        new HeadingRow(T("Wi-Fi networks")),
+        new LiveRows(T("Wi-Fi networks"), ReadWirelessAsync, "", T("Looking for networks…")),
+        new HeadingRow(T("Bluetooth devices")),
+        new ViewRow(T("Bluetooth devices"), () => new BluetoothView(services.Bluetooth, services.Radios, theme, owner)),
         new HeadingRow("VPN"),
         new LiveRows("VPN", ReadVpnAsync),
         new HeadingRow("Proxy"),
@@ -26,24 +26,24 @@ internal sealed class ConnectionRows(ConnectionServices services, Action<string>
     private async Task<IReadOnlyList<PreferenceRow>> ReadWirelessAsync(Action refresh)
     {
         var scan = await services.Wireless.ScanAsync();
-        if (scan.Access == WirelessAccess.NoAdapter) return [new InformationRow("Este PC não tem um adaptador Wi-Fi ligado", "")];
-        if (scan.Access == WirelessAccess.Denied) return [new ActionRow("O Windows não liberou a lista de redes", "Windows ↗", () => Open("privacy-location"), "Permita a localização: o Windows trata as redes por perto como parte dela.")];
+        if (scan.Access == WirelessAccess.NoAdapter) return [new InformationRow(T("This PC has no Wi-Fi adapter turned on"), "")];
+        if (scan.Access == WirelessAccess.Denied) return [new ActionRow(T("Windows did not allow the list of networks"), "Windows ↗", () => Open("privacy-location"), T("Allow location: Windows treats the networks nearby as part of it."))];
         var rows = scan.Networks.Select(network => (PreferenceRow)CreateNetwork(network, refresh)).ToList();
-        rows.Add(new ActionRow("Lista de redes", "Atualizar", () => RowActions.Run(refresh)));
+        rows.Add(new ActionRow(T("List of networks"), T("Refresh"), () => RowActions.Run(refresh)));
         return rows;
     }
 
     private ActionRow CreateNetwork(WirelessNetwork network, Action refresh)
     {
-        string[] strengths = ["muito fraco", "fraco", "médio", "bom", "ótimo"];
-        var note = $"Sinal {strengths[Math.Clamp(network.Bars, 0, 4)]}{(network.IsProtected ? ", com senha" : ", aberta")}";
+        string[] strengths = [T("very weak"), T("weak"), T("medium"), T("good"), T("excellent")];
+        var note = T($"Signal {strengths[Math.Clamp(network.Bars, 0, 4)]}{(network.IsProtected ? T(", with password") : T(", open"))}");
         return network.IsConnected
-            ? new ActionRow(network.Name, "Desconectar", async () =>
+            ? new ActionRow(network.Name, T("Disconnect"), async () =>
             {
                 await services.Wireless.DisconnectAsync();
                 refresh();
-            }, $"Conectada. {note}")
-            : new ActionRow(network.Name, "Conectar", () => ConnectAsync(network.Name, refresh), note);
+            }, T($"Connected. {note}"))
+            : new ActionRow(network.Name, T("Connect"), () => ConnectAsync(network.Name, refresh), note);
     }
 
     private async Task ConnectAsync(string name, Action refresh)
@@ -51,24 +51,24 @@ internal sealed class ConnectionRows(ConnectionServices services, Action<string>
         var result = await services.Wireless.ConnectAsync(name, null);
         while (result == WirelessResult.NeedsPassword)
         {
-            var prompt = new PasswordPromptWindow("Senha do Wi-Fi", $"Digite a senha da rede {name}.", theme) { Owner = owner };
+            var prompt = new PasswordPromptWindow(T("Wi-Fi password"), T($"Type the password of the network {name}."), theme) { Owner = owner };
             if (prompt.ShowDialog() != true) return;
             result = await services.Wireless.ConnectAsync(name, prompt.Value);
         }
-        if (result == WirelessResult.Failed) throw new InvalidOperationException($"Não foi possível conectar à rede {name}.");
+        if (result == WirelessResult.Failed) throw new InvalidOperationException(T($"Could not connect to the network {name}."));
         refresh();
     }
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadVpnAsync(Action refresh)
     {
         var connections = await Task.Run(services.Vpn.GetAll);
-        var rows = connections.Select(connection => (PreferenceRow)new ActionRow(connection.Name, connection.IsConnected ? "Desconectar" : "Conectar", async () =>
+        var rows = connections.Select(connection => (PreferenceRow)new ActionRow(connection.Name, connection.IsConnected ? T("Disconnect") : T("Connect"), async () =>
         {
             if (connection.IsConnected) await services.Vpn.DisconnectAsync(connection.Name);
             else await services.Vpn.ConnectAsync(connection.Name);
             refresh();
-        }, connection.IsConnected ? "Conectada" : "Usuário e senha são pedidos pela janela do Windows.")).ToList();
-        rows.Add(new ActionRow(connections.Count == 0 ? "Nenhuma VPN cadastrada" : "Cadastrar outra VPN", "Windows ↗", () => Open("network-vpn")));
+        }, connection.IsConnected ? T("Connected", "feminine") : T("The user name and password are asked for in the window of Windows."))).ToList();
+        rows.Add(new ActionRow(connections.Count == 0 ? T("No VPN added") : T("Add another VPN"), "Windows ↗", () => Open("network-vpn")));
         return rows;
     }
 
@@ -77,9 +77,9 @@ internal sealed class ConnectionRows(ConnectionServices services, Action<string>
         var current = await Task.Run(services.Proxy.Read);
         return
         [
-            SwitchRow.Create("Usar um proxy", () => services.Proxy.Read().IsEnabled, value => services.Proxy.Write(services.Proxy.Read() with { IsEnabled = value })),
-            new ActionRow("Endereço e porta", "Alterar", () => EditProxyAsync("Endereço do proxy", current.Address, "servidor:porta", value => current with { Address = value }, refresh), current.Address.Length > 0 ? current.Address : "Não definido"),
-            new ActionRow("Endereços sem proxy", "Alterar", () => EditProxyAsync("Endereços sem proxy", current.Exceptions, "localhost;*.empresa.local;<local>", value => current with { Exceptions = value }, refresh), current.Exceptions.Length > 0 ? current.Exceptions : "Nenhum")
+            SwitchRow.Create(T("Use a proxy"), () => services.Proxy.Read().IsEnabled, value => services.Proxy.Write(services.Proxy.Read() with { IsEnabled = value })),
+            new ActionRow(T("Address and port"), T("Change"), () => EditProxyAsync(T("Proxy address"), current.Address, "servidor:porta", value => current with { Address = value }, refresh), current.Address.Length > 0 ? current.Address : T("Not set")),
+            new ActionRow(T("Addresses without proxy"), T("Change"), () => EditProxyAsync(T("Addresses without proxy"), current.Exceptions, "localhost;*.empresa.local;<local>", value => current with { Exceptions = value }, refresh), current.Exceptions.Length > 0 ? current.Exceptions : T("None"))
         ];
     }
 

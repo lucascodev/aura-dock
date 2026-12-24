@@ -6,8 +6,8 @@ namespace AuraDock.Desktop.Common.Dialogs;
 // Null, or an empty list, when the person gives up.
 internal static class FilePicker
 {
-    private const string Images = "Imagens|*.jpg;*.jpeg;*.png;*.bmp";
-    private const string Programs = "Programas (*.exe)|*.exe";
+    private static string Images => T("Pictures|*.jpg;*.jpeg;*.png;*.bmp");
+    private static string Programs => T("Programs (*.exe)|*.exe");
 
     public static string? ChooseImage(Window? owner, string title) => ChooseFile(owner, title, Images);
 

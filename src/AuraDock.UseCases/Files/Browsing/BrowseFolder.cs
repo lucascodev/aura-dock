@@ -15,22 +15,22 @@ public sealed class BrowseFolder(IFileSystem files)
         {
             var items = FileSorter.Sort(files.List(path, includeHidden), FileSort.Name);
             var isEmptyNetwork = path == LocationPath.Network && items.Count == 0;
-            return new FolderContent(items, isEmptyNetwork ? "Nenhum computador encontrado na rede.\nUse Conectar a servidor, no botão de rede acima, ou ative a descoberta de rede no Windows." : null);
+            return new FolderContent(items, isEmptyNetwork ? T("No computer found on the network.\nUse Connect to server, in the network button above, or turn on network discovery in Windows.") : null);
         }
         catch (UnauthorizedAccessException)
         {
             return LocationPath.IsRemote(path)
-                ? new FolderContent([], "Este local pede usuário e senha.", true)
-                : new FolderContent([], "Você não tem permissão para abrir esta pasta.");
+                ? new FolderContent([], T("This location asks for a user name and password."), true)
+                : new FolderContent([], T("You do not have permission to open this folder."));
         }
         catch (IOException)
         {
             var isRemote = LocationPath.IsRemote(path);
-            return new FolderContent([], isRemote ? "Não foi possível acessar este local da rede." : "Não foi possível abrir esta pasta. Ela pode ter sido movida ou apagada.", isRemote);
+            return new FolderContent([], isRemote ? T("This network location could not be reached.") : T("This folder could not be opened. It may have been moved or deleted."), isRemote);
         }
         catch (Exception exception) when (exception is ExternalException or ArgumentException or NotSupportedException or SecurityException or InvalidOperationException)
         {
-            return new FolderContent([], "O Windows não conseguiu listar este local.");
+            return new FolderContent([], T("Windows could not list this location."));
         }
     }
 }

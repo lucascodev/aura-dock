@@ -14,6 +14,8 @@
 
 Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
 
+> A interface e os documentos estão em português do Brasil e em inglês. O Aura Dock abre no idioma do Windows, e você pode escolher o outro nas configurações.
+
 ## O que tem
 
 - **Dock e barra superior** com menus dos apps, ícones da bandeja, ajustes rápidos, calendário e notificações

@@ -31,7 +31,7 @@ public sealed class QuietMode(Action<string> log) : IQuietMode
         // Called by a timer, where any failure left alone would close the app.
         catch (Exception exception)
         {
-            log($"Não perturbe: o Windows não respondeu, 0x{exception.HResult:X8}");
+            log($"Do Not Disturb: Windows did not answer, 0x{exception.HResult:X8}");
             return false;
         }
         finally

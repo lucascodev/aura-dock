@@ -8,6 +8,7 @@ using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Desktop.Features.Panels.QuickSettings;
+using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Desktop.Features.Preferences;
 using AuraDock.Desktop.Features.Terminal;
 using AuraDock.Desktop.Features.ThemeEditing;
@@ -25,6 +26,7 @@ using AuraDock.Infrastructure.Docking;
 using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Details;
 using AuraDock.Infrastructure.Icons;
+using AuraDock.Infrastructure.Languages;
 using AuraDock.Infrastructure.Launcher;
 using AuraDock.Infrastructure.Media;
 using AuraDock.Infrastructure.Notifications;
@@ -67,9 +69,9 @@ internal sealed class CompositionRoot : IDisposable
     private readonly NativeSnapBar nativeSnapBar;
     private readonly BackgroundServices background;
 
-    public CompositionRoot()
+    public CompositionRoot(ConfigurationFolder folder, LanguageServices language)
     {
-        Folder = new ConfigurationFolder(AppContext.BaseDirectory);
+        Folder = folder;
         Taskbar = new Taskbar(Folder);
         configurationWatcher = new ConfigurationWatcher(Folder);
 
@@ -90,7 +92,7 @@ internal sealed class CompositionRoot : IDisposable
         var iconLoader = new IconLoader(artworks);
         var themes = new JsonThemeRepository(Folder);
         var styles = new StyleSwitcher(new JsonStyleRepository(Folder));
-        var dockEntries = new JsonDockEntryRepository(Folder, startApps);
+        var dockEntries = new JsonDockEntryRepository(Folder, startApps, new OwnEntryNames(new LanguageCatalog()));
         var library = new LauncherLibrary(new AppsWithOwn(startApps), new JsonLauncherStateRepository(Folder));
         var pin = new PinToDock(dockEntries, startApps);
         var wallpapers = new WallpaperRotation(new WallpaperLibrary(Folder), core.Wallpaper, new JsonWallpaperSettingsRepository(Folder), TimeProvider.System);
@@ -101,7 +103,7 @@ internal sealed class CompositionRoot : IDisposable
             new KnownCommands(new ProgramCatalog()),
             new GitStatusReader(),
             TimeProvider.System);
-        var preferences = PreferencesModule.Create(core, background, terminalServices, wallpapers);
+        var preferences = PreferencesModule.Create(core, background, terminalServices, wallpapers, language);
         var systemWindows = new SystemWindows(new ProcessCatalog(windows, core.Titles), CoreServices.CreateLoadSources(), core.Machine, system, trash, iconLoader, preferences);
         var windowMotion = new WindowMotionController(windows, new WindowCommands(), previews, core.Thumbnails, new ScreenPictures(), new NativeMinimizeAnimation());
         var pinning = new WindowPinning(new WindowLayers());

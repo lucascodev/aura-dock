@@ -18,7 +18,7 @@ public sealed class NetworkRateSource : INetworkRateSource
             .Where(candidate => candidate.GetIPProperties().GatewayAddresses.Count > 0)
             .OrderByDescending(candidate => candidate.GetIPStatistics().BytesReceived)
             .FirstOrDefault();
-        if (adapter is null) return new NetworkRate("Sem conexão", 0, 0);
+        if (adapter is null) return new NetworkRate(T("No connection"), 0, 0);
 
         var statistics = adapter.GetIPStatistics();
         var now = Stopwatch.GetTimestamp();

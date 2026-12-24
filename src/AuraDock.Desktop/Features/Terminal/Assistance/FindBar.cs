@@ -7,7 +7,7 @@ namespace AuraDock.Desktop.Features.Terminal.Assistance;
 
 internal sealed class FindBar : Border
 {
-    private readonly TextBox query = new TextBox { Width = 220, ToolTip = "Enter busca para cima, Shift + Enter para baixo" }.WithPlaceholder("Buscar no terminal");
+    private readonly TextBox query = new TextBox { Width = 220, ToolTip = T("Enter searches up, Shift + Enter searches down") }.WithPlaceholder(T("Search in the terminal"));
 
     public FindBar()
     {

@@ -5,6 +5,7 @@ using System.Windows.Media;
 using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Popups;
 using AuraDock.Domain.Calendars;
+using AuraDock.Domain.Common.Languages;
 using AuraDock.Domain.Theming.Panels;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Formatting;
@@ -64,21 +65,21 @@ internal sealed class CalendarView : StackPanel
 
     private void Render()
     {
-        title.Text = month.ToString("MMMM 'de' yyyy", Cultures.Brazilian);
+        title.Text = month.ToString(T("MMMM yyyy"), Translator.Culture);
         grid.Children.Clear();
         var firstDay = RegionalDisplay.Current.FirstDay;
-        var names = Cultures.Brazilian.DateTimeFormat.AbbreviatedDayNames;
+        var names = Translator.Culture.DateTimeFormat.AbbreviatedDayNames;
         for (var index = 0; index < names.Length; index++)
         {
             var name = names[((int)firstDay + index) % names.Length];
-            grid.Children.Add(CreateCell(name[..1].ToUpper(Cultures.Brazilian), FontWeights.Bold));
+            grid.Children.Add(CreateCell(name[..1].ToUpper(Translator.Culture), FontWeights.Bold));
         }
 
         var today = DateOnly.FromDateTime(DateTime.Today);
         foreach (var day in CalendarMonth.GetDays(month, firstDay))
         {
             var isToday = day.Date == today;
-            var cell = CreateCell(day.Date.Day.ToString(Cultures.Brazilian), isToday ? FontWeights.Bold : FontWeights.Normal);
+            var cell = CreateCell(day.Date.Day.ToString(Translator.Culture), isToday ? FontWeights.Bold : FontWeights.Normal);
             cell.Opacity = day.IsInMonth ? 1 : 0.4;
             if (isToday) cell.Background = brushes.Accent;
             grid.Children.Add(cell);

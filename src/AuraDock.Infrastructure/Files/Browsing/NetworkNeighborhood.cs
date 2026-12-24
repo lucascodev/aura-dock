@@ -82,7 +82,7 @@ public sealed class NetworkNeighborhood : INetworkConnections
         foreach (var item in folder.Items())
         {
             string? path = item.Path;
-            if (path is not null && path.StartsWith(@"\\", StringComparison.Ordinal)) computers.Add(FileItem.ForLocation((string)item.Name, path, ItemKind.Server, "Computador"));
+            if (path is not null && path.StartsWith(@"\\", StringComparison.Ordinal)) computers.Add(FileItem.ForLocation((string)item.Name, path, ItemKind.Server, T("Computer")));
         }
         return computers;
     }

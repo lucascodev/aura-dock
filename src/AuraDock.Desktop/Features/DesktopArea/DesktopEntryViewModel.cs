@@ -19,7 +19,7 @@ internal sealed class DesktopEntryViewModel(DesktopGroup group, IReadOnlyList<Fi
     public FileItemViewModel? Middle => IsStack && Files.Count > 1 ? Files[1] : null;
     public FileItemViewModel? Back => IsStack && Files.Count > 2 ? Files[2] : null;
     public string Label => IsStack ? $"{group.Name} ({Files.Count})" : Files[0].Name;
-    public string ToolTip => IsStack ? (IsExpanded ? "Clique para fechar a pilha" : "Clique para abrir a pilha") : Files[0].Name;
+    public string ToolTip => IsStack ? (IsExpanded ? T("Click to close the stack") : T("Click to open the stack")) : Files[0].Name;
     public double IconSize { get; } = iconSize;
     public double LabelHeight { get; } = labelHeight;
     public double CellWidth => grid.CellWidth;

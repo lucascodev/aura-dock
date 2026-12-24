@@ -9,9 +9,9 @@ public sealed record ComputerName(string Current, string Pending)
 
     public static string? FindProblem(string name)
     {
-        if (name.Length is 0 or > MaximumLength) return $"O nome precisa ter de 1 a {MaximumLength} caracteres.";
-        if (!name.All(character => char.IsAsciiLetterOrDigit(character) || character == '-')) return "Use só letras sem acento, números e hífen.";
-        if (name.StartsWith('-') || name.EndsWith('-')) return "O nome não pode começar nem terminar com hífen.";
-        return name.All(char.IsAsciiDigit) ? "O nome precisa ter pelo menos uma letra." : null;
+        if (name.Length is 0 or > MaximumLength) return T($"The name must have 1 to {MaximumLength} characters.");
+        if (!name.All(character => char.IsAsciiLetterOrDigit(character) || character == '-')) return T("Use only letters without accents, numbers and hyphens.");
+        if (name.StartsWith('-') || name.EndsWith('-')) return T("The name cannot start or end with a hyphen.");
+        return name.All(char.IsAsciiDigit) ? T("The name must have at least one letter.") : null;
     }
 }

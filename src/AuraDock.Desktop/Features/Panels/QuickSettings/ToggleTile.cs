@@ -36,7 +36,7 @@ internal sealed class ToggleTile : Border
         button = new HoverButton(layout, brushes.Fill, brushes.FillHover, cornerRadius, toggle);
         Child = button;
         Margin = new Thickness(4);
-        ToolTip = "Botão direito abre as configurações";
+        ToolTip = T("Right-click opens the settings");
         MouseRightButtonUp += (_, arguments) =>
         {
             arguments.Handled = true;

@@ -16,7 +16,7 @@ internal sealed class PasswordPromptWindow : PromptWindow
         input.SetResourceReference(PasswordBox.CaretBrushProperty, "Ink");
         var field = new Border { Child = input, CornerRadius = new CornerRadius(8), Height = 32, Padding = new Thickness(9, 0, 9, 0) };
         field.SetResourceReference(BackgroundProperty, "Fill");
-        SetContent("Conectar", new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new Thickness(0, 0, 0, 10) }, field);
+        SetContent(T("Connect"), new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new Thickness(0, 0, 0, 10) }, field);
         Loaded += (_, _) => input.Focus();
     }
 

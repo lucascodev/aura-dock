@@ -25,10 +25,10 @@ internal sealed class DockAppsView : Grid
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var installed = CreateColumn("Apps instalados", new InstalledAppsList(editor, loader));
+        var installed = CreateColumn(T("Installed apps"), new InstalledAppsList(editor, loader));
         installed.Margin = new Thickness(24, 0, 0, 0);
         SetColumn(installed, 1);
-        Children.Add(CreateColumn("No dock: arraste para mudar a ordem. Salva sozinho.", items, details, extras));
+        Children.Add(CreateColumn(T("In the dock: drag to change the order. Saved automatically."), items, details, extras));
         Children.Add(installed);
 
         items.SelectionChanged += (_, _) => details.Show(items.SelectedIndex);
@@ -61,13 +61,13 @@ internal sealed class DockAppsView : Grid
     private void RenderExtras()
     {
         extras.Children.Clear();
-        extras.Children.Add(PillButton.Create("Programa (.exe)…", ChooseExecutable));
-        extras.Children.Add(PillButton.Create("Separador", editor.AddSeparator));
+        extras.Children.Add(PillButton.Create(T("Program (.exe)…"), ChooseExecutable));
+        extras.Children.Add(PillButton.Create(T("Separator"), editor.AddSeparator));
         AddSpecial(DockEntryKind.StartMenu, "Apps");
-        AddSpecial(DockEntryKind.Files, "Arquivos");
+        AddSpecial(DockEntryKind.Files, T("Files"));
         AddSpecial(DockEntryKind.Terminal, "Terminal");
-        AddSpecial(DockEntryKind.Settings, "Configurações");
-        AddSpecial(DockEntryKind.RecycleBin, "Lixeira");
+        AddSpecial(DockEntryKind.Settings, T("Settings"));
+        AddSpecial(DockEntryKind.RecycleBin, T("Trash"));
     }
 
     private void AddSpecial(DockEntryKind kind, string name)
@@ -77,6 +77,6 @@ internal sealed class DockAppsView : Grid
 
     private void ChooseExecutable()
     {
-        if (FilePicker.ChooseProgram(Window.GetWindow(this), "Escolher programa") is { } program) editor.AddExecutable(program);
+        if (FilePicker.ChooseProgram(Window.GetWindow(this), T("Choose program")) is { } program) editor.AddExecutable(program);
     }
 }

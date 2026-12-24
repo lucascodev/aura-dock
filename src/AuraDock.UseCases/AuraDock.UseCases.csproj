@@ -3,6 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="AuraDock.Domain.Common.Languages.Translator" Static="true" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AuraDock.Domain\AuraDock.Domain.csproj" />
   </ItemGroup>
 </Project>

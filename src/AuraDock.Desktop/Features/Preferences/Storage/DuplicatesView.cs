@@ -24,22 +24,22 @@ internal sealed class DuplicatesView : StackPanel
         this.navigation = navigation;
         this.owner = owner;
         Children.Add(card);
-        ShowStart("Compara o conteúdo de arquivos com mais de 5 MB, mesmo com nomes diferentes.");
+        ShowStart(T("Compares the content of files larger than 5 MB, even with different names."));
         Unloaded += (_, _) => searching?.Cancel();
     }
 
     private void ShowStart(string note)
     {
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, -6) };
-        buttons.Children.Add(PillButton.Create("Procurar na minha pasta", () => _ = SearchAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), true));
-        buttons.Children.Add(PillButton.Create("Escolher pasta", ChooseFolder));
+        buttons.Children.Add(PillButton.Create(T("Search my folder"), () => _ = SearchAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), true));
+        buttons.Children.Add(PillButton.Create(T("Choose folder"), ChooseFolder));
         card.Children.Clear();
-        card.Children.Add(SettingRow.Create("Arquivos repetidos", note, null, buttons));
+        card.Children.Add(SettingRow.Create(T("Duplicate files"), note, null, buttons));
     }
 
     private void ChooseFolder()
     {
-        if (FilePicker.ChooseFolder(owner, "Onde procurar repetidos") is { } folder) _ = SearchAsync(folder);
+        if (FilePicker.ChooseFolder(owner, T("Where to look for duplicates")) is { } folder) _ = SearchAsync(folder);
     }
 
     private async Task SearchAsync(string root)
@@ -47,7 +47,7 @@ internal sealed class DuplicatesView : StackPanel
         searching?.Cancel();
         var current = searching = new CancellationTokenSource();
         card.Children.Clear();
-        card.Children.Add(Spinner.CreateLine("Comparando arquivos… Pode levar alguns minutos."));
+        card.Children.Add(Spinner.CreateLine(T("Comparing files… It may take a few minutes.")));
         try
         {
             if (!await PreferenceGuard.TryAsync(async () => groups = await services.Duplicates.FindAsync(root, current.Token), this)) groups = [];
@@ -63,11 +63,11 @@ internal sealed class DuplicatesView : StackPanel
     {
         if (groups.Count == 0)
         {
-            ShowStart("Nenhum arquivo repetido.");
+            ShowStart(T("No duplicate files."));
             return;
         }
         card.Children.Clear();
-        card.Children.Add(SettingRow.Create($"{FileSizeFormatter.Format(groups.Sum(group => group.WastedBytes))} em cópias", "O primeiro de cada grupo é o mais antigo. A lixeira move a cópia para a Lixeira do Windows.", StorageParts.CreatePill("Fechar", () => ShowStart("")), null));
+        card.Children.Add(SettingRow.Create(T($"{FileSizeFormatter.Format(groups.Sum(group => group.WastedBytes))} in copies"), T("The first of each group is the oldest. The trash can moves the copy to the Windows Recycle Bin."), StorageParts.CreatePill(T("Close"), () => ShowStart("")), null));
         foreach (var group in groups) card.Children.Add(CreateGroup(group));
     }
 
@@ -75,23 +75,23 @@ internal sealed class DuplicatesView : StackPanel
     {
         var files = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
         foreach (var file in group.Files) files.Children.Add(CreateFile(group, file, file == group.Files[0]));
-        return SettingRow.Create(group.Files[0].Name, $"{group.Files.Count} iguais, {FileSizeFormatter.Format(group.Bytes)} cada", null, files);
+        return SettingRow.Create(group.Files[0].Name, T($"{group.Files.Count} identical, {FileSizeFormatter.Format(group.Bytes)} each"), null, files);
     }
 
     private DockPanel CreateFile(DuplicateGroup group, LargeFile file, bool isOriginal)
     {
         var folder = Path.GetDirectoryName(file.Path) ?? file.Path;
-        var show = StorageParts.CreateTool("\uE838", "Mostrar em Arquivos", () => navigation.OpenFolder(folder));
+        var show = StorageParts.CreateTool("\uE838", T("Show in Files"), () => navigation.OpenFolder(folder));
         var actions = isOriginal
             ? StorageParts.CreateSide(show)
-            : StorageParts.CreateSide(show, StorageParts.CreateTool("\uE74D", "Mover esta cópia para a Lixeira", () => _ = DiscardAsync(group, file)));
+            : StorageParts.CreateSide(show, StorageParts.CreateTool("\uE74D", T("Move this copy to the Trash"), () => _ = DiscardAsync(group, file)));
         DockPanel.SetDock(actions, System.Windows.Controls.Dock.Right);
         var line = new DockPanel();
         line.Children.Add(actions);
         line.Children.Add(new TextBlock
         {
-            Text = $"{(isOriginal ? "Mais antigo: " : "")}{file.Path}",
-            ToolTip = $"{file.Path}\nModificado em {RegionalDisplay.Current.FormatMoment(file.ModifiedAt)}",
+            Text = $"{(isOriginal ? T("Oldest: ") : "")}{file.Path}",
+            ToolTip = T($"{file.Path}\nModified on {RegionalDisplay.Current.FormatMoment(file.ModifiedAt)}"),
             FontSize = 12,
             Opacity = 0.75,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -104,7 +104,7 @@ internal sealed class DuplicatesView : StackPanel
     {
         if (!File.Exists(group.Files[0].Path))
         {
-            MessageBox.Show(owner, "O arquivo mais antigo não está mais no lugar. Procure de novo antes de remover cópias.", "Arquivos repetidos");
+            MessageBox.Show(owner, T("The oldest file is no longer in its place. Search again before removing copies."), T("Duplicate files"));
             return;
         }
         if (!await PreferenceGuard.TryAsync(() => Task.Run(() => services.Trash.MoveToTrash(file.Path)), this)) return;

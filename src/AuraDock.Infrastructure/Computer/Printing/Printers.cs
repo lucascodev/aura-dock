@@ -31,7 +31,7 @@ public sealed class Printers : IPrinters
 
     public IReadOnlyList<PrintJob> GetJobs(string printer) => Use(printer, handle => ReadAll<PrintJobInfo>((nint buffer, uint length, out uint needed, out uint count) =>
             WinSpool.EnumJobsW(handle, 0, MaximumJobs, JobLevel, buffer, length, out needed, out count))
-        .Select(job => new PrintJob((int)job.Id, job.Document ?? "Documento", job.User ?? "", (int)job.TotalPages))
+        .Select(job => new PrintJob((int)job.Id, job.Document ?? T("Document"), job.User ?? "", (int)job.TotalPages))
         .ToList());
 
     public void SetDefault(string printer)
@@ -92,7 +92,7 @@ public sealed class Printers : IPrinters
     private static void RunPrinterTool(string action, string printer)
     {
         // A printer shared by another computer chooses its own name.
-        if (printer.Contains('"')) throw new InvalidOperationException("O nome desta impressora tem aspas. Use as configurações do Windows.");
+        if (printer.Contains('"')) throw new InvalidOperationException(T("The name of this printer has quotation marks. Use the Windows settings."));
         var arguments = $"printui.dll,PrintUIEntry {action} /n \"{printer}\"";
         SystemProgram.Open("rundll32.exe", arguments);
     }

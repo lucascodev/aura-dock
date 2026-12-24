@@ -14,30 +14,30 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
 
     public IReadOnlyList<MenuEntry> CreateForStack(DesktopEntryViewModel stack) =>
     [
-        new(stack.IsExpanded ? "Fechar pilha" : "Abrir pilha", () => viewModel.ToggleStack(stack)),
-        new("Desligar pilhas", ToggleStacks)
+        new(stack.IsExpanded ? T("Close stack") : T("Open stack"), () => viewModel.ToggleStack(stack)),
+        new(T("Turn off stacks"), ToggleStacks)
     ];
 
     public IReadOnlyList<MenuEntry> CreateForDesktop(Action showOrders, Action showWidgets)
     {
         var entries = new List<MenuEntry>
         {
-            new("Nova pasta", commands.CreateFolder, "Ctrl+Shift+N"),
-            new("Novo arquivo de texto", commands.CreateTextFile)
+            new(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"),
+            new(T("New text file"), commands.CreateTextFile)
         };
-        if (FileClipboard.HasFiles) entries.Add(new MenuEntry("Colar", commands.Paste, "Ctrl+V"));
+        if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
         entries.Add(MenuEntry.Separator);
-        if (viewModel.Settings.ShowWidgets) entries.Add(new MenuEntry("Adicionar widget…", showWidgets));
-        entries.Add(new MenuEntry("Usar pilhas", ToggleStacks, viewModel.Settings.UseStacks ? "Ativo" : ""));
-        entries.Add(new MenuEntry("Organizar por…", showOrders, GetOrderName(viewModel.Settings.Order)));
+        if (viewModel.Settings.ShowWidgets) entries.Add(new MenuEntry(T("Add widget…"), showWidgets));
+        entries.Add(new MenuEntry(T("Use stacks"), ToggleStacks, viewModel.Settings.UseStacks ? T("Active") : ""));
+        entries.Add(new MenuEntry(T("Sort by…"), showOrders, GetOrderName(viewModel.Settings.Order)));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Abrir em Arquivos", () => commands.OpenWindow(viewModel.CurrentPath)));
-        entries.Add(new MenuEntry("Abrir no Terminal", () => commands.OpenTerminal(viewModel.CurrentPath)));
-        entries.Add(new MenuEntry("Atualizar", viewModel.Refresh, "F5"));
+        entries.Add(new MenuEntry(T("Open in Files"), () => commands.OpenWindow(viewModel.CurrentPath)));
+        entries.Add(new MenuEntry(T("Open in Terminal"), () => commands.OpenTerminal(viewModel.CurrentPath)));
+        entries.Add(new MenuEntry(T("Refresh"), viewModel.Refresh, "F5"));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Alterar papel de parede…", actions.OpenWallpapers));
-        entries.Add(new MenuEntry("Configurações de tela…", () => actions.OpenWindowsSettings("display")));
-        entries.Add(new MenuEntry("Personalizar área de trabalho", () => actions.OpenSettings(SettingsPage.Desktop)));
+        entries.Add(new MenuEntry(T("Change wallpaper…"), actions.OpenWallpapers));
+        entries.Add(new MenuEntry(T("Display settings…"), () => actions.OpenWindowsSettings("display")));
+        entries.Add(new MenuEntry(T("Customize desktop"), () => actions.OpenSettings(SettingsPage.Desktop)));
         return entries;
     }
 
@@ -45,16 +45,16 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
         Enum.GetValues<DesktopOrder>().Select(order => new MenuEntry(
             GetOrderName(order),
             () => actions.EditSettings(settings => settings with { Order = order }),
-            viewModel.Settings.Order == order ? "Atual" : "")).ToList();
+            viewModel.Settings.Order == order ? T("Current") : "")).ToList();
 
     private void ToggleStacks() => actions.EditSettings(settings => settings with { UseStacks = !settings.UseStacks });
 
     private static string GetOrderName(DesktopOrder order) => order switch
     {
-        DesktopOrder.Name => "Nome",
-        DesktopOrder.Type => "Tipo",
-        DesktopOrder.Modified => "Data",
-        DesktopOrder.Size => "Tamanho",
-        _ => "Livre"
+        DesktopOrder.Name => T("Name"),
+        DesktopOrder.Type => T("Type"),
+        DesktopOrder.Modified => T("Date"),
+        DesktopOrder.Size => T("Size"),
+        _ => T("Free")
     };
 }

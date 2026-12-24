@@ -66,9 +66,9 @@ internal sealed class WidgetBoard : IDisposable
     private MenuEntry CreateMenuEntry(WidgetKind kind)
     {
         var name = WidgetFactory.GetName(kind);
-        if (WidgetLayout.AllowsMany(kind)) return new MenuEntry($"Nova {name.ToLowerInvariant()}", () => Add(kind));
+        if (WidgetLayout.AllowsMany(kind)) return new MenuEntry(T($"New {name.ToLowerInvariant()}"), () => Add(kind));
         var existing = widgets?.FirstOrDefault(widget => widget.Kind == kind);
-        return existing is null ? new MenuEntry(name, () => Add(kind)) : new MenuEntry(name, () => Remove(existing.Id), "Ativo");
+        return existing is null ? new MenuEntry(name, () => Add(kind)) : new MenuEntry(name, () => Remove(existing.Id), T("Active"));
     }
 
     private void Add(WidgetKind kind)
@@ -138,10 +138,10 @@ internal sealed class WidgetBoard : IDisposable
         var point = arguments.GetPosition(Window.GetWindow(canvas));
         arguments.Handled = true;
         var entries = new List<MenuEntry>();
-        if (widget.Kind == WidgetKind.Machine) entries.Add(new MenuEntry("Abrir Gerenciador de Tarefas", services.OpenTaskManager));
-        entries.Add(new MenuEntry("Adicionar widget…", () => showMenu(CreateMenu(), point)));
+        if (widget.Kind == WidgetKind.Machine) entries.Add(new MenuEntry(T("Open Task Manager"), services.OpenTaskManager));
+        entries.Add(new MenuEntry(T("Add widget…"), () => showMenu(CreateMenu(), point)));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry(widget.Kind == WidgetKind.Note ? "Apagar nota" : "Remover widget", () => ConfirmRemoval(widget)));
+        entries.Add(new MenuEntry(widget.Kind == WidgetKind.Note ? T("Delete note") : T("Remove widget"), () => ConfirmRemoval(widget)));
         showMenu(entries, point);
     }
 
@@ -149,7 +149,7 @@ internal sealed class WidgetBoard : IDisposable
     {
         var current = widgets!.First(candidate => candidate.Id == widget.Id);
         var losesText = current.Text.Trim().Length > 0;
-        if (losesText && !Confirmation.Ask(null, "Apagar esta nota? O texto dela será perdido.", "Aura Dock")) return;
+        if (losesText && !Confirmation.Ask(null, T("Delete this note? Its text will be lost."), "Aura Dock")) return;
         Remove(widget.Id);
     }
 

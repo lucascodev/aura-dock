@@ -12,8 +12,8 @@ internal sealed class AppUpdateRows(AppUpdateServices services, PageContext page
 
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new HeadingRow("Atualização"),
-        new LiveRows("Procurar versão nova", refresh => Task.FromResult(CreateRows(refresh)))
+        new HeadingRow(T("Update")),
+        new LiveRows(T("Look for a new version"), refresh => Task.FromResult(CreateRows(refresh)))
     ];
 
     private IReadOnlyList<PreferenceRow> CreateRows(Action refresh)
@@ -22,24 +22,24 @@ internal sealed class AppUpdateRows(AppUpdateServices services, PageContext page
         if (newer is not null)
         {
             rows.Add(CreateUpdate(newer, refresh));
-            rows.Add(ActionRow.Open("O que mudou", () => page.System.OpenAddress(newer.Page)));
+            rows.Add(ActionRow.Open(T("What changed"), () => page.System.OpenAddress(newer.Page)));
         }
         else
         {
-            rows.Add(new ActionRow("Procurar versão nova", "Procurar", () => SearchAsync(refresh), "Consulta a página do projeto no GitHub."));
+            rows.Add(new ActionRow(T("Look for a new version"), T("Check"), () => SearchAsync(refresh), T("Checks the page of the project on GitHub.")));
         }
-        if (failure is not null) rows.Add(new InformationRow("Não deu certo", failure));
-        else if (hasSearched && newer is null) rows.Add(new InformationRow("Você já tem a versão mais nova", ""));
-        rows.Add(SwitchRow.Create("Avisar quando houver versão nova", () => services.Notice.IsOn, value => services.Notice.IsOn = value, "Consulta o GitHub uma vez por dia. Nada é instalado sem você pedir."));
+        if (failure is not null) rows.Add(new InformationRow(T("It did not work"), failure));
+        else if (hasSearched && newer is null) rows.Add(new InformationRow(T("You already have the newest version"), ""));
+        rows.Add(SwitchRow.Create(T("Tell me when there is a new version"), () => services.Notice.IsOn, value => services.Notice.IsOn = value, T("Checks GitHub once a day. Nothing is installed without you asking.")));
         return rows;
     }
 
     private ActionRow CreateUpdate(AppRelease release, Action refresh)
     {
-        var label = $"Versão {release.Version} disponível";
+        var label = T($"Version {release.Version} available");
         return release.Installer is { } installer && services.Installer.CanInstall
-            ? new ActionRow(label, "Atualizar", () => InstallAsync(release, installer, refresh), "Suas configurações são mantidas.")
-            : new ActionRow(label, "Baixar ↗", () => RowActions.Run(() => page.System.OpenAddress(release.Page)), "Baixe na página do projeto.");
+            ? new ActionRow(label, T("Update", "action"), () => InstallAsync(release, installer, refresh), T("Your settings are kept."))
+            : new ActionRow(label, T("Download ↗"), () => RowActions.Run(() => page.System.OpenAddress(release.Page)), T("Download it from the page of the project."));
     }
 
     private Task SearchAsync(Action refresh) => TryAsync(async () =>
@@ -50,7 +50,7 @@ internal sealed class AppUpdateRows(AppUpdateServices services, PageContext page
 
     private async Task InstallAsync(AppRelease release, ReleaseFile installer, Action refresh)
     {
-        var question = $"O Aura Dock vai baixar a versão {release.Version}, fechar e abrir de novo. O que estiver aberto no terminal dele será encerrado.\n\nAtualizar agora?";
+        var question = T($"Aura Dock will download version {release.Version}, close and open again. Whatever is open in its terminal will be ended.\n\nUpdate now?");
         if (!Confirmation.Ask(page.Owner, question, "Aura Dock")) return;
         await TryAsync(() => services.Installer.InstallAsync(installer), refresh);
     }
@@ -66,7 +66,7 @@ internal sealed class AppUpdateRows(AppUpdateServices services, PageContext page
         catch (UpdateFailedException exception)
         {
             failure = exception.Message;
-            PreferenceGuard.Report?.Invoke($"Atualização: {exception}");
+            PreferenceGuard.Report?.Invoke($"Update: {exception}");
         }
         refresh();
     }

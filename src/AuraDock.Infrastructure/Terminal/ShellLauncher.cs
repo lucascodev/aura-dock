@@ -18,7 +18,7 @@ public sealed class ShellLauncher(string applicationFolder) : IShellLauncher
         var profiles = new List<TerminalProfile>();
         if (FindNewPowerShell() is { } core) profiles.Add(new TerminalProfile { Id = "pwsh", Name = "PowerShell 7", Executable = core, Shell = ShellKind.PowerShell, Color = PowerShellColor });
         profiles.Add(new TerminalProfile { Id = "powershell", Name = "PowerShell", Executable = Path.Combine(system, @"WindowsPowerShell\v1.0\powershell.exe"), Shell = ShellKind.PowerShell, Color = PowerShellColor });
-        profiles.Add(new TerminalProfile { Id = "cmd", Name = "Prompt de Comando", Executable = Path.Combine(system, "cmd.exe"), Shell = ShellKind.Cmd, Color = "#8E8E93" });
+        profiles.Add(new TerminalProfile { Id = "cmd", Name = T("Command Prompt"), Executable = Path.Combine(system, "cmd.exe"), Shell = ShellKind.Cmd, Color = "#8E8E93" });
         if (FindGitBash() is { } bash) profiles.Add(new TerminalProfile { Id = "gitbash", Name = "Git Bash", Executable = bash, Shell = ShellKind.Bash, Color = "#F05133" });
         // The distributions of Docker have no shell for people.
         profiles.AddRange(LinuxDistributionCatalog.GetNames()

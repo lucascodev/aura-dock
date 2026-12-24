@@ -14,7 +14,7 @@ namespace AuraDock.Desktop.Features.ThemeEditing;
 
 public partial class SettingsWindow : Window
 {
-    private static readonly SettingsSection AppsSection = new("Apps do dock", "\uECAA", []);
+    private static readonly SettingsSection AppsSection = new(T("Apps of the dock"), "\uECAA", []);
 
     private readonly ThemeEditor theme;
     private readonly DockItemsEditor dockItems;

@@ -73,7 +73,7 @@ public sealed class PowerPlans : IPowerPlans
         var size = (uint)buffer.Length;
         return PowrProf.PowerReadFriendlyName(0, ref plan, 0, 0, buffer, ref size) == 0
             ? Encoding.Unicode.GetString(buffer, 0, (int)size).TrimEnd('\0')
-            : "Plano sem nome";
+            : T("Unnamed plan");
     }
 
     private static void Check(uint result)

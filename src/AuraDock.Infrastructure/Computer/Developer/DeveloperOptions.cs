@@ -14,7 +14,7 @@ public sealed class DeveloperOptions : IDeveloperOptions
     private const string SudoKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo";
     private const string ScriptsKey = @"Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell";
     private const string ScriptsValue = "ExecutionPolicy";
-    private const string Problem = "A opção não pôde ser alterada.";
+    private static string Problem => T("The option could not be changed.");
     private static readonly string[] OpenPolicies = ["RemoteSigned", "Unrestricted", "Bypass"];
 
     public bool? Get(DeveloperOption option) => option switch

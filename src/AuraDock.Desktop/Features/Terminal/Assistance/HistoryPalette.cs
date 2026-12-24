@@ -12,7 +12,7 @@ internal sealed class HistoryPalette : Border
     private const int MaximumResults = 200;
 
     private readonly CommandHistory history;
-    private readonly TextBox query = new TextBox { Margin = new Thickness(0, 0, 0, 8) }.WithPlaceholder("Buscar no histórico de comandos");
+    private readonly TextBox query = new TextBox { Margin = new Thickness(0, 0, 0, 8) }.WithPlaceholder(T("Search the command history"));
     private readonly ListBox results = new() { Background = Brushes.Transparent, BorderThickness = new Thickness(0), MaxHeight = 260 };
 
     public HistoryPalette(CommandHistory history)

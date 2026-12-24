@@ -22,8 +22,8 @@ public sealed class SystemProtection : ISystemProtection
     public async Task<QuickScanResult> ScanAsync()
     {
         var program = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Scanner);
-        if (!File.Exists(program)) throw new InvalidOperationException("O Microsoft Defender não está instalado neste PC.");
-        var result = await SystemProgram.RunAsync(program, "-Scan", "-ScanType", "1") ?? throw new InvalidOperationException("A verificação não começou.");
+        if (!File.Exists(program)) throw new InvalidOperationException(T("Microsoft Defender is not installed on this PC."));
+        var result = await SystemProgram.RunAsync(program, "-Scan", "-ScanType", "1") ?? throw new InvalidOperationException(T("The scan did not start."));
         return result == 0 ? QuickScanResult.Clean : QuickScanResult.NeedsAttention;
     }
 }

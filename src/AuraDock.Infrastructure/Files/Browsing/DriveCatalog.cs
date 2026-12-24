@@ -18,8 +18,8 @@ public sealed class DriveCatalog
     private static IEnumerable<DriveInfo> GetDrives() => DriveInfo.GetDrives().Where(drive => IsNetwork(drive) || drive.IsReady);
 
     private static FileItem ToItem(DriveInfo drive) => IsNetwork(drive)
-        ? FileItem.ForLocation(GetName(drive), drive.Name, ItemKind.NetworkDrive, "Unidade de rede")
-        : FileItem.ForLocation(GetName(drive), drive.Name, ItemKind.Drive, $"{FileSizeFormatter.Format(drive.AvailableFreeSpace)} livres de {FileSizeFormatter.Format(drive.TotalSize)}");
+        ? FileItem.ForLocation(GetName(drive), drive.Name, ItemKind.NetworkDrive, T("Network drive"))
+        : FileItem.ForLocation(GetName(drive), drive.Name, ItemKind.Drive, T($"{FileSizeFormatter.Format(drive.AvailableFreeSpace)} free of {FileSizeFormatter.Format(drive.TotalSize)}"));
 
     private static PlaceKind GetPlaceKind(DriveInfo drive) => drive.DriveType switch
     {
@@ -31,8 +31,8 @@ public sealed class DriveCatalog
     private static string GetName(DriveInfo drive)
     {
         var letter = drive.Name.TrimEnd('\\');
-        if (IsNetwork(drive)) return GetRemotePath(letter) is { Length: > 0 } remote ? $"{LocationPath.GetName(remote)} ({letter})" : $"Rede ({letter})";
-        return string.IsNullOrWhiteSpace(drive.VolumeLabel) ? $"Disco ({letter})" : $"{drive.VolumeLabel} ({letter})";
+        if (IsNetwork(drive)) return GetRemotePath(letter) is { Length: > 0 } remote ? $"{LocationPath.GetName(remote)} ({letter})" : T($"Network ({letter})");
+        return string.IsNullOrWhiteSpace(drive.VolumeLabel) ? T($"Disk ({letter})") : $"{drive.VolumeLabel} ({letter})";
     }
 
     private static string? GetRemotePath(string letter)

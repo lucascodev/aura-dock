@@ -41,11 +41,11 @@ public sealed class WindowsNotificationSource(Action<string> log) : INotificatio
     // Each route works for a different kind of app, so all of them are tried.
     public Task ClearAsync(IReadOnlyList<AppNotification> notifications) => Task.Run(() =>
     {
-        Try("limpar todas", UserNotificationListener.Current.ClearNotifications);
+        Try("clear all", UserNotificationListener.Current.ClearNotifications);
         RemoveEach(notifications);
         foreach (var app in notifications.Where(notification => notification.AppTarget.Length > 0).DistinctBy(notification => notification.AppTarget))
         {
-            Try($"limpar o histórico de {app.AppName}", () => ToastNotificationManager.History.Clear(app.AppTarget[AppsFolder.Length..]));
+            Try($"clear the history of {app.AppName}", () => ToastNotificationManager.History.Clear(app.AppTarget[AppsFolder.Length..]));
         }
     });
 
@@ -53,7 +53,7 @@ public sealed class WindowsNotificationSource(Action<string> log) : INotificatio
     {
         foreach (var notification in notifications)
         {
-            Try($"remover de {notification.AppName}", () => UserNotificationListener.Current.RemoveNotification(notification.Id));
+            Try($"remove from {notification.AppName}", () => UserNotificationListener.Current.RemoveNotification(notification.Id));
         }
     }
 
@@ -87,7 +87,7 @@ public sealed class WindowsNotificationSource(Action<string> log) : INotificatio
         }
         catch (Exception exception) when (IsPlatformFailure(exception) || exception is NullReferenceException)
         {
-            return ("Outros", "");
+            return (T("Others"), "");
         }
     }
 
@@ -103,7 +103,7 @@ public sealed class WindowsNotificationSource(Action<string> log) : INotificatio
         }
         catch (Exception exception) when (IsPlatformFailure(exception))
         {
-            log($"Notificações, falha ao {operation}: 0x{exception.HResult:X8} {exception.Message}");
+            log($"Notifications, failed to {operation}: 0x{exception.HResult:X8} {exception.Message}");
         }
     }
 

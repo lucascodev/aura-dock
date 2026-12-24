@@ -9,16 +9,16 @@ internal sealed class AppearancePage(IAccentColor accentColor, PageContext page)
 {
     private readonly AccentRows accent = new(accentColor, page.Theme, page.Owner);
 
-    public PreferencePage Create() => new("Aparência", "\uE771", "#BF5AF2", CreateRows);
+    public PreferencePage Create() => new(T("Appearance"), "\uE771", "#BF5AF2", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
-        page.CreateSwitch("Apps no modo escuro", WindowsSwitch.DarkApps),
-        page.CreateSwitch("Windows no modo escuro", WindowsSwitch.DarkSystem, "Menus e painéis do próprio Windows."),
-        page.CreateSwitch("Transparência", WindowsSwitch.Transparency),
+        page.CreateSwitch(T("Apps in dark mode"), WindowsSwitch.DarkApps),
+        page.CreateSwitch(T("Windows in dark mode"), WindowsSwitch.DarkSystem, T("Menus and panels of Windows itself.")),
+        page.CreateSwitch(T("Transparency"), WindowsSwitch.Transparency),
         accent.Create(),
-        new HeadingRow("Mais opções"),
-        page.Link("Temas do Windows", "themes"),
-        ActionRow.Open("Dock, menus e janelas do Aura Dock", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme))
+        new HeadingRow(T("More options")),
+        page.Link(T("Windows themes"), "themes"),
+        ActionRow.Open(T("Dock, menus and windows of Aura Dock"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme))
     ];
 }

@@ -23,23 +23,23 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         var path = viewModel.CurrentPath;
         var entries = new List<MenuEntry>
         {
-            new("Nova janela", () => commands.OpenWindow(path), "Ctrl+N"),
-            new("Ir para um caminho…", editAddress, "Ctrl+L"),
+            new(T("New window"), () => commands.OpenWindow(path), "Ctrl+N"),
+            new(T("Go to a path…"), editAddress, "Ctrl+L"),
             MenuEntry.Separator,
-            new("Conectar a servidor…", commands.ConnectToServer, "Ctrl+K"),
-            new("Mapear unidade de rede…", commands.MapDrive),
+            new(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"),
+            new(T("Map network drive…"), commands.MapDrive),
             MenuEntry.Separator,
-            new("Mostrar arquivos ocultos", () => viewModel.ShowsHidden = !viewModel.ShowsHidden, viewModel.ShowsHidden ? "Ativo" : "Ctrl+H"),
-            new("Selecionar tudo", selectAll, "Ctrl+A"),
-            new("Inverter seleção", invertSelection),
+            new(T("Show hidden files"), () => viewModel.ShowsHidden = !viewModel.ShowsHidden, viewModel.ShowsHidden ? T("Active") : "Ctrl+H"),
+            new(T("Select all"), selectAll, "Ctrl+A"),
+            new(T("Invert selection"), invertSelection),
             MenuEntry.Separator
         };
         if (viewModel.AcceptsFiles)
         {
             selectionMenu.AddFolderTools(entries, path);
-            entries.Add(new MenuEntry("Abrir no Terminal como administrador", () => commands.OpenTerminal(path, true)));
+            entries.Add(new MenuEntry(T("Open in Terminal as administrator"), () => commands.OpenTerminal(path, true)));
         }
-        entries.Add(new MenuEntry("Abrir no Explorador do Windows", () => commands.ShowInExplorer(path)));
+        entries.Add(new MenuEntry(T("Open in Windows Explorer"), () => commands.ShowInExplorer(path)));
         return entries;
     }
 
@@ -49,24 +49,24 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         var entries = new List<MenuEntry>();
         if (viewModel.AcceptsFiles)
         {
-            entries.Add(new MenuEntry("Nova pasta", commands.CreateFolder, "Ctrl+Shift+N"));
-            entries.Add(new MenuEntry("Novo arquivo de texto", commands.CreateTextFile));
-            if (FileClipboard.HasFiles) entries.Add(new MenuEntry("Colar", commands.Paste, "Ctrl+V"));
+            entries.Add(new MenuEntry(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"));
+            entries.Add(new MenuEntry(T("New text file"), commands.CreateTextFile));
+            if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
             entries.Add(MenuEntry.Separator);
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
             selectionMenu.AddFolderTools(entries, path);
         }
         if (path == LocationPath.Network)
         {
-            entries.Add(new MenuEntry("Conectar a servidor…", commands.ConnectToServer, "Ctrl+K"));
-            entries.Add(new MenuEntry("Mapear unidade de rede…", commands.MapDrive));
+            entries.Add(new MenuEntry(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"));
+            entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
-        entries.Add(new MenuEntry("Atualizar", viewModel.Load, "F5"));
-        entries.Add(new MenuEntry("Mostrar no Explorador do Windows", () => commands.ShowInExplorer(path)));
+        entries.Add(new MenuEntry(T("Refresh"), viewModel.Load, "F5"));
+        entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (viewModel.AcceptsFiles)
         {
             entries.Add(MenuEntry.Separator);
-            entries.Add(new MenuEntry("Informações da pasta", () => commands.ShowInformation(path, null)));
+            entries.Add(new MenuEntry(T("Folder information"), () => commands.ShowInformation(path, null)));
         }
         return entries;
     }
@@ -75,25 +75,25 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
     {
         var entries = new List<MenuEntry>
         {
-            new("Abrir", () => viewModel.Visit(path)),
-            new("Abrir em nova janela", () => commands.OpenWindow(path))
+            new(T("Open"), () => viewModel.Visit(path)),
+            new(T("Open in new window"), () => commands.OpenWindow(path))
         };
         if (LocationPath.AcceptsFiles(path)) selectionMenu.AddFolderTools(entries, path);
         entries.Add(MenuEntry.Separator);
         if (!LocationPath.IsVirtual(path))
         {
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
-            entries.Add(new MenuEntry("Copiar caminho", () => commands.CopyText(path)));
+            entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyText(path)));
         }
-        if (kind == PlaceKind.RemovableDrive) entries.Add(new MenuEntry("Ejetar", () => commands.Eject(path)));
-        if (kind == PlaceKind.NetworkDrive) entries.Add(new MenuEntry("Desconectar unidade", () => commands.DisconnectDrive(path)));
+        if (kind == PlaceKind.RemovableDrive) entries.Add(new MenuEntry(T("Eject"), () => commands.Eject(path)));
+        if (kind == PlaceKind.NetworkDrive) entries.Add(new MenuEntry(T("Disconnect drive"), () => commands.DisconnectDrive(path)));
         if (kind == PlaceKind.Network)
         {
-            entries.Add(new MenuEntry("Conectar a servidor…", commands.ConnectToServer, "Ctrl+K"));
-            entries.Add(new MenuEntry("Mapear unidade de rede…", commands.MapDrive));
+            entries.Add(new MenuEntry(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"));
+            entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
-        entries.Add(new MenuEntry("Mostrar no Explorador do Windows", () => commands.ShowInExplorer(path)));
-        if (LocationPath.AcceptsFiles(path)) entries.Add(new MenuEntry("Propriedades", () => commands.ShowProperties(path)));
+        entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
+        if (LocationPath.AcceptsFiles(path)) entries.Add(new MenuEntry(T("Properties"), () => commands.ShowProperties(path)));
         return entries;
     }
 }

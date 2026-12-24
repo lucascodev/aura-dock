@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\test.ps1
 
 ## Rules of the code
 
-1. Names and comments are in English. Texts that appear on the screen are in Brazilian Portuguese.
+1. Names, comments and texts of the screen are in English. Each text goes inside `T("…")`, and its Portuguese in `pt-BR.json`. See [Texts of the screen](docs/en/development.md#texts-of-the-screen).
 2. One type per file, and the namespace is the path of the folder.
 3. Screens do not use `AuraDock.Infrastructure`. The build fails if they do.
 4. A comment explains why, never what.

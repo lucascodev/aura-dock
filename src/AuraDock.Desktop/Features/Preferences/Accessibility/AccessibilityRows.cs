@@ -9,22 +9,22 @@ internal sealed class AccessibilityRows(IAccessibilityOptions options, ScreenCol
     private static readonly int[] NotificationTimes = [5, 7, 15, 30, 60, 300];
     private static readonly (string Text, ColorFilter Filter)[] Filters =
     [
-        ("Nenhum", ColorFilter.None),
-        ("Tons de cinza", ColorFilter.Grayscale),
-        ("Invertido", ColorFilter.Inverted),
-        ("Cinza invertido", ColorFilter.GrayscaleInverted),
-        ("Verde fraco (deuteranopia)", ColorFilter.WeakGreen),
-        ("Vermelho fraco (protanopia)", ColorFilter.WeakRed),
-        ("Azul fraco (tritanopia)", ColorFilter.WeakBlue)
+        (T("None"), ColorFilter.None),
+        (T("Grayscale"), ColorFilter.Grayscale),
+        (T("Inverted"), ColorFilter.Inverted),
+        (T("Inverted grayscale"), ColorFilter.GrayscaleInverted),
+        (T("Weak green (deuteranopia)"), ColorFilter.WeakGreen),
+        (T("Weak red (protanopia)"), ColorFilter.WeakRed),
+        (T("Weak blue (tritanopia)"), ColorFilter.WeakBlue)
     ];
 
     public IReadOnlyList<PreferenceRow> CreateVision() =>
     [
-        new HeadingRow("Visão"),
-        SwitchRow.Create("Animações do Windows", () => options.Animations, value => options.Animations = value, "Desligue se o movimento incomoda. As do Aura Dock ficam na página Aura Dock."),
-        new ChoiceRow("Filtro de cor da tela", () => Filters.Select(option => new ChoiceItem(option.Text, option.Filter == colors.Settings.Filter, () => EditAsync(settings => settings with { Filter = option.Filter }))).ToList(), "Feito pelo Aura Dock, some quando ele fecha."),
-        new SliderRow("Largura do cursor de texto", 1, 20, " px", () => options.CaretWidth, value => options.CaretWidth = (int)value),
-        new ChoiceRow("Tempo das notificações na tela", () => NotificationTimes.Append(options.NotificationSeconds).Distinct().Order().Select(seconds => new ChoiceItem(
+        new HeadingRow(T("Vision")),
+        SwitchRow.Create(T("Windows animations"), () => options.Animations, value => options.Animations = value, T("Turn off if motion bothers you. The ones of Aura Dock are on the Aura Dock page.")),
+        new ChoiceRow(T("Screen color filter"), () => Filters.Select(option => new ChoiceItem(option.Text, option.Filter == colors.Settings.Filter, () => EditAsync(settings => settings with { Filter = option.Filter }))).ToList(), T("Made by Aura Dock. It goes away when the dock closes.")),
+        new SliderRow(T("Text cursor width"), 1, 20, " px", () => options.CaretWidth, value => options.CaretWidth = (int)value),
+        new ChoiceRow(T("Time that notifications stay on the screen"), () => NotificationTimes.Append(options.NotificationSeconds).Distinct().Order().Select(seconds => new ChoiceItem(
             seconds < 60 ? $"{seconds} s" : $"{seconds / 60} min",
             seconds == options.NotificationSeconds,
             () => Task.Run(() => options.NotificationSeconds = seconds))).ToList())
@@ -32,10 +32,10 @@ internal sealed class AccessibilityRows(IAccessibilityOptions options, ScreenCol
 
     public IReadOnlyList<PreferenceRow> CreateTools() =>
     [
-        new HeadingRow("Ferramentas"),
-        ActionRow.Open("Lupa", () => options.Open(AccessibilityTool.Magnifier), "Win+Esc fecha."),
-        ActionRow.Open("Narrador", () => options.Open(AccessibilityTool.Narrator), "Lê a tela em voz alta. Win+Ctrl+Enter fecha."),
-        ActionRow.Open("Teclado na tela", () => options.Open(AccessibilityTool.ScreenKeyboard))
+        new HeadingRow(T("Tools")),
+        ActionRow.Open(T("Magnifier"), () => options.Open(AccessibilityTool.Magnifier), T("Win+Esc closes it.")),
+        ActionRow.Open(T("Narrator"), () => options.Open(AccessibilityTool.Narrator), T("Reads the screen aloud. Win+Ctrl+Enter closes it.")),
+        ActionRow.Open(T("On-screen keyboard"), () => options.Open(AccessibilityTool.ScreenKeyboard))
     ];
 
     private Task EditAsync(Func<ScreenColorSettings, ScreenColorSettings> change) => Task.Run(() => colors.Edit(change));

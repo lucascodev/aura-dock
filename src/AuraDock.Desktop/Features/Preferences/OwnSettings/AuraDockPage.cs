@@ -13,18 +13,19 @@ internal sealed class AuraDockPage(OwnServices services, PageContext page) : IPr
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
-        new ViewRow("Sobre o Aura Dock", () => new AboutView(services.Machine, () => page.Navigation.OpenFolder(services.Folder)), "Versão, pasta de configurações e registro de erros"),
+        new ViewRow(T("About Aura Dock"), () => new AboutView(services.Machine, () => page.Navigation.OpenFolder(services.Folder)), T("Version, settings folder and error log")),
         ..updates.Create(),
-        new HeadingRow("Ajustes"),
-        ActionRow.Open("Tema, dock e animações", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme)),
-        ActionRow.Open("Apps do dock", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Apps)),
-        ActionRow.Open("Header dos apps", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Headers)),
-        ActionRow.Open("Área de trabalho e widgets", () => page.Navigation.ShowAuraDockSettings(SettingsPage.Desktop)),
-        SwitchRow.Create("Abrir com o Windows", () => services.Startup.StartsAuraDock, value => services.Startup.StartsAuraDock = value),
-        new HeadingRow("Informações"),
-        new InformationRow("Criado por", "Lucas Reis"),
-        new InformationRow("Licença", "MIT, gratuito e de código aberto"),
-        new InformationRow("Privacidade", "Sem telemetria. A internet só é usada para procurar versão nova, se você pedir"),
-        new InformationRow("Marcas", "Projeto independente, sem ligação com Apple, Microsoft ou GNOME")
+        new HeadingRow(T("Preferences")),
+        new LanguageRow(services.Language, page).Create(),
+        ActionRow.Open(T("Theme, dock and animations"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Theme)),
+        ActionRow.Open(T("Apps of the dock"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Apps)),
+        ActionRow.Open(T("Header of the apps"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Headers)),
+        ActionRow.Open(T("Desktop and widgets"), () => page.Navigation.ShowAuraDockSettings(SettingsPage.Desktop)),
+        SwitchRow.Create(T("Open with Windows"), () => services.Startup.StartsAuraDock, value => services.Startup.StartsAuraDock = value),
+        new HeadingRow(T("Information")),
+        new InformationRow(T("Created by"), "Lucas Reis"),
+        new InformationRow(T("License"), T("MIT, free and open source")),
+        new InformationRow(T("Privacy"), T("No telemetry. The internet is used only to look for a new version, if you ask")),
+        new InformationRow(T("Trademarks"), T("Independent project, with no connection to Apple, Microsoft or GNOME"))
     ];
 }

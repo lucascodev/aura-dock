@@ -27,6 +27,7 @@ People who use Windows 11 and prefer the way macOS or GNOME works, without insta
 | F13 | Switch between the macOS and GNOME styles without closing, keeping the adjustments of each |
 | F14 | Change the look and undo each change |
 | F15 | Look for a new version, install it when confirmed and open again |
+| F16 | Show the interface in the language of Windows, or in another that the person chooses |
 
 ## How well it does it
 
@@ -41,6 +42,7 @@ People who use Windows 11 and prefer the way macOS or GNOME works, without insta
 | Q07 | **Light.** Long work happens away from the interface, which never waits for disk or network | Review and use |
 | Q08 | **Local.** Dates, times and numbers follow the region chosen in Windows | `DisplayFormatsTests` |
 | Q09 | **Divided.** Rules do not depend on Windows, and screens do not reach it directly | The build fails |
+| Q10 | **Translated.** Every text of the screen exists in every language | `TranslationTests` |
 
 ## What it does not do
 

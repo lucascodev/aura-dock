@@ -39,7 +39,7 @@ public sealed class KeyboardLayouts : IKeyboardLayouts
 
     private static void Check(bool isAccepted)
     {
-        if (!isAccepted) throw new InvalidOperationException("O layout de teclado não pôde ser alterado.");
+        if (!isAccepted) throw new InvalidOperationException(T("The keyboard layout could not be changed."));
     }
 
     private static string GetName(string id)

@@ -11,7 +11,7 @@ public sealed class GraphicsLoadSource : IGraphicsLoadSource
     private const string MemoryPath = @"\GPU Adapter Memory(*)\Dedicated Usage";
     private const string EngineTypeMarker = "engtype_";
 
-    private readonly string name = GraphicsAdapters.GetNames().FirstOrDefault() ?? "Placa de vídeo";
+    private readonly string name = GraphicsAdapters.GetNames().FirstOrDefault() ?? T("Graphics card");
     private readonly nint query;
     private readonly nint engineCounter;
     private readonly nint memoryCounter;

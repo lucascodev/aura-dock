@@ -29,9 +29,9 @@ internal sealed class ThemeSectionView : StackPanel
         {
             styles.Children.Add(PillButton.Create(editor.Theme.Style == style ? $"✓ {name}" : name, () => editor.SwitchStyle(style)));
         }
-        Children.Add(new TextBlock { Text = "Estilo do sistema", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
+        Children.Add(new TextBlock { Text = T("System style"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         Children.Add(styles);
-        Children.Add(new TextBlock { Text = "Cada estilo guarda os próprios ajustes. Janelas já abertas do Aura Dock mudam ao reabrir.", FontSize = 12, Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
+        Children.Add(new TextBlock { Text = T("Each style keeps its own settings. Aura Dock windows already open change after reopening."), FontSize = 12, Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
     }
 
     private void AddPresets(ThemeEditor editor)
@@ -41,7 +41,7 @@ internal sealed class ThemeSectionView : StackPanel
         {
             presets.Children.Add(PillButton.Create(preset.Name, () => editor.Replace(ThemePresets.Apply(preset, editor.Theme))));
         }
-        Children.Add(new TextBlock { Text = "Variações", Margin = new Thickness(0, 10, 0, 0) });
+        Children.Add(new TextBlock { Text = T("Variations"), Margin = new Thickness(0, 10, 0, 0) });
         Children.Add(presets);
     }
 }

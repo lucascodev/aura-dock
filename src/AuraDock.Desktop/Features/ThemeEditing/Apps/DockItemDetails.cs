@@ -22,12 +22,12 @@ internal sealed class DockItemDetails : StackPanel
         var item = editor.Items[index];
         if (item.Kind == DockEntryKind.Separator) return;
 
-        AddField("Nome", item.Name, text => Update(index, current => current with { Name = text }, "name"));
+        AddField(T("Name"), item.Name, T("Name in the dock"), text => Update(index, current => current with { Name = text }, "name"));
         if (item.Kind != DockEntryKind.App) return;
-        AddField("Processo", item.Process, text => Update(index, current => current with { Process = text }, "process"));
+        AddField(T("Process"), item.Process, T("Example: chrome"), text => Update(index, current => current with { Process = text }, "process"));
         Children.Add(new TextBlock
         {
-            Text = "O processo acende o ponto e traz a janela para a frente. Se o ponto não aparecer, copie o nome da aba Detalhes do Gerenciador de Tarefas, sem o .exe.",
+            Text = T("The process lights the dot and brings the window to the front. If the dot does not appear, copy the name from the Details tab of Task Manager, without the .exe."),
             FontSize = 12,
             Opacity = 0.65,
             TextWrapping = TextWrapping.Wrap,
@@ -35,9 +35,9 @@ internal sealed class DockItemDetails : StackPanel
         });
     }
 
-    private void AddField(string label, string value, Action<string> change)
+    private void AddField(string label, string value, string hint, Action<string> change)
     {
-        var input = new TextBox { Text = value, Style = (Style)Application.Current.FindResource("Field") }.WithPlaceholder(label == "Processo" ? "Exemplo: chrome" : "Nome no dock");
+        var input = new TextBox { Text = value, Style = (Style)Application.Current.FindResource("Field") }.WithPlaceholder(hint);
         input.LostKeyboardFocus += (_, _) =>
         {
             if (input.Text != value) change(input.Text.Trim());

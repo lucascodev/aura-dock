@@ -7,18 +7,18 @@ internal sealed class PowerPage(IPowerTimeouts timeouts, IPowerPlans plans, Page
 {
     private static readonly int[] TimeoutMinutes = [5, 10, 15, 30, 60, 120, 0];
     private static readonly (string Text, PowerMode Mode)[] PowerModes =
-        [("Economia", PowerMode.Efficiency), ("Equilibrado", PowerMode.Balanced), ("Desempenho", PowerMode.Performance)];
+        [(T("Power saving"), PowerMode.Efficiency), (T("Balanced"), PowerMode.Balanced), (T("Performance"), PowerMode.Performance)];
 
-    public PreferencePage Create() => new("Energia", "\uE945", "#FF9F0A", CreateRows);
+    public PreferencePage Create() => new(T("Power"), "\uE945", "#FF9F0A", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows() =>
     [
-        new ChoiceRow("Desligar a tela depois de", () => CreateTimeouts(PowerTimeout.Screen), "Com o PC ligado na tomada."),
-        new ChoiceRow("Suspender o PC depois de", () => CreateTimeouts(PowerTimeout.Sleep), "Com o PC ligado na tomada."),
-        new ChoiceRow("Modo de energia", CreatePowerModes, "Mais desempenho gasta mais energia e esquenta mais."),
-        new ChoiceRow("Plano de energia", CreatePowerPlans),
-        new ActionRow("Suspender agora", "Suspender", () => RowActions.Run(page.System.Suspend)),
-        new ActionRow("Bloquear a tela", "Bloquear", () => RowActions.Run(page.System.Lock))
+        new ChoiceRow(T("Turn off the screen after"), () => CreateTimeouts(PowerTimeout.Screen), T("With the PC plugged in.")),
+        new ChoiceRow(T("Put the PC to sleep after"), () => CreateTimeouts(PowerTimeout.Sleep), T("With the PC plugged in.")),
+        new ChoiceRow(T("Power mode"), CreatePowerModes, T("More performance uses more power and makes more heat.")),
+        new ChoiceRow(T("Power plan"), CreatePowerPlans),
+        new ActionRow(T("Sleep now"), T("Sleep"), () => RowActions.Run(page.System.Suspend)),
+        new ActionRow(T("Lock the screen"), T("Lock"), () => RowActions.Run(page.System.Lock))
     ];
 
     // Without support for the choice the list is empty, and the row is hidden.
@@ -42,7 +42,7 @@ internal sealed class PowerPage(IPowerTimeouts timeouts, IPowerPlans plans, Page
 
     private static string FormatMinutes(int minutes) => minutes switch
     {
-        0 => "Nunca",
+        0 => T("Never"),
         < 60 => $"{minutes} min",
         _ when minutes % 60 == 0 => $"{minutes / 60} h",
         _ => $"{minutes / 60} h {minutes % 60} min"
