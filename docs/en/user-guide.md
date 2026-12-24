@@ -153,15 +153,32 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+L` | Type a path, such as `\\server\folder` |
 | `Ctrl+K` | Connect to a server |
 | `Ctrl+N` | New window |
+| `Ctrl+T` | New tab |
+| `Ctrl+W` | Close the tab, or the window when it is the last one |
+| `Ctrl+Shift+W` | Close the window with all of its tabs |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab` | Next and previous tab |
+| Middle button on a folder | Open the folder in a new tab |
+| `Ctrl` with `+`, `-` or the wheel | Larger or smaller icons |
+| `Ctrl+0` | Normal size of the icons |
 | `Ctrl+H` | Show hidden files |
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
 | `F2` | Rename what is selected, one item or several |
-| `Ctrl+Z` | Undo the last renaming |
+| `Ctrl+Z` | Undo the last change to the files |
+
+To move files to the folder of another tab, drag them to the tab. Hold them over it for a moment to open the tab and choose a folder inside it.
 
 To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
 
-No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names. `Ctrl+Z` undoes up to 20 renamings, until the dock closes.
+No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names.
+
+### Undo
+
+`Ctrl+Z` undoes copying, moving, renaming, creating, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
+
+- What was copied or created goes to the trash, and is not erased.
+- No file is replaced when an item goes back to its place.
+- What was deleted without the trash, or replaced by another file, cannot be brought back.
 
 ### File transfers
 

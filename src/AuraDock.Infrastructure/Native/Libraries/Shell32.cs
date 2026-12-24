@@ -19,12 +19,12 @@ internal static class Shell32
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     public static extern int SHEmptyRecycleBinW(nint window, string? root, uint flags);
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    public static extern int SHFileOperationW(ref FileOperation operation);
-
     [DllImport("shell32.dll")]
     public static extern nint SHAppBarMessage(int message, ref AppBarData data);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
     public static extern void SHCreateItemFromParsingName(string path, nint context, ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory item);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    public static extern void SHCreateItemFromParsingName(string path, nint context, ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItem item);
 }

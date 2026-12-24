@@ -1,18 +1,13 @@
 using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Files.Renaming;
+using AuraDock.UseCases.Files.Changes;
 
 namespace AuraDock.UseCases.Files.Renaming;
 
-public sealed class RenameFiles(IFileRenamer renamer)
+public sealed class RenameFiles(IFileRenamer renamer, FileHistory history)
 {
-    private const int Capacity = 20;
     private const int TemporaryLength = 8;
-    private readonly LinkedList<IReadOnlyList<RenameStep>> history = new();
-    // Holding Ctrl+Z asks for the next one before the first has finished.
-    private readonly Lock turn = new();
-
-    public bool CanUndo => history.Count > 0;
 
     public IReadOnlyDictionary<string, IReadOnlySet<string>> ReadNames(IReadOnlyList<FileItem> items) =>
         items.Select(RenamePlan.GetFolder).Distinct().ToDictionary(folder => folder, renamer.GetNames);
@@ -32,32 +27,9 @@ public sealed class RenameFiles(IFileRenamer renamer)
         if (steps.Count > 0) Run(steps);
     }
 
-    public void Undo()
-    {
-        lock (turn)
-        {
-            if (history.Last is not { } last) return;
-            try
-            {
-                renamer.Run(last.Value.Reverse().Select(step => step.Reverse()).ToList());
-            }
-            catch (FileNotFoundException)
-            {
-                // It will never work again, and would stay in front of the older ones.
-                history.Remove(last);
-                throw;
-            }
-            history.Remove(last);
-        }
-    }
-
     private void Run(IReadOnlyList<RenameStep> steps)
     {
-        lock (turn)
-        {
-            renamer.Run(steps);
-            history.AddLast(steps);
-            if (history.Count > Capacity) history.RemoveFirst();
-        }
+        renamer.Run(steps);
+        history.Add(new RenamedItems(steps, renamer));
     }
 }

@@ -1,3 +1,4 @@
+using AuraDock.UseCases.Files.Transfer;
 using AuraDock.UseCases.Files.Trash;
 
 namespace AuraDock.Infrastructure.Tests.Storage;
@@ -16,7 +17,5 @@ internal sealed class TrashStub : ITrash
 
     public void Empty() => WasEmptied = true;
 
-    public void MoveToTrash(string path)
-    {
-    }
+    public Task<TransferResult> MoveToTrashAsync(IReadOnlyList<string> paths) => Task.FromResult(TransferResult.Nothing);
 }

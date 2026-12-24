@@ -52,6 +52,7 @@ using AuraDock.Infrastructure.Windowing.Snapping;
 using AuraDock.Infrastructure.Windowing.Surfaces;
 using AuraDock.UseCases.Computer.Sound;
 using AuraDock.UseCases.Docking;
+using AuraDock.UseCases.Files.Changes;
 using AuraDock.UseCases.Files.Renaming;
 using AuraDock.UseCases.Launcher;
 using AuraDock.UseCases.Notifications.Quiet;
@@ -121,7 +122,7 @@ internal sealed class CompositionRoot : IDisposable
         var quickSettings = new QuickSettingsServices(core.Network, core.Radios, core.Volume, core.Brightness, new ColorModeControl(), new MediaControl(), system, background.DoNotDisturb, background.Colors);
         var popups = new PopupCoordinator(menus, core.Panels, quickSettings, notifications, system, library, pin, launcher, glass, iconLoader);
         var terminal = new TerminalController(terminalServices, popups, system);
-        var filesServices = new FilesServices(new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), core.LaunchFocus), core.Transfer, new FileTools(), trash, new RenameFiles(new FileRenamer()), core.Neighborhood);
+        var filesServices = CreateFilesServices(core, Folder);
         var files = new FilesController(filesServices, themes, iconLoader, popups, terminal);
         var widgets = new WidgetServices(new JsonWidgetRepository(Folder), new MediaControl(), CoreServices.CreateLoadSources(), glass, systemWindows.ShowTaskManager);
         var placement = new WindowPlacement();
@@ -198,5 +199,13 @@ internal sealed class CompositionRoot : IDisposable
         windowMonitor.Dispose();
         Shell.Dispose();
         RestoreWindowsShell();
+    }
+
+    private static FilesServices CreateFilesServices(CoreServices core, ConfigurationFolder folder)
+    {
+        var history = new FileHistory();
+        var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), core.LaunchFocus);
+        var changes = new ChangeFiles(system, core.Transfer, core.Trash, history);
+        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new FileRenamer(), history), history, new JsonFolderViewRepository(folder), core.Neighborhood);
     }
 }

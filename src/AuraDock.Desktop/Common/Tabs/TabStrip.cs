@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace AuraDock.Desktop.Features.Terminal.Tabs;
+namespace AuraDock.Desktop.Common.Tabs;
 
 // Every tab has the same width, and all of them shrink together when there is no room left.
 internal sealed class TabStrip : Panel
@@ -10,7 +10,7 @@ internal sealed class TabStrip : Panel
     private const double SmallestWidth = 64;
 
     private readonly UIElement tools;
-    private IReadOnlyList<TerminalTab> tabs = [];
+    private IReadOnlyList<TabHeader> tabs = [];
     private double tabWidth = PreferredWidth;
 
     public TabStrip(UIElement tools)
@@ -20,7 +20,7 @@ internal sealed class TabStrip : Panel
     }
 
     // The order is kept apart from the children, so a tab can move while the mouse is still holding it.
-    public void Show(IReadOnlyList<TerminalTab> ordered)
+    public void Show(IReadOnlyList<TabHeader> ordered)
     {
         foreach (var gone in tabs.Except(ordered)) Children.Remove(gone);
         foreach (var added in ordered.Except(tabs)) Children.Add(added);

@@ -7,4 +7,6 @@ internal sealed record FilesActions(
     Action<IReadOnlyList<MenuEntry>, Point> ShowMenu,
     Action<string> ToggleFavorite,
     Action<string> OpenWindow,
-    Func<string, bool> TryOpenTerminal);
+    Func<string, bool> TryOpenTerminal,
+    // Only the file manager has tabs. The desktop does not.
+    Action<string>? OpenTab = null);

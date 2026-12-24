@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace AuraDock.Desktop.Features.Terminal.Tabs;
+namespace AuraDock.Desktop.Common.Tabs;
 
-// The outline of the open tab: round on top, and with feet that curve into the terminal below.
+// The outline of the open tab: round on top, and with feet that curve into what is below.
 internal sealed class TabShape : FrameworkElement
 {
     public const double Foot = 8;

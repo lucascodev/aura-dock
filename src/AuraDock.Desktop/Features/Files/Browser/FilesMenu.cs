@@ -18,11 +18,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action editAddress, Action selectAll, Action invertSelection)
+    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, Action editAddress, Action selectAll, Action invertSelection)
     {
         var path = viewModel.CurrentPath;
         var entries = new List<MenuEntry>
         {
+            new(T("New tab"), addTab, "Ctrl+T"),
             new(T("New window"), () => commands.OpenWindow(path), "Ctrl+N"),
             new(T("Go to a path…"), editAddress, "Ctrl+L"),
             MenuEntry.Separator,
@@ -52,7 +53,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"));
             entries.Add(new MenuEntry(T("New text file"), commands.CreateTextFile));
             if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
-            if (commands.CanUndoRename) entries.Add(new MenuEntry(T("Undo rename"), commands.UndoRename, "Ctrl+Z"));
+            UndoEntry.Add(entries, commands);
             entries.Add(MenuEntry.Separator);
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
             selectionMenu.AddFolderTools(entries, path);
@@ -77,6 +78,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         var entries = new List<MenuEntry>
         {
             new(T("Open"), () => viewModel.Visit(path)),
+            new(T("Open in new tab"), () => commands.OpenTab(path)),
             new(T("Open in new window"), () => commands.OpenWindow(path))
         };
         if (LocationPath.AcceptsFiles(path)) selectionMenu.AddFolderTools(entries, path);

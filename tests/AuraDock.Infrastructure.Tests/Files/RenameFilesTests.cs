@@ -2,6 +2,7 @@ using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Renaming;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Tests.Common;
+using AuraDock.UseCases.Files.Changes;
 using AuraDock.UseCases.Files.Renaming;
 
 namespace AuraDock.Infrastructure.Tests.Files;
@@ -10,7 +11,10 @@ namespace AuraDock.Infrastructure.Tests.Files;
 public sealed class RenameFilesTests : IDisposable
 {
     private readonly TemporaryFolder files = new();
-    private readonly RenameFiles renaming = new(new FileRenamer());
+    private readonly FileHistory history = new();
+    private readonly RenameFiles renaming;
+
+    public RenameFilesTests() => renaming = new RenameFiles(new FileRenamer(), history);
 
     [Fact]
     public void RenamesAndUndoesAllAtOnce()
@@ -20,9 +24,9 @@ public sealed class RenameFilesTests : IDisposable
         Rename(new NumberedNameRule("Trip"), "a.txt", "b.txt");
         Check(("Trip 01.txt", "a.txt"), ("Trip 02.txt", "b.txt"));
 
-        renaming.Undo();
+        Undo();
         Check(("a.txt", "a.txt"), ("b.txt", "b.txt"));
-        Assert.False(renaming.CanUndo);
+        Assert.Null(history.Last);
     }
 
     [Fact]
@@ -33,7 +37,7 @@ public sealed class RenameFilesTests : IDisposable
         Rename(new NumberedNameRule("Trip"), "Trip 02.txt", "Trip 03.txt", "Trip 01.txt");
         Check(("Trip 01.txt", "Trip 02.txt"), ("Trip 02.txt", "Trip 03.txt"), ("Trip 03.txt", "Trip 01.txt"));
 
-        renaming.Undo();
+        Undo();
         Check(("Trip 01.txt", "Trip 01.txt"), ("Trip 02.txt", "Trip 02.txt"), ("Trip 03.txt", "Trip 03.txt"));
     }
 
@@ -46,7 +50,7 @@ public sealed class RenameFilesTests : IDisposable
         renaming.Rename(RenamePlan.Create(items, new ReplaceTextRule("draft", "final"), renaming.ReadNames(items)));
         Check(("final/final.txt", "draft/draft.txt"));
 
-        renaming.Undo();
+        Undo();
         Check(("draft/draft.txt", "draft/draft.txt"));
     }
 
@@ -70,7 +74,7 @@ public sealed class RenameFilesTests : IDisposable
         }
 
         Check(("a.txt", "a.txt"), ("b.txt", "b.txt"));
-        Assert.False(renaming.CanUndo);
+        Assert.Null(history.Last);
     }
 
     [Fact]
@@ -104,7 +108,7 @@ public sealed class RenameFilesTests : IDisposable
         renaming.Rename(CreateItem("a.txt"), "b.txt");
         files.CreateFile("a.txt", "new");
 
-        Assert.True(Fails(renaming.Undo));
+        Assert.True(Fails(Undo));
 
         Check(("a.txt", "new"), ("b.txt", "a.txt"));
     }
@@ -117,8 +121,8 @@ public sealed class RenameFilesTests : IDisposable
         renaming.Rename(CreateItem("b.txt"), "d.txt");
         File.Delete(files.GetPath("d.txt"));
 
-        Assert.True(Fails(renaming.Undo));
-        renaming.Undo();
+        Assert.True(Fails(Undo));
+        Undo();
 
         Check(("a.txt", "a.txt"));
     }
@@ -129,10 +133,10 @@ public sealed class RenameFilesTests : IDisposable
         CreateFiles("a.txt");
         foreach (var number in Enumerable.Range(0, 10)) renaming.Rename(CreateItem(number == 0 ? "a.txt" : $"{number}.txt"), $"{number + 1}.txt");
 
-        Parallel.For(0, 15, _ => renaming.Undo());
+        Parallel.For(0, 15, _ => Undo());
 
         Check(("a.txt", "a.txt"));
-        Assert.False(renaming.CanUndo);
+        Assert.Null(history.Last);
     }
 
     [Theory]
@@ -172,6 +176,8 @@ public sealed class RenameFilesTests : IDisposable
         Assert.Equal(expected.Length, Directory.GetFiles(files.Root, "*", SearchOption.AllDirectories).Length);
         foreach (var (name, content) in expected) Assert.Equal(content, File.ReadAllText(files.GetPath(name)));
     }
+
+    private void Undo() => history.UndoAsync().GetAwaiter().GetResult();
 
     private static bool Fails(Action action)
     {

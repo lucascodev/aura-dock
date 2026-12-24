@@ -78,17 +78,24 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         throw new IOException(T($"\"{path}\" was not found. Check the path."));
     }
 
-    public void CreateFolder(string parent, string baseName) => Directory.CreateDirectory(AvailablePath.Find(parent, baseName, ""));
+    public string CreateFolder(string parent, string baseName) => Directory.CreateDirectory(AvailablePath.Find(parent, baseName, "")).FullName;
 
-    public void CreateTextFile(string parent, string baseName) => File.WriteAllText(AvailablePath.Find(parent, baseName, ".txt"), "");
+    public string CreateTextFile(string parent, string baseName)
+    {
+        var path = AvailablePath.Find(parent, baseName, ".txt");
+        File.WriteAllText(path, "");
+        return path;
+    }
 
-    public void CreateShortcut(string target, string folder)
+    public string CreateShortcut(string target, string folder)
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
-        var shortcut = shell.CreateShortcut(AvailablePath.Find(folder, T($"{Path.GetFileNameWithoutExtension(target)} - Shortcut"), ".lnk"));
+        var path = AvailablePath.Find(folder, T($"{Path.GetFileNameWithoutExtension(target)} - Shortcut"), ".lnk");
+        var shortcut = shell.CreateShortcut(path);
         shortcut.TargetPath = target;
         shortcut.WorkingDirectory = Path.GetDirectoryName(target) ?? "";
         shortcut.Save();
+        return path;
     }
 
     public void Open(string path)

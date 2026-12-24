@@ -63,4 +63,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Copiar um arquivo sobre outro com o mesmo nome: a pergunta do Windows aparece
 - [ ] Fechar o Aura Dock no meio de uma cópia: a janela do Windows volta e a cópia termina
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
+- [ ] Nos arquivos, copiar, mover, criar uma pasta e excluir, e desfazer cada um com `Ctrl+Z`
+- [ ] Abrir pastas em abas com `Ctrl+T` e o botão do meio, e arrastar um arquivo para outra aba
+- [ ] Mudar o tamanho dos ícones com `Ctrl` e a roda, fechar a janela e abrir de novo: o tamanho é o mesmo
 - [ ] Abrir PowerShell e WSL no terminal

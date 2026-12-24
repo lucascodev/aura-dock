@@ -30,7 +30,7 @@ internal sealed class ItemShortcuts(FolderCommands commands)
         Key.X when selection.Count > 0 => Run(() => commands.Cut(selection)),
         Key.D when selection.Count > 0 => Run(() => commands.Duplicate(selection)),
         Key.V => Run(commands.Paste),
-        Key.Z when commands.CanUndoRename => Run(commands.UndoRename),
+        Key.Z => Run(commands.Undo),
         _ => false
     };
 

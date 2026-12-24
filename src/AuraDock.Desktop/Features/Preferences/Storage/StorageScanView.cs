@@ -162,7 +162,7 @@ internal sealed class StorageScanView : StackPanel
     private async Task DiscardAsync(LargeFile file)
     {
         if (!Confirmation.Ask(owner, T($"Move {file.Name} to the Trash?\n\nThe space is only freed when the Trash is emptied."), T("Move to Trash"))) return;
-        if (!await PreferenceGuard.TryAsync(() => Task.Run(() => services.Trash.MoveToTrash(file.Path)), this) || path.Count == 0) return;
+        if (!await PreferenceGuard.TryAsync(() => services.Trash.MoveToTrashAsync([file.Path]), this) || path.Count == 0) return;
         // The sizes of the folders are only measured again in a new analysis.
         foreach (var folder in known.Keys.ToList()) known[folder] = known[folder] with { LargeFiles = known[folder].LargeFiles.Where(other => other.Path != file.Path).ToList() };
         if (known.TryGetValue(path.Peek(), out var scan)) ShowFiles(scan);
