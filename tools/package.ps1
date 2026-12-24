@@ -21,7 +21,8 @@ $installer = Join-Path $distribution "$name-setup.exe"
 
 function Write-Hash([string]$file) {
     $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
-    Set-Content "$file.sha256" "$hash  $(Split-Path $file -Leaf)" -Encoding ascii
+    # sha256sum does not find the file when the line ends the way Windows does.
+    Set-Content "$file.sha256" "$hash  $(Split-Path $file -Leaf)`n" -Encoding ascii -NoNewline
     Write-Host "Created: $file"
     Write-Host "SHA-256: $hash"
 }
