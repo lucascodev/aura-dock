@@ -35,6 +35,7 @@ flowchart TD
 | `Notifications`, `Media`, `Focus`, `Calendars` | Notificações, Não perturbe, música, temporizador e calendário |
 | `Theming`, `Icons`, `Shortcuts` | Tema, estilos, tratamento dos ícones e teclado |
 | `Computer/*` | O que se ajusta no Windows: tela, som, rede, energia, contas |
+| `AppUpdates` | Versões novas do próprio Aura Dock |
 | `Common` | O que serve a mais de um contexto |
 
 `Infrastructure/Native` tem as declarações das funções do Windows, um arquivo por biblioteca.

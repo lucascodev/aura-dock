@@ -23,5 +23,6 @@ Each important choice has a record of its context, the alternatives and the cons
 | [0003](adr/0003-organized-by-context.md) | Folders by context inside each layer |
 | [0004](adr/0004-security-model.md) | Security model |
 | [0005](adr/0005-own-test-runner.md) | A small test runner of our own |
+| [0006](adr/0006-updates.md) | Updates from GitHub, only when asked |
 
 To record another one, copy the [template](adr/template.md) with the next number.

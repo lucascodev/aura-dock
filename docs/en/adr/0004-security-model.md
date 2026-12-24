@@ -13,7 +13,7 @@ Every text that comes from outside is treated as suspicious: names of files and 
 1. A program of Windows is called by its full path, with `SystemProgram`. By name alone, another file could open in its place.
 2. Arguments go in `ArgumentList`. When that is not possible, the value is checked first.
 3. What runs as administrator goes through `Elevation`, with fixed values or values checked in `UseCases`. The elevated PowerShell looks for commands only in the folder of Windows.
-4. What runs by itself, without a click, does not run anything chosen by others and does not reach the network.
+4. What runs by itself, without a click, does not run anything chosen by others and does not reach the network. The daily notice of a new version is the exception, and it starts turned off. See [ADR 0006](0006-updates.md).
 5. Only `http` and `https` addresses are opened from a text (`WebAddress`).
 6. Passwords stay in the windows of Windows. When they go through the app, they are not kept or logged.
 7. Deleting files asks first, does not follow links and checks again before deleting.
