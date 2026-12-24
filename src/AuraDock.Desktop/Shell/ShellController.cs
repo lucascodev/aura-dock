@@ -6,6 +6,7 @@ using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.DesktopArea;
 using AuraDock.Desktop.Features.Docking;
+using AuraDock.Desktop.Features.Files.Transfers;
 using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Desktop.Features.Panels.Sound;
@@ -80,6 +81,7 @@ internal sealed class ShellController : IDisposable
     private readonly TrayController tray;
     private readonly PopupCoordinator popups;
     private readonly FilesController files;
+    private readonly TransfersController transfers;
     private readonly SettingsController settings;
     private readonly SystemWindows systemWindows;
     private readonly LauncherLibrary library;
@@ -120,6 +122,7 @@ internal sealed class ShellController : IDisposable
         TrayController tray,
         PopupCoordinator popups,
         FilesController files,
+        TransfersController transfers,
         SettingsController settings,
         SystemWindows systemWindows,
         LauncherLibrary library,
@@ -179,6 +182,7 @@ internal sealed class ShellController : IDisposable
         this.tray = tray;
         this.popups = popups;
         this.files = files;
+        this.transfers = transfers;
         this.settings = settings;
         this.systemWindows = systemWindows;
         this.library = library;
@@ -272,6 +276,7 @@ internal sealed class ShellController : IDisposable
         windowHeaders.Dispose();
         desktop.Dispose();
         tray.Dispose();
+        transfers.Dispose();
         windowMotion.Dispose();
         dockReservation?.Dispose();
         topBarReservation?.Dispose();
@@ -317,6 +322,7 @@ internal sealed class ShellController : IDisposable
         topBar.Apply(theme);
         hotCorner.Apply(theme);
         tray.Apply(theme.TopBar);
+        transfers.Apply(theme);
         dock.Apply(theme, entries, icons);
         windowMotion.Apply(theme);
         snapping.Apply(theme);

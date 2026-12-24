@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Rename several files at once, in the file manager and on the desktop: replace a text, add a text, or give a name with a number. The window shows the names before and after.
 - `Ctrl+Z` undoes the last renaming, of one item or of several.
+- Copying, moving and deleting files, here or in the Explorer, show the progress in a window with the look of the style, with pause and cancel. It can be turned off in **Customize theme** > **Files**.
 - KDE style, with a single panel at the bottom, the menu with categories, a button that shows the desktop, and light, dark and attached versions.
 - Each style has the shortcuts of its system, such as `Win+Space` for the search on macOS, `Win+A` for the apps in GNOME and `Win+W` for the open windows in KDE. The keys of another system can be used without changing the look, and the settings list the ones in use.
 - `Win+1` to `Win+9` open the apps of the dock.

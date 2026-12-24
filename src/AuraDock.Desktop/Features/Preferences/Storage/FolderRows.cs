@@ -48,6 +48,6 @@ internal sealed class FolderRows(IPersonalFolders folders, IFileTransfer transfe
         }
         await Task.Run(() => folders.SetPath(folder, target));
         refresh();
-        if (answer == MessageBoxResult.Yes) await Task.Run(() => transfer.Move(content, target));
+        if (answer == MessageBoxResult.Yes) await transfer.MoveAsync(content, target);
     }
 }

@@ -59,5 +59,8 @@ Before a release, or after changing one of these:
 - [ ] Turn the wheel and press the middle button over the sound of the bar and over an icon of the dock
 - [ ] Open every page of the settings, in both languages
 - [ ] Change the language, and see Aura Dock close and open again
+- [ ] Copy a large folder in the Explorer and another in Aura Dock: the progress appears in Aura Dock, and pause, continue and cancel work
+- [ ] Copy a file over another with the same name: the question of Windows appears
+- [ ] Close Aura Dock in the middle of a copy: the window of Windows comes back and the copy ends
 - [ ] Extract a zip, delete, and restore from the trash
 - [ ] Open PowerShell and WSL in the terminal

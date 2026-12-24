@@ -5,6 +5,7 @@ using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.DesktopArea.Widgets;
 using AuraDock.Desktop.Features.DesktopArea;
 using AuraDock.Desktop.Features.Docking;
+using AuraDock.Desktop.Features.Files.Transfers;
 using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Notifications;
@@ -27,6 +28,7 @@ using AuraDock.Infrastructure.DesktopArea;
 using AuraDock.Infrastructure.Docking;
 using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Details;
+using AuraDock.Infrastructure.Files.Progress;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Icons;
 using AuraDock.Infrastructure.Languages;
@@ -74,6 +76,7 @@ internal sealed class CompositionRoot : IDisposable
     private readonly NativeDesktop nativeDesktop = new();
     private readonly NativeSnapBar nativeSnapBar;
     private readonly BackgroundServices background;
+    private readonly TransferMonitor transfers;
 
     public CompositionRoot(ConfigurationFolder folder, LanguageServices language)
     {
@@ -82,6 +85,7 @@ internal sealed class CompositionRoot : IDisposable
         configurationWatcher = new ConfigurationWatcher(Folder);
 
         nativeSnapBar = new NativeSnapBar(Folder);
+        transfers = new TransferMonitor(Folder.Log);
         WindowPlatform.Attach(new WindowSurfaces(), new Pointer());
         var core = new CoreServices(Folder);
         background = new BackgroundServices(core);
@@ -138,6 +142,7 @@ internal sealed class CompositionRoot : IDisposable
             new TrayController(new TrayIcons(Folder.Log)),
             popups,
             files,
+            new TransfersController(transfers),
             new SettingsController(themes, styles, dockEntries, startApps, pin, icons, iconLoader),
             systemWindows,
             library,
@@ -183,6 +188,7 @@ internal sealed class CompositionRoot : IDisposable
         Taskbar.Show();
         nativeDesktop.ShowIcons();
         nativeSnapBar.Restore();
+        transfers.Stop();
     }
 
     public void Dispose()

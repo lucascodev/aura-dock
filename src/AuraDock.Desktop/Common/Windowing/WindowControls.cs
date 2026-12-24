@@ -22,7 +22,8 @@ internal static class WindowControls
         var isBare = theme.Header.Buttons == WindowButtonStyle.Arrows;
         var ordered = buttons.Children.OfType<Button>().ToList();
         buttons.Children.Clear();
-        for (var i = ordered.Count - 1; i >= 0; i--)
+        // On this side, the close button is the last one and the others keep their order.
+        foreach (var i in Enumerable.Range(1, ordered.Count - 1).Append(0))
         {
             ordered[i].Style = (Style)Application.Current.FindResource(isBare ? "ArrowWindowButton" : "SymbolWindowButton");
             ordered[i].Content = CreateGlyph((isBare ? Arrows : Symbols)[i]);

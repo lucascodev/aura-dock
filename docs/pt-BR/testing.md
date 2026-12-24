@@ -59,5 +59,8 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
 - [ ] Abrir todas as páginas das configurações, nos dois idiomas
 - [ ] Trocar o idioma e ver o Aura Dock fechar e abrir de novo
+- [ ] Copiar uma pasta grande no Explorador e outra no Aura Dock: o progresso aparece no Aura Dock, e pausar, continuar e cancelar funcionam
+- [ ] Copiar um arquivo sobre outro com o mesmo nome: a pergunta do Windows aparece
+- [ ] Fechar o Aura Dock no meio de uma cópia: a janela do Windows volta e a cópia termina
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
 - [ ] Abrir PowerShell e WSL no terminal

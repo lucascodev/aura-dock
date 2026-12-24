@@ -212,7 +212,8 @@ internal static class SettingsCatalog
             new ColorSetting(T("Folder color"), t => t.Files.FolderColor, (t, v) => t with { Files = t.Files with { FolderColor = v } }),
             Percent(T("Window opacity"), t => t.Files.BackgroundOpacity, (t, v) => t with { Files = t.Files with { BackgroundOpacity = v } }),
             new RangeSetting(T("Icon size"), 32, 140, 2, "px", t => t.Files.IconSize, (t, v) => t with { Files = t.Files with { IconSize = v } }),
-            new ToggleSetting(T("Show hidden files"), t => t.Files.ShowHidden, (t, v) => t with { Files = t.Files with { ShowHidden = v } })
+            new ToggleSetting(T("Show hidden files"), t => t.Files.ShowHidden, (t, v) => t with { Files = t.Files with { ShowHidden = v } }),
+            new ToggleSetting(T("Show the file transfers in Aura Dock"), t => t.Files.ShowTransfers, (t, v) => t with { Files = t.Files with { ShowTransfers = v } }, T("Takes the place of the copy window of Windows, which still appears for questions and errors."))
         ])
     ];
 

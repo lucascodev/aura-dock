@@ -10,7 +10,13 @@ public sealed class StyleSwitcherTests
     private readonly ShellTheme mac = CreateMac();
 
     [Fact]
-    public void KeepsWhatBelongsToThePerson() => Assert.Equal([@"C:\work"], switcher.Switch(mac, ShellStyle.Gnome).Files.Favorites);
+    public void KeepsWhatBelongsToThePerson()
+    {
+        var gnome = switcher.Switch(mac, ShellStyle.Gnome);
+
+        Assert.Equal([@"C:\work"], gnome.Files.Favorites);
+        Assert.False(gnome.Files.ShowTransfers);
+    }
 
     [Fact]
     public void EachStyleRemembersItsOwnLook()
@@ -36,6 +42,6 @@ public sealed class StyleSwitcherTests
     private static ShellTheme CreateMac()
     {
         var theme = new ShellTheme();
-        return theme with { Dock = theme.Dock with { IconSize = 61 }, Files = theme.Files with { Favorites = [@"C:\work"] } };
+        return theme with { Dock = theme.Dock with { IconSize = 61 }, Files = theme.Files with { Favorites = [@"C:\work"], ShowTransfers = false } };
     }
 }

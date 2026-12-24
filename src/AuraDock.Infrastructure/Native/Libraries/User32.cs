@@ -14,6 +14,8 @@ internal static class User32
     public const int TopmostStyle = 0x8;
     public const int ClickThroughStyle = 0x20;
     public const int NoActivateStyle = 0x08000000;
+    public const int LayeredStyle = 0x80000;
+    public const uint LayerOpacityFlag = 0x2;
     public const int ScreenWidthMetric = 0;
     public const int ScreenHeightMetric = 1;
     public const int HideCommand = 0;
@@ -37,6 +39,7 @@ internal static class User32
     [DllImport("user32.dll")] public static extern int GetWindowTextLengthW(nint window);
     [DllImport("user32.dll")] public static extern int GetWindowLongW(nint window, int index);
     [DllImport("user32.dll")] public static extern int SetWindowLongW(nint window, int index, int value);
+    [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(nint window, uint colorKey, byte opacity, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassNameW(nint window, StringBuilder name, int capacity);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(nint window, out uint processId);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(nint window, out NativeRect bounds);
