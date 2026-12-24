@@ -23,18 +23,19 @@ export const createAppOpener = ({ desk, windows, popovers, launcher, dock, files
     look: () => goTo('#theme')
   };
 
-  const open = app => {
+  // Only the dock puts away the app that is in front. The menu always opens.
+  const open = (app, { canHide = false } = {}) => {
     popovers.close();
     if (app !== 'apps') launcher.close();
     if (others[app]) others[app]();
     else if (!windows.has(app)) dock.hop(app);
-    else if (windows.isInFront(app)) windows.hide(app);
+    else if (canHide && windows.isInFront(app)) windows.hide(app);
     else windows.show(app);
   };
 
   for (const button of all('button[data-app]', desk)) button.addEventListener('click', () => {
     if (button.dataset.placeOf) openFolder(button.dataset.placeOf);
-    else open(button.dataset.app);
+    else open(button.dataset.app, { canHide: Boolean(button.closest('.dock')) });
   });
   for (const button of all('[data-open-page]', desk)) button.addEventListener('click', () => openSettingsPage(button.dataset.openPage));
   for (const button of all('[data-to]', desk)) button.addEventListener('click', () => {
