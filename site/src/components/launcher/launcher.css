@@ -88,6 +88,56 @@
   grid-template-columns: repeat(6,minmax(0,1fr));
 }
 
+[data-style=kde] .launcher {
+  inset: auto auto calc(var(--panel) + var(--gap)*2) var(--gap);
+  width: min(600px,calc(100% - var(--gap)*2));
+  height: min(580px,calc(100% - var(--panel) - var(--gap)*4));
+  padding: 12px;
+  display: grid;
+  grid-template: auto minmax(0,1fr)/164px minmax(0,1fr);
+  gap: 12px 16px;
+  border-radius: 5px;
+  background: var(--popup);
+  box-shadow: 0 0 0 1px rgb(252 252 252/.2),0 18px 44px -10px rgb(0 0 0/.65);
+}
+
+[data-style=kde] .launcher>input {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+  border-radius: 4px;
+}
+
+[data-style=kde] .filters {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 1px;
+  margin: 0;
+}
+
+[data-style=kde] .filters .pill {
+  padding: 6px 10px;
+  border-radius: 4px;
+  text-align: left;
+}
+
+[data-style=kde] .filters .pill:not(:hover,[aria-pressed=true]) {
+  background: none;
+}
+
+[data-style=kde] .launcher ul {
+  grid-template-columns: repeat(4,minmax(0,1fr))!important;
+}
+
+[data-style=kde] .launcher li button {
+  border-radius: 5px;
+}
+
+[data-style=kde] .launcher li .tile {
+  width: 48px;
+  height: 48px;
+}
+
 @container (max-width: 960px) {
   .launcher ul {
     grid-template-columns: repeat(5,minmax(0,1fr))!important;
@@ -101,6 +151,14 @@
 
   .launcher ul {
     grid-template-columns: repeat(4,minmax(0,1fr))!important;
+  }
+
+  [data-style=kde] .launcher {
+    grid-template-columns: 116px minmax(0,1fr);
+  }
+
+  [data-style=kde] .launcher ul {
+    grid-template-columns: repeat(3,minmax(0,1fr))!important;
   }
 
   .launcher li .tile {

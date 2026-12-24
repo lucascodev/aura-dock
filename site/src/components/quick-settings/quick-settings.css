@@ -128,3 +128,7 @@
 [data-style=gnome] .level b {
   display: none;
 }
+
+[data-style=kde] :is(.toggle,.level,.short) {
+  border-radius: 5px;
+}

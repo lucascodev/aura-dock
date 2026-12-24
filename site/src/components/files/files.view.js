@@ -21,7 +21,7 @@ export const files = page => {
   return appWindow(page, { app: 'files', name: t('Files'), isHidden: false }, html`
   <div class="split">
     <aside class="side">
-      <div class="grip strip"><b class="only-gnome">${t('Files')}</b></div>
+      <div class="grip strip"><b class="only-gnome only-kde">${t('Files')}</b></div>
       <nav aria-label="${t('Places')}">${createPlaceGroups(t).map(group => html`
       <h4>${group.name}</h4>${group.places.map(id => placeButton(byId.get(id)))}`)}
       </nav>

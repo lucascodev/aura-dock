@@ -60,8 +60,9 @@
   background: var(--wall) center/cover;
 }
 
-html:not([data-style=gnome]) .desk .only-gnome,
-[data-style=gnome] .desk .only-mac {
+html:not([data-style=gnome],[data-style=kde]) .desk [class*=only-]:not(.only-mac),
+[data-style=gnome] .desk [class*=only-]:not(.only-gnome),
+[data-style=kde] .desk [class*=only-]:not(.only-kde) {
   display: none;
 }
 
@@ -169,6 +170,23 @@ html:not([data-style=gnome]) .desk .only-gnome,
 
 [data-style=gnome] .desk.light {
   --surface: #fbfaf9;
+}
+
+[data-style=kde] .desk {
+  --bar: 0px;
+  --panel: 44px;
+  --gap: 8px;
+  --accent: #3daee9;
+  --glyph: #3daee9;
+  --select: rgb(61 174 233/.35);
+  --surface: #202326;
+  --popup: rgb(32 35 38/.96);
+  font-family: "Noto Sans","Segoe UI Variable Text","Segoe UI",sans-serif;
+}
+
+[data-style=kde] .desk.light {
+  --surface: #eff0f1;
+  --ink: #232629;
 }
 
 [data-style=off] .desk {

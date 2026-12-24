@@ -23,7 +23,7 @@ export const essentials = asset => html`<meta charset="utf-8">
 
 export const head = ({ language, t, asset }, scripts) => {
   const title = t('Aura Dock: Windows, your way');
-  const description = t('A dock, top bar, file manager, terminal and settings for Windows 11, inspired by macOS and GNOME. Free and open source.');
+  const description = t('A dock, top bar, file manager, terminal and settings for Windows 11, inspired by macOS, GNOME and KDE. Free and open source.');
   const address = siteAddress + language.folder;
   const picture = `${siteAddress}social-${language.code}.png`;
 

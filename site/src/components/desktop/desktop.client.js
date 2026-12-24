@@ -44,7 +44,12 @@ export const createDesktop = (desk, root) => {
   setUpTrash(windows.get('trash'), desk);
   setUpSyncedSettings(desk);
 
+  desk.querySelector('[data-show-desktop]').addEventListener('click', windows.toggleDesktop);
   desk.querySelector('[data-close-all]').addEventListener('click', () => styles.set('off'));
+  // The menu of KDE does not cover the screen, so a click beside it also closes it.
+  desk.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.launcher, [data-app=apps]')) launcher.close();
+  });
   desk.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     popovers.close();

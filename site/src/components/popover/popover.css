@@ -21,3 +21,11 @@
   border-radius: 16px;
   backdrop-filter: none;
 }
+
+[data-style=kde] .pop {
+  top: auto;
+  bottom: calc(var(--panel) + var(--gap)*2);
+  right: var(--gap);
+  border-radius: 5px;
+  transform-origin: 50% 100%;
+}
