@@ -12,7 +12,8 @@ public sealed class ShellShortcuts : IShellShortcuts
     private const uint ReleasedFlag = 0x80;
     private const int ShiftKey = 0x10;
     private const int ControlKey = 0x11;
-    private const int AltKey = 0x12;
+    // The one on the right types characters in many layouts, and reaches here as Ctrl+Alt.
+    private const int LeftAltKey = 0xA4;
     private const int LeftWindows = 0x5B;
     private const int RightWindows = 0x5C;
     // Not assigned to any key, so no app reacts to it.
@@ -32,11 +33,11 @@ public sealed class ShellShortcuts : IShellShortcuts
 
     public event Action<ShellShortcut>? Pressed;
 
-    public void Apply(IReadOnlySet<ShellShortcut> enabled) => tracker.Enabled = enabled;
+    public void Apply(IReadOnlyDictionary<KeyCombination, ShellShortcut> keys) => tracker.Keys = keys;
 
     public void Dispose()
     {
-        Apply(new HashSet<ShellShortcut>());
+        Apply(new Dictionary<KeyCombination, ShellShortcut>());
         if (threadId != 0) KeyboardHook.PostThreadMessageW(threadId, QuitMessage, 0, 0);
     }
 
@@ -83,7 +84,7 @@ public sealed class ShellShortcuts : IShellShortcuts
         (IsHeld(LeftWindows) || IsHeld(RightWindows) ? HeldModifiers.Windows : 0)
         | (IsHeld(ControlKey) ? HeldModifiers.Control : 0)
         | (IsHeld(ShiftKey) ? HeldModifiers.Shift : 0)
-        | (IsHeld(AltKey) ? HeldModifiers.Alt : 0);
+        | (IsHeld(LeftAltKey) ? HeldModifiers.Alt : 0);
 
     private static bool IsHeld(int key) => (User32.GetAsyncKeyState(key) & 0x8000) != 0;
 }

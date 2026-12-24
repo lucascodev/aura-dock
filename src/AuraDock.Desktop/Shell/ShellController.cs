@@ -58,7 +58,9 @@ internal sealed class ShellController : IDisposable
     private readonly WindowPickerController picker;
     private readonly StyleSwitcher styles;
     private readonly ShowDesktop showDesktop;
+    private readonly ActiveWindowCommands activeWindow;
     private readonly VolumeController volume;
+    private readonly ISystemActions system;
     private readonly GlassRenderer glass;
     private readonly DockIconFactory icons;
     private readonly IActivityLog log;
@@ -134,7 +136,9 @@ internal sealed class ShellController : IDisposable
         WindowPickerController picker,
         StyleSwitcher styles,
         ShowDesktop showDesktop,
+        ActiveWindowCommands activeWindow,
         VolumeController volume,
+        ISystemActions system,
         GlassRenderer glass,
         DockIconFactory icons,
         IActivityLog log,
@@ -156,7 +160,9 @@ internal sealed class ShellController : IDisposable
         this.picker = picker;
         this.styles = styles;
         this.showDesktop = showDesktop;
+        this.activeWindow = activeWindow;
         this.volume = volume;
+        this.system = system;
         this.glass = glass;
         this.icons = icons;
         this.log = log;
@@ -647,7 +653,8 @@ internal sealed class ShellController : IDisposable
         switch (shortcut)
         {
             case ShellShortcut.Launcher when theme.Shortcuts.WindowsKeyOpens == LauncherTarget.Overview: ToggleOverview(); return;
-            case ShellShortcut.Launcher: ToggleLauncher(); return;
+            case ShellShortcut.Launcher or ShellShortcut.Apps: ToggleLauncher(); return;
+            case ShellShortcut.Overview: ToggleOverview(); return;
             case ShellShortcut.Search: ShowLauncherSearch(); return;
             case ShellShortcut.QuickSettings: popups.ShowQuickSettings(topBar.QuickSettingsAnchor); return;
             case ShellShortcut.Notifications: popups.ShowCalendar(topBar.ClockAnchor); return;
@@ -661,7 +668,21 @@ internal sealed class ShellController : IDisposable
             case ShellShortcut.Files: files.OpenNew(theme); break;
             case ShellShortcut.Settings: systemWindows.ShowPreferences(); break;
             case ShellShortcut.TaskManager: systemWindows.ShowTaskManager(); break;
+            case ShellShortcut.Terminal: terminal.OpenNew(); break;
+            case ShellShortcut.Minimize: activeWindow.Minimize(); break;
+            case ShellShortcut.HideApp: activeWindow.HideApp(); break;
+            case ShellShortcut.ToggleMaximize: activeWindow.ToggleMaximize(); break;
+            case ShellShortcut.QuitApp: activeWindow.QuitApp(); break;
+            case ShellShortcut.ToggleDock: EditTheme(current => current with { Dock = current.Dock with { AutoHide = !current.Dock.AutoHide } }); break;
+            case ShellShortcut.Lock: system.Lock(); break;
+            case ShellShortcut.ScreenCapture: system.OpenScreenCapture(); break;
+            case >= ShellShortcut.DockApp1 and <= ShellShortcut.DockApp9: OpenByNumber(shortcut - ShellShortcut.DockApp1 + 1); break;
         }
+    }
+
+    private void OpenByNumber(int position)
+    {
+        if (DockEntryList.FindApp(entries, position) is { } entry) OnEntryClicked(entry);
     }
 
     private void ShowLauncherSearch()

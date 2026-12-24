@@ -1,3 +1,4 @@
+using System.IO;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Windowing;
@@ -154,7 +155,9 @@ internal sealed class CompositionRoot : IDisposable
             new WindowPickerController(windowMotion, iconLoader, previews, core.Thumbnails),
             styles,
             new ShowDesktop(windows, new WindowCommands()),
+            new ActiveWindowCommands(windows, windowMotion, Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? ""),
             new VolumeController(new VolumeWheel(core.Volume)),
+            system,
             glass,
             icons,
             Folder,
