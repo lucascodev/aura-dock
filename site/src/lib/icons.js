@@ -15,11 +15,13 @@ export const gradients = () => raw(load('gradients'));
 // One color, the same of the text around it.
 export const glyph = name => raw(load(`glyphs/${name}`));
 
-// With its own colors. The style is for the ones that change from macOS to GNOME.
-export const art = (name, style) => raw(load(`art/${name}`).replace('class="art"', style ? `class="art only-${style}"` : 'class="art"'));
+// With its own colors. The styles are for the ones that change with the system.
+export const art = (name, ...styles) => raw(load(`art/${name}`).replace('class="art"', `class="${['art', ...styles.map(style => `only-${style}`)].join(' ')}"`));
 
-export const artOfBoth = (mac, gnome) => [art(mac, 'mac'), art(gnome, 'gnome')];
+export const appsArt = () => [art('apps-mac', 'mac'), art('apps-gnome', 'gnome'), art('apps-kde', 'kde')];
 
-export const folderArt = () => artOfBoth('folder', 'folder-gnome');
+export const filesArt = () => [art('files-mac', 'mac'), art('files-gnome', 'gnome'), art('folder', 'kde')];
+
+export const folderArt = () => [art('folder', 'mac', 'kde'), art('folder-gnome', 'gnome')];
 
 export const fileArt = label => raw(load('art/file').replace('LABEL', html`${label}`));

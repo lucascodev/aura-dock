@@ -14,6 +14,7 @@ internal sealed class SettingRowFactory(ThemeEditor editor)
         ToggleSetting toggle => CreateToggle(toggle),
         ChoiceSetting choice => CreateChoice(choice),
         ListSetting list => CreateList(list),
+        InformationSetting information => CreateInformation(information),
         ColorSetting color => CreateRow(color, null, new ColorPicker(color, editor)),
         _ => throw new NotSupportedException(definition.GetType().Name)
     };
@@ -88,6 +89,29 @@ internal sealed class SettingRowFactory(ThemeEditor editor)
                     editor.Edit(theme => setting.Set(theme, setting.Get(theme).Where(item => item != value).ToList()));
                     RenderItems();
                 }));
+            }
+        }
+    }
+
+    private FrameworkElement CreateInformation(InformationSetting setting)
+    {
+        var lines = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        lines.Loaded += (_, _) => editor.Changed += RenderLines;
+        lines.Unloaded += (_, _) => editor.Changed -= RenderLines;
+        RenderLines();
+        return CreateRow(setting, null, lines);
+
+        void RenderLines()
+        {
+            lines.Children.Clear();
+            foreach (var (name, value) in setting.Get(editor.Theme))
+            {
+                var keys = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold };
+                DockPanel.SetDock(keys, System.Windows.Controls.Dock.Right);
+                var line = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
+                line.Children.Add(keys);
+                line.Children.Add(new TextBlock { Text = name, Opacity = 0.8 });
+                lines.Children.Add(line);
             }
         }
     }

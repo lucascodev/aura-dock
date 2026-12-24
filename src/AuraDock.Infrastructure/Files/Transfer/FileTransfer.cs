@@ -1,47 +1,62 @@
 using System.IO.Compression;
+using AuraDock.Infrastructure.Common.Processes;
 using AuraDock.UseCases.Files.Transfer;
 
 namespace AuraDock.Infrastructure.Files.Transfer;
 
 public sealed class FileTransfer : IFileTransfer
 {
-    public void Copy(IReadOnlyList<string> paths, string destination)
+    public Task<TransferResult> CopyAsync(IReadOnlyList<string> paths, string destination)
     {
         var isSameFolder = paths.Any(path => IsInside(path, destination));
         var flags = ShellFileOperation.AllowUndo | (isSameFolder ? ShellFileOperation.RenameOnCollision : 0);
-        ShellFileOperation.Run(ShellFileOperation.Copy, paths, destination, (ushort)flags);
+        return RunAsync(() => ShellFileOperation.Copy(paths, destination, flags));
     }
 
-    public void Move(IReadOnlyList<string> paths, string destination)
+    public Task<TransferResult> MoveAsync(IReadOnlyList<string> paths, string destination)
     {
         var moved = paths.Where(path => !IsInside(path, destination)).ToList();
-        if (moved.Count > 0) ShellFileOperation.Run(ShellFileOperation.Move, moved, destination, ShellFileOperation.AllowUndo);
+        return moved.Count > 0 ? RunAsync(() => ShellFileOperation.Move(moved, destination, ShellFileOperation.AllowUndo)) : Task.FromResult(TransferResult.Nothing);
     }
 
-    // Without the no-confirmation flag, Windows itself asks before erasing.
-    public void DeletePermanently(IReadOnlyList<string> paths) => ShellFileOperation.Run(ShellFileOperation.Delete, paths, null, 0);
+    public Task<TransferResult> PutBackAsync(IReadOnlyList<TransferredItem> items) => RunAsync(() =>
+    {
+        var present = items.Where(item => Path.Exists(item.From)).ToList();
+        if (present.Count == 0) throw new FileNotFoundException(T("The item is no longer there."));
+        if (present.FirstOrDefault(item => Path.Exists(item.To)) is { } blocked) throw new IOException(T($"There is already an item named \"{Path.GetFileName(blocked.To)}\" in the original folder."));
+        foreach (var item in present) Directory.CreateDirectory(Path.GetDirectoryName(item.To)!);
+        return ShellFileOperation.MoveTo(present, ShellFileOperation.AllowUndo);
+    });
 
-    public Task CompressAsync(IReadOnlyList<string> paths, string destination) => Task.Run(() =>
+    // Without the no-confirmation flag, Windows itself asks before erasing.
+    public Task DeletePermanentlyAsync(IReadOnlyList<string> paths) => RunAsync(() => ShellFileOperation.Delete(paths, 0));
+
+    public Task<string> CompressAsync(IReadOnlyList<string> paths, string destination) => Task.Run(() =>
     {
         var name = paths.Count == 1 ? Path.GetFileNameWithoutExtension(paths[0]) : T("Files");
         var target = AvailablePath.Find(destination, name, ".zip");
         using var archive = ZipFile.Open(target, ZipArchiveMode.Create);
         foreach (var path in paths) AddEntry(archive, path);
+        return target;
     });
 
-    public Task ExtractAsync(string archive, string destination) => Task.Run(() =>
+    public Task<string> ExtractAsync(string archive, string destination) => Task.Run(() =>
     {
         try
         {
             var target = AvailablePath.Find(destination, Path.GetFileNameWithoutExtension(archive), "");
             ZipFile.ExtractToDirectory(archive, target);
             if (DownloadMark.Read(archive) is { } mark) DownloadMark.Write(target, mark);
+            return target;
         }
         catch (InvalidDataException exception)
         {
             throw new IOException(T("The compressed file is damaged or uses an unsupported format."), exception);
         }
     });
+
+    // Closing Aura Dock in the middle would leave half of a file behind, so the program waits for the end.
+    private static Task<TransferResult> RunAsync(Func<TransferResult> operation) => StaThread.RunAsync(operation, true);
 
     private static void AddEntry(ZipArchive archive, string path)
     {

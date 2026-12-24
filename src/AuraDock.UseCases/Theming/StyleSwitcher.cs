@@ -17,7 +17,7 @@ public sealed class StyleSwitcher(IStyleRepository styles)
     {
         TopBar = next.TopBar with { HiddenTrayApps = current.TopBar.HiddenTrayApps },
         Header = next.Header with { ExcludedApps = current.Header.ExcludedApps, UnpinnedApps = current.Header.UnpinnedApps },
-        Files = next.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden },
+        Files = next.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden, ShowTransfers = current.Files.ShowTransfers },
         Shortcuts = current.Shortcuts with { WindowsKeyOpens = next.Shortcuts.WindowsKeyOpens },
         Desktop = current.Desktop,
         Snap = current.Snap

@@ -25,7 +25,7 @@ internal sealed class ThemeSectionView : StackPanel
     private void AddStyles(ThemeEditor editor)
     {
         var styles = new WrapPanel { Margin = new Thickness(0, 8, 0, 2) };
-        foreach (var (style, name) in new[] { (ShellStyle.Mac, "macOS"), (ShellStyle.Gnome, "Linux (GNOME)") })
+        foreach (var (style, name) in StyleNames.All)
         {
             styles.Children.Add(PillButton.Create(editor.Theme.Style == style ? $"✓ {name}" : name, () => editor.SwitchStyle(style)));
         }

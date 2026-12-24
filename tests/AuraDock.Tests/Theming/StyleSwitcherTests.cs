@@ -1,4 +1,5 @@
 using AuraDock.Domain.Theming;
+using AuraDock.Domain.Theming.Input;
 using AuraDock.UseCases.Theming;
 
 namespace AuraDock.Tests.Theming;
@@ -9,7 +10,13 @@ public sealed class StyleSwitcherTests
     private readonly ShellTheme mac = CreateMac();
 
     [Fact]
-    public void KeepsWhatBelongsToThePerson() => Assert.Equal([@"C:\work"], switcher.Switch(mac, ShellStyle.Gnome).Files.Favorites);
+    public void KeepsWhatBelongsToThePerson()
+    {
+        var gnome = switcher.Switch(mac, ShellStyle.Gnome);
+
+        Assert.Equal([@"C:\work"], gnome.Files.Favorites);
+        Assert.False(gnome.Files.ShowTransfers);
+    }
 
     [Fact]
     public void EachStyleRemembersItsOwnLook()
@@ -23,9 +30,18 @@ public sealed class StyleSwitcherTests
         Assert.Equal(55d, switcher.Switch(back, ShellStyle.Gnome).Dock.IconSize);
     }
 
+    [Fact]
+    public void TheKeysFollowTheStyleAndTheMouseBelongsToIt()
+    {
+        var kde = switcher.Switch(mac, ShellStyle.Kde);
+
+        Assert.Equal(ShortcutKeys.Automatic, kde.Shortcuts.Keys);
+        Assert.True(kde.Mouse.ClickMinimizes);
+    }
+
     private static ShellTheme CreateMac()
     {
         var theme = new ShellTheme();
-        return theme with { Dock = theme.Dock with { IconSize = 61 }, Files = theme.Files with { Favorites = [@"C:\work"] } };
+        return theme with { Dock = theme.Dock with { IconSize = 61 }, Files = theme.Files with { Favorites = [@"C:\work"], ShowTransfers = false } };
     }
 }

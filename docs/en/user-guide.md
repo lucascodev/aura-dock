@@ -22,25 +22,65 @@ Dates, hours and numbers follow the region of Windows, which can be changed in *
 
 ## Styles
 
-In **Customize theme** > **System style**, or in the menu of the dock, choose between **macOS** and **Linux (GNOME)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, shortcuts and the desktop are shared.
+In **Customize theme** > **System style**, or in the menu of the dock, choose between **macOS**, **Linux (GNOME)** and **Linux (KDE)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, the shortcuts you turned off and the desktop are shared.
 
-GNOME has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, the calendar next to the notifications, and the **Activities** screen, with every open window and the search. It opens with the Windows key, in the top left corner or from the bar. On macOS, turn it on in **Shortcuts** > **What the Windows key opens**.
+- **macOS** has a clear bar, colored window buttons on the left, a dock that magnifies, the apps in a panel in the middle of the screen, and quick settings in loose pieces of glass.
+- **GNOME** has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, and the calendar next to the notifications.
+- **KDE** has a single panel at the bottom, with the menu, the apps, the tray, the clock and a button that shows the desktop. It floats, and goes to the edge of the screen while a window touches it. The menu has the categories beside the apps, and the window buttons are arrows.
+
+GNOME and KDE also open the **Activities** screen, with every open window and the search, when the mouse touches the top left corner. On macOS, turn it on in **Customize theme** > **Top bar**.
+
+Each style has ready versions in **Customize theme** > **Variations**. An update does not change the look you already use. To get the new look of a style, choose one of its variations.
 
 ## Shortcuts
 
-While the dock is open, these shortcuts open its windows instead of the ones of Windows. Each one can be turned off in **Customize theme** > **Shortcuts**.
+While the dock is open, it answers the shortcuts of the chosen style. The Windows key stands for Command on a Mac, and for Super or Meta on Linux.
 
-| Shortcut | Opens |
+In every style:
+
+| Shortcut | Action |
 |---|---|
-| Windows | Apps |
+| Windows | Apps, or Activities in GNOME |
 | Win+E | Files |
 | Win+I | Settings |
-| Win+A | Quick settings |
-| Win+N | Calendar and notifications |
-| Win+S | Search |
+| Win+1 to Win+9 | App of the dock in that position |
 | Ctrl+Shift+Esc | Task manager |
 
+By style:
+
+| Action | macOS | GNOME | KDE |
+|---|---|---|---|
+| Search | Win+Space, Win+S | Alt+F2 | Alt+Space, Alt+F2, Win+S |
+| Apps | Windows | Win+A | Windows |
+| Activities | Win+Ctrl+↑ | Windows | Win+W |
+| Quick settings | Win+A | Win+S | Win+A |
+| Calendar and notifications | Win+N | Win+N, Win+M | Win+N |
+| Terminal | | Ctrl+Alt+T | Ctrl+Alt+T |
+| Minimize the window | Win+M | Win+H | Win+Page Down |
+| Maximize or restore the window | Win+Ctrl+F | | Win+Page Up |
+| Hide the app | Win+H | | |
+| Close the windows of the app | Win+Q | | |
+| Hide or show the dock | Win+Alt+D | | |
+| Task manager | Win+Alt+Esc | | |
+| Lock | Win+Ctrl+Q | | |
+| Take a screenshot | Win+Shift+3, 4 or 5 | | |
+
+In **Customize theme** > **Shortcuts**, **Same keys as in** uses the keys of another system, or only the ones of Windows, without changing the look. Each group can be turned off, and its keys go back to Windows. **Shortcuts in use** shows what is on now.
+
+Win+D, Win+L, Win+V and Win with the arrows stay with Windows in every style.
+
 When a program running as administrator is in front, Windows does not let the dock see the keys and opens its own version.
+
+## Mouse
+
+| Action | macOS | GNOME | KDE |
+|---|---|---|---|
+| Middle button on an icon of the dock | Does nothing | New window | New window |
+| Click on the icon of the window in use | Does nothing | Does nothing | Minimizes |
+| Wheel over the sound of the bar | Does nothing | Volume | Volume |
+| Middle button on the sound of the bar | Does nothing | Mutes | Mutes |
+
+All of this can be changed in **Customize theme** > **Mouse**. There, the wheel over an icon of the dock can also switch between the windows of the app or change the volume.
 
 ## App with several windows
 
@@ -65,21 +105,28 @@ If a file has a mistake, the last valid one stays and the reason goes to `aurado
 |---|---|
 | `dock.position` | `bottom`, `left`, `right` |
 | `dock.iconShape` | `rounded`, `circle`, `none` |
-| `dock.indicator` | `dot`, `line`, `none` |
+| `dock.indicator` | `dot`, `line`, `highlight`, `none` |
 | `appearance.iconStyle` | `vivid`, `original`, `singleColor`, `glass`, `gray` |
 | `animation.launch` | `bounce`, `pulse`, `spin`, `none` |
 | `animation.minimize` | `genie`, `scale`, `none` (uses the one of Windows) |
+| `topBar.placement` | `top`, `withDock` (a single panel, with the dock at the bottom) |
 | `topBar.background` | `transparent`, `glass`, `solid` |
 | `topBar.textColor` | `auto` or a color, such as `#FFFFFF` |
 | `topBar.clock` | `right`, `center` |
+| `topBar.dateFormat` | `weekday`, `day`, `numbers` |
+| `header.buttons` | `colors`, `symbols`, `arrows` |
 | `header.enabled` | `true`, `false` (keeps the header of Windows in every app) |
 | `header.replaceAppButtons` | `true`, `false` (keeps the original buttons in apps that draw their own header) |
 | `header.excludedApps` | Processes that keep the header of Windows, such as `["regedit"]` |
 | `desktop.order` | `free`, `name`, `type`, `modified`, `size` |
 | `desktop.side` | `right`, `left` |
 | `menu.entrance` | `grow`, `slide`, `fade`, `none` |
-| `launcher.layout` | `fullScreen`, `panel`, `list` |
+| `launcher.layout` | `fullScreen`, `panel`, `list`, `menu` |
+| `panels.tiles` | `cards`, `pills`, `modules` |
 | `panels.today` | `circle`, `square` |
+| `shortcuts.keys` | `automatic` (the ones of the style), `mac`, `gnome`, `kde`, `windows` |
+| `mouse.dockWheel` | `none`, `switchWindows`, `volume` |
+| `mouse.middleClick` | `none`, `newWindow`, `minimize`, `close` |
 | `files.mode` | `dark`, `light` |
 | `files.favorites` | Folders of the sidebar, such as `["D:\\Photos"]` |
 
@@ -106,9 +153,38 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+L` | Type a path, such as `\\server\folder` |
 | `Ctrl+K` | Connect to a server |
 | `Ctrl+N` | New window |
+| `Ctrl+T` | New tab |
+| `Ctrl+W` | Close the tab, or the window when it is the last one |
+| `Ctrl+Shift+W` | Close the window with all of its tabs |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab` | Next and previous tab |
+| Middle button on a folder | Open the folder in a new tab |
+| `Ctrl` with `+`, `-` or the wheel | Larger or smaller icons |
+| `Ctrl+0` | Normal size of the icons |
 | `Ctrl+H` | Show hidden files |
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
+| `F2` | Rename what is selected, one item or several |
+| `Ctrl+Z` | Undo the last change to the files |
+
+To move files to the folder of another tab, drag them to the tab. Hold them over it for a moment to open the tab and choose a folder inside it.
+
+To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
+
+No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names.
+
+### Undo
+
+`Ctrl+Z` undoes copying, moving, renaming, creating, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
+
+- What was copied or created goes to the trash, and is not erased.
+- No file is replaced when an item goes back to its place.
+- What was deleted without the trash, or replaced by another file, cannot be brought back.
+
+### File transfers
+
+When a copy, a move or a deletion takes more than a moment, its progress appears in a window of Aura Dock, beside the bar, with the buttons to pause and cancel. This also applies to what is copied in the Explorer. Closing the window does not stop the transfers.
+
+Windows still does the work, at the same speed. When it needs to ask something, such as replacing a file, its own window appears. To always use the window of Windows, turn off **Customize theme** > **Files** > **Show the file transfers in Aura Dock**.
 
 ## Desktop
 

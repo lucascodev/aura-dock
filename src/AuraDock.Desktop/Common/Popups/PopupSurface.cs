@@ -13,10 +13,10 @@ internal sealed class PopupSurface : Grid
 
     private readonly Border glass;
 
-    public PopupSurface(UIElement content, ShellTheme theme, double padding)
+    public PopupSurface(UIElement content, ShellTheme theme, double padding, double? cornerRadius = null)
     {
         var appearance = theme.Appearance;
-        var corners = new CornerRadius(theme.Menu.CornerRadius);
+        var corners = new CornerRadius(cornerRadius ?? theme.Menu.CornerRadius);
         Margin = new Thickness(ShadowRoom);
         glass = new Border
         {

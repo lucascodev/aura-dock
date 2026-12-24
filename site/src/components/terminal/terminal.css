@@ -171,7 +171,7 @@
   margin-left: 10px;
 }
 
-[data-style=gnome] .tabs {
+:is([data-style=gnome],[data-style=kde]) .tabs {
   padding: 0 110px 0 14px;
 }
 

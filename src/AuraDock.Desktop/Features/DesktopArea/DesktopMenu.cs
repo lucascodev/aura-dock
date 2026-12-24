@@ -26,6 +26,7 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
             new(T("New text file"), commands.CreateTextFile)
         };
         if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
+        UndoEntry.Add(entries, commands);
         entries.Add(MenuEntry.Separator);
         if (viewModel.Settings.ShowWidgets) entries.Add(new MenuEntry(T("Add widget…"), showWidgets));
         entries.Add(new MenuEntry(T("Use stacks"), ToggleStacks, viewModel.Settings.UseStacks ? T("Active") : ""));
@@ -38,6 +39,7 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
         entries.Add(new MenuEntry(T("Change wallpaper…"), actions.OpenWallpapers));
         entries.Add(new MenuEntry(T("Display settings…"), () => actions.OpenWindowsSettings("display")));
         entries.Add(new MenuEntry(T("Customize desktop"), () => actions.OpenSettings(SettingsPage.Desktop)));
+        entries.Add(new MenuEntry(T("Customize theme"), () => actions.OpenSettings(SettingsPage.Theme)));
         return entries;
     }
 

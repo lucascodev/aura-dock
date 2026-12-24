@@ -13,6 +13,7 @@ namespace AuraDock.Desktop.Features.Launcher;
 internal static class LauncherTile
 {
     private const double ListIconSize = 30;
+    private const double LargestRadius = 12;
 
     public static HoverButton Create(InstalledApp app, ShellTheme theme, PopupBrushes brushes, IconLoader icons, Action open)
     {
@@ -37,6 +38,6 @@ internal static class LauncherTile
         DockPanel.SetDock(icon, isList ? System.Windows.Controls.Dock.Left : System.Windows.Controls.Dock.Top);
         content.Children.Add(icon);
         content.Children.Add(label);
-        return new HoverButton(content, Brushes.Transparent, brushes.FillHover, 12, open) { ToolTip = app.Name };
+        return new HoverButton(content, Brushes.Transparent, brushes.FillHover, Math.Min(LargestRadius, theme.Menu.CornerRadius), open) { ToolTip = app.Name };
     }
 }

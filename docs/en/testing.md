@@ -48,8 +48,22 @@ Before a release, or after changing one of these:
 - [ ] Minimize, restore, maximize and snap windows
 - [ ] Two screens, and a scale other than 100%
 - [ ] A game or video in full screen hides the dock
-- [ ] Change from macOS to GNOME and back
+- [ ] Change to each style (macOS, GNOME and KDE) and back
+- [ ] In KDE, the bar stays over the panel, and both hide and come back together with **Hide automatically**
+- [ ] In KDE, the panel goes to the edge when a window is maximized, and floats again when the window is restored or minimized
+- [ ] With a window maximized, change the style and the icon size: the window never stays under the dock
+- [ ] In KDE, the tray, the sound and the clock stay visible after opening the app, the apps menu and Activities
+- [ ] In KDE, a left and a right click on a tray app, such as OneDrive, open its panel and its menu beside the bar
+- [ ] In KDE, touch the top left corner of the screen, and use the button that shows the desktop several times with many windows open
+- [ ] In each style, try the list in **Customize theme** > **Shortcuts** > **Shortcuts in use**
+- [ ] Turn the wheel and press the middle button over the sound of the bar and over an icon of the dock
 - [ ] Open every page of the settings, in both languages
 - [ ] Change the language, and see Aura Dock close and open again
+- [ ] Copy a large folder in the Explorer and another in Aura Dock: the progress appears in Aura Dock, and pause, continue and cancel work
+- [ ] Copy a file over another with the same name: the question of Windows appears
+- [ ] Close Aura Dock in the middle of a copy: the window of Windows comes back and the copy ends
 - [ ] Extract a zip, delete, and restore from the trash
+- [ ] In the files, copy, move, create a folder and delete, and undo each one with `Ctrl+Z`
+- [ ] Open folders in tabs with `Ctrl+T` and the middle button, and drag a file to another tab
+- [ ] Change the size of the icons with `Ctrl` and the wheel, close the window and open it again: the size is the same
 - [ ] Open PowerShell and WSL in the terminal

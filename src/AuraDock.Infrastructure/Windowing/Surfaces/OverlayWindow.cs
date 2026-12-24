@@ -9,6 +9,7 @@ internal static class OverlayWindow
     private const nint TopmostOrder = -1;
     private const nint TopOrder = 0;
     private const nint NotTopmostOrder = -2;
+    private const nint BottomOrder = 1;
     private const uint PreviousRelation = 3;
     private const uint NoOrderChange = 0x0004;
     private const uint NoOwnerOrder = 0x0200;
@@ -61,6 +62,9 @@ internal static class OverlayWindow
 
     public static void RaiseToTop(nint window) =>
         User32.SetWindowPos(window, TopmostOrder, 0, 0, 0, 0, NoSize | NoMove | NoActivate | NoOwnerOrder);
+
+    public static void SendToBack(nint window) =>
+        User32.SetWindowPos(window, BottomOrder, 0, 0, 0, 0, NoSize | NoMove | NoActivate | NoOwnerOrder);
 
     // The active window keeps its place in front of the one that is released.
     public static bool LeaveTop(nint window)

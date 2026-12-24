@@ -17,74 +17,6 @@
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="-1" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
-    <Window.Resources>
-        <ItemsPanelTemplate x:Key="GridPanel">
-            <WrapPanel />
-        </ItemsPanelTemplate>
-        <ItemsPanelTemplate x:Key="ListPanel">
-            <VirtualizingStackPanel />
-        </ItemsPanelTemplate>
-        <DataTemplate x:Key="GridItem">
-            <StackPanel Width="{Binding CellWidth}">
-                <Image Source="{Binding Icon}" Width="{Binding IconSize}" Height="{Binding IconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="{Binding Name}"
-                           ToolTip="{Binding Item.FullPath}"
-                           Margin="0,5,0,0"
-                           FontSize="13"
-                           MaxHeight="36"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.65" TextAlignment="Center" TextWrapping="Wrap">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <Trigger Property="Text" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </StackPanel>
-        </DataTemplate>
-        <Style x:Key="TextButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Opacity" Value="0.7" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="1" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
-        <DataTemplate x:Key="ListItem">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="34" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="150" />
-                    <ColumnDefinition Width="90" />
-                </Grid.ColumnDefinitions>
-                <Image Source="{Binding Icon}" Width="24" Height="24" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Grid.Column="1" ToolTip="{Binding Item.FullPath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                    <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="   " /><Run Text="{Binding Detail, Mode=OneWay}" FontSize="12" />
-                </TextBlock>
-                <TextBlock Grid.Column="2" Text="{Binding Modified}" VerticalAlignment="Center" Opacity="0.7" />
-                <TextBlock Grid.Column="3" Text="{Binding Size}" VerticalAlignment="Center" TextAlignment="Right" Opacity="0.7" />
-            </Grid>
-        </DataTemplate>
-    </Window.Resources>
     <Grid Background="{DynamicResource Surface}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="210" />
@@ -173,6 +105,7 @@
                     </Grid>
                 </DockPanel>
             </Border>
+            <Border x:Name="TabBar" DockPanel.Dock="Top" Height="40" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Visibility="Collapsed" />
             <Border DockPanel.Dock="Bottom" Height="30" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <DockPanel Margin="16,0">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -193,35 +126,7 @@
                     </ItemsControl>
                 </DockPanel>
             </Border>
-            <Grid x:Name="ListHeader" DockPanel.Dock="Top" Margin="21,8,21,0" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="34" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="150" />
-                    <ColumnDefinition Width="90" />
-                </Grid.ColumnDefinitions>
-                <Button x:Name="NameHeader" Grid.Column="1" Style="{StaticResource TextButton}" Content="{languages:Text Name}" FontSize="12" HorizontalContentAlignment="Left" />
-                <Button x:Name="ModifiedHeader" Grid.Column="2" Style="{StaticResource TextButton}" Content="{languages:Text 'Modified on'}" FontSize="12" HorizontalContentAlignment="Left" />
-                <Button x:Name="SizeHeader" Grid.Column="3" Style="{StaticResource TextButton}" Content="{languages:Text Size}" FontSize="12" HorizontalContentAlignment="Right" />
-            </Grid>
-            <Grid>
-                <ListBox x:Name="ItemsList"
-                         SelectionMode="Extended"
-                         AllowDrop="True"
-                         ItemsSource="{Binding Items}"
-                         ItemContainerStyle="{StaticResource RowContainer}"
-                         ItemTemplate="{StaticResource GridItem}"
-                         ItemsPanel="{StaticResource GridPanel}"
-                         HorizontalContentAlignment="Stretch"
-                         Background="Transparent"
-                         BorderThickness="0"
-                         Padding="12"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Message}" Opacity="0.65" MaxWidth="460" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
-                    <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="{languages:Text 'Sign in with another account'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />
-                </StackPanel>
-            </Grid>
+            <Grid x:Name="FolderArea" />
         </DockPanel>
     </Grid>
 </Window>

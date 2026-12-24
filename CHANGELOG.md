@@ -4,6 +4,36 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.0] - 2026-12-24
+
+The KDE style arrives, and the file manager gets tabs, undo and its own window for transfers.
+
+### Added
+
+- Rename several files at once, in the file manager and on the desktop: replace a text, add a text, or give a name with a number. The window shows the names before and after.
+- Tabs in the file manager, with `Ctrl+T`, `Ctrl+W` and `Ctrl+Tab`. The middle button opens a folder in a tab, and files can be dragged from one tab to another.
+- `Ctrl+Z` undoes the last changes to the files: copying, moving, renaming, creating, compressing, extracting and moving to the trash.
+- `Ctrl` with `+`, `-`, `0` or the wheel changes the size of the icons in the file manager.
+- Copying, moving and deleting files, here or in the Explorer, show the progress in a window with the look of the style, with pause and cancel. It can be turned off in **Customize theme** > **Files**.
+- KDE style, with a single panel at the bottom, the menu with categories, a button that shows the desktop, and light, dark and attached versions.
+- Each style has the shortcuts of its system, such as `Win+Space` for the search on macOS, `Win+A` for the apps in GNOME and `Win+W` for the open windows in KDE. The keys of another system can be used without changing the look, and the settings list the ones in use.
+- `Win+1` to `Win+9` open the apps of the dock.
+- Mouse options: the wheel and the middle button over the icons of the dock, minimizing by clicking the icon of the window in use, and the volume with the wheel over the sound.
+- New options in the theme: place of the bar, date format, corners of the panels, and quick settings in loose pieces.
+
+### Changed
+
+- The macOS and GNOME styles are closer to the current versions of those systems. To see it in a style you already use, choose one of its variations in **Customize theme**.
+- On macOS, the apps open in a panel in the middle of the screen, and `Win+Space`, `Win+M`, `Win+H` and `Win+Q` now do what Command does on a Mac. In GNOME, `Win+A`, `Win+S` and `Win+H` also follow the system. To go back, choose **Windows** in **Customize theme** > **Shortcuts** > **Same keys as in**.
+
+### Fixed
+
+- After changing the style or the size of the dock, maximized windows no longer stay under it.
+- Minimizing many windows at once no longer closes Aura Dock.
+- The sound of Windows no longer appears in the tray beside the one of the bar.
+- The panels and menus of the tray apps, such as OneDrive, open next to their icon in the bar.
+- In GNOME, the buttons of the windows of Aura Dock follow the order of the system: minimize, maximize and close.
+
 ## [0.2.0] - 2026-12-24
 
 The interface is now also in English.

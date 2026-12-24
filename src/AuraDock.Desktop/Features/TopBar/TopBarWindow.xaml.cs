@@ -1,6 +1,12 @@
 using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Features.Docking;
 using AuraDock.Desktop.Features.Tray;
 using AuraDock.Domain.Theming.TopBar;
 using AuraDock.Domain.Theming;
@@ -16,9 +22,12 @@ public partial class TopBarWindow : Window
     private const double PillGap = 3;
     private const double ItemRadius = 5;
     private const double CornerSize = 2;
+    private const double EndMargin = 10;
+    private const double PanelEndMargin = 4;
     private const double GlassTintOpacity = 0.16;
     private const double HitTestOpacity = 0.004;
 
+    private readonly WheelSteps wheel = new();
     private ShellTheme theme = new();
     private bool isInCorner;
     private bool isQuiet;
@@ -41,6 +50,14 @@ public partial class TopBarWindow : Window
         NetworkButton.MouseLeftButtonUp += (_, _) => QuickSettingsRequested?.Invoke(NetworkButton);
         QuickSettingsButton.MouseLeftButtonUp += (_, _) => QuickSettingsRequested?.Invoke(QuickSettingsButton);
         ClockButton.MouseLeftButtonUp += (_, _) => CalendarRequested?.Invoke(ClockButton);
+        DesktopButton.MouseLeftButtonUp += (_, _) => DesktopRequested?.Invoke();
+        SizeChanged += (_, _) => RestorePosition();
+        foreach (var button in new[] { NetworkButton, QuickSettingsButton }) ListenToWheel(button);
+        MouseRightButtonUp += (_, arguments) =>
+        {
+            // The icons of the tray have their own menus.
+            if (!Tray.IsMouseOver) MenuRequested?.Invoke(Items, PointToScreen(arguments.GetPosition(this)));
+        };
         CenterClockButton.MouseLeftButtonUp += (_, _) => CalendarRequested?.Invoke(CenterClockButton);
     }
 
@@ -58,33 +75,57 @@ public partial class TopBarWindow : Window
     public event Action<FrameworkElement>? CalendarRequested;
     public event Action? SearchRequested;
     public event Action? ActivitiesRequested;
+    public event Action? DesktopRequested;
+    public event Action<int>? VolumeTurned;
+    public event Action? MuteRequested;
+    public event Action<FrameworkElement, Point>? MenuRequested;
     internal event Action<AppWindow, WindowCommand>? WindowCommandRequested;
 
     internal void Apply(ShellTheme newTheme)
     {
         theme = newTheme;
         var bar = theme.TopBar;
-        var isCentered = bar.Clock == ClockPlacement.Center;
+        var isPanel = theme.HasPanel;
+        var isCentered = bar.Clock == ClockPlacement.Center && !isPanel;
 
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = bar.FontSize;
-        WindowButtons.Visibility = ToVisibility(bar.ShowWindowButtons);
-        AppButton.Visibility = ToVisibility(bar.ShowActiveApp);
-        StartButton.Visibility = ToVisibility(!HasActivities);
+        WindowButtons.Visibility = ToVisibility(bar.ShowWindowButtons && !isPanel);
+        AppButton.Visibility = ToVisibility(bar.ShowActiveApp && !isPanel);
+        StartButton.Visibility = ToVisibility(!HasActivities && !isPanel);
         ActivitiesButton.Visibility = ToVisibility(HasActivities);
-        ShapeItems();
+        DesktopButton.Visibility = ToVisibility(isPanel && bar.ShowDesktopButton);
+        Items.Margin = new Thickness(isPanel ? PanelEndMargin : EndMargin, 0, isPanel ? PanelEndMargin : EndMargin, 0);
+        // Below the pointer, the name of a button would cover the panel.
+        Resources["ToolTipPlace"] = isPanel ? PlacementMode.Top : PlacementMode.Mouse;
+        SizeToContent = isPanel ? SizeToContent.Width : SizeToContent.Manual;
         NetworkButton.Visibility = ToVisibility(bar.ShowNetworkAndSound);
         SearchButton.Visibility = ToVisibility(bar.ShowSearch);
         QuickSettingsButton.Visibility = ToVisibility(bar.ShowQuickSettings);
         ClockButton.Visibility = ToVisibility(!isCentered);
         CenterClockButton.Visibility = ToVisibility(isCentered);
         RestorePosition();
+        ShapeItems();
         UpdateClock();
+    }
+
+    internal void Fit(ShellTheme fitted)
+    {
+        theme = fitted;
+        RestorePosition();
     }
 
     internal void ApplyBackground(GlassRenderer glass)
     {
         var bar = theme.TopBar;
+        if (theme.HasPanel)
+        {
+            // The dock behind it is already the background.
+            Backdrop.Background = null;
+            Tint.Background = ThemeColors.ToBrush("#000000", HitTestOpacity);
+            Foreground = ThemeColors.ToBrush(bar.TextColor != TopBarTheme.AutomaticColor ? bar.TextColor : DockInk.GetColor(theme.Dock));
+            return;
+        }
         var region = new Rect(0, 0, SystemParameters.PrimaryScreenWidth, bar.Height);
 
         Backdrop.Background = bar.Background == BarBackground.Glass ? glass.CreateBrush(region, theme.Dock.Blur) : null;
@@ -132,27 +173,64 @@ public partial class TopBarWindow : Window
         UpdateClock();
     }
 
-    internal void UpdateClock() => ClockText.Text = CenterClockText.Text = $"{(isQuiet ? QuietSymbol : "")}{ClockFormatter.Format(DateTime.Now, theme.TopBar)}";
+    internal void UpdateClock()
+    {
+        var bar = theme.TopBar;
+        var now = DateTime.Now;
+        var prefix = isQuiet ? QuietSymbol : "";
+        if (theme.HasPanel && bar.ShowDate) ShowClockLines(prefix + ClockFormatter.FormatTime(now, bar), ClockFormatter.FormatDate(now, bar));
+        else ClockText.Text = CenterClockText.Text = prefix + ClockFormatter.Format(now, bar);
+    }
+
+    // A panel is tall enough for the date to go under the time.
+    private void ShowClockLines(string time, string date)
+    {
+        ClockText.Inlines.Clear();
+        ClockText.Inlines.Add(new Run(time) { FontSize = theme.TopBar.FontSize + 1 });
+        ClockText.Inlines.Add(new LineBreak());
+        ClockText.Inlines.Add(new Run(date) { FontSize = theme.TopBar.FontSize - 1, FontWeight = FontWeights.Normal });
+    }
 
     internal void RestorePosition()
     {
-        if (Width != SystemParameters.PrimaryScreenWidth) Width = SystemParameters.PrimaryScreenWidth;
-        if (Height != theme.TopBar.Height) Height = theme.TopBar.Height;
-        if (Left != 0) Left = 0;
-        if (Top != 0) Top = 0;
+        var dock = theme.Dock;
+        var isPanel = theme.HasPanel;
+        // In the panel, the width comes from the content.
+        if (!isPanel && Width != SystemParameters.PrimaryScreenWidth) Width = SystemParameters.PrimaryScreenWidth;
+        var height = isPanel ? dock.Thickness : theme.TopBar.Height;
+        var left = isPanel ? SystemParameters.PrimaryScreenWidth - dock.EdgeDistance - ActualWidth : 0;
+        var top = isPanel ? SystemParameters.PrimaryScreenHeight - dock.EdgeDistance - dock.Thickness : 0;
+        if (Height != height) Height = height;
+        if (Left != left) Left = left;
+        if (Top != top) Top = top;
     }
 
-    private bool HasActivities => theme.TopBar.Menu == BarMenu.Activities;
+    internal void Slide(double offset, TimeSpan duration) =>
+        RootOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(theme.HasPanel ? offset : 0, duration) { EasingFunction = new QuadraticEase() });
+
+    private bool HasActivities => theme.TopBar.Menu == BarMenu.Activities && !theme.HasPanel;
 
     private void ShapeItems()
     {
-        var height = theme.TopBar.Height - (2 * PillGap);
-        foreach (var item in new[] { ActivitiesButton, StartButton, AppButton, ClockButton, CenterClockButton, QuickSettingsButton, SearchButton, NetworkButton })
+        var height = Height - (2 * PillGap);
+        foreach (var item in new[] { ActivitiesButton, StartButton, AppButton, DesktopButton, ClockButton, CenterClockButton, QuickSettingsButton, SearchButton, NetworkButton })
         {
             item.CornerRadius = new CornerRadius(HasActivities ? height / 2 : ItemRadius);
             item.Margin = new Thickness(0, HasActivities ? PillGap : 0, 0, HasActivities ? PillGap : 0);
         }
         CenterClockText.FontWeight = HasActivities ? FontWeights.Bold : FontWeights.Medium;
+    }
+
+    private void ListenToWheel(FrameworkElement button)
+    {
+        button.MouseWheel += (_, arguments) =>
+        {
+            if (theme.Mouse.WheelChangesVolume && wheel.Add(arguments.Delta) is var steps and not 0) VolumeTurned?.Invoke(steps);
+        };
+        button.MouseUp += (_, arguments) =>
+        {
+            if (theme.Mouse.WheelChangesVolume && arguments.ChangedButton == MouseButton.Middle) MuteRequested?.Invoke();
+        };
     }
 
     // Reaching the corner opens it once, and the pointer has to leave before it counts again.

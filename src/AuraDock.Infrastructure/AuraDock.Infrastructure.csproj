@@ -3,6 +3,10 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Part of .NET. Only the reading of the windows of other programs (UI Automation) is used here. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="AuraDock.Domain.Common.Languages.Translator" Static="true" />
   </ItemGroup>
   <ItemGroup>

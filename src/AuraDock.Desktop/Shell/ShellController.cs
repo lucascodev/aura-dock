@@ -6,8 +6,10 @@ using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.DesktopArea;
 using AuraDock.Desktop.Features.Docking;
+using AuraDock.Desktop.Features.Files.Transfers;
 using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Panels.Notifications;
+using AuraDock.Desktop.Features.Panels.Sound;
 using AuraDock.Desktop.Features.Terminal;
 using AuraDock.Desktop.Features.ThemeEditing;
 using AuraDock.Desktop.Features.TopBar;
@@ -19,6 +21,7 @@ using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Desktop.Features.Windowing.Snapping;
 using AuraDock.Domain.Docking;
 using AuraDock.Domain.Theming.Docking;
+using AuraDock.Domain.Theming.Input;
 using AuraDock.Domain.Theming.Launcher;
 using AuraDock.Domain.Theming;
 using AuraDock.Domain.Windowing;
@@ -55,6 +58,10 @@ internal sealed class ShellController : IDisposable
     private readonly ClearDockSide clearDockSide;
     private readonly WindowPickerController picker;
     private readonly StyleSwitcher styles;
+    private readonly ShowDesktop showDesktop;
+    private readonly ActiveWindowCommands activeWindow;
+    private readonly VolumeController volume;
+    private readonly ISystemActions system;
     private readonly GlassRenderer glass;
     private readonly DockIconFactory icons;
     private readonly IActivityLog log;
@@ -62,6 +69,7 @@ internal sealed class ShellController : IDisposable
 
     private readonly DockWindow dock = new();
     private readonly TopBarWindow topBar = new();
+    private readonly HotCornerWindow hotCorner = new();
     private readonly WindowMotionController windowMotion;
     private readonly WindowHeaderController windowHeaders;
     private readonly DesktopController desktop;
@@ -73,6 +81,7 @@ internal sealed class ShellController : IDisposable
     private readonly TrayController tray;
     private readonly PopupCoordinator popups;
     private readonly FilesController files;
+    private readonly TransfersController transfers;
     private readonly SettingsController settings;
     private readonly SystemWindows systemWindows;
     private readonly LauncherLibrary library;
@@ -91,6 +100,7 @@ internal sealed class ShellController : IDisposable
 
     private IScreenReservation? dockReservation;
     private IScreenReservation? topBarReservation;
+    private ShellTheme chosenTheme = new();
     private ShellTheme theme = new();
     private IReadOnlyList<DockEntry> loadedEntries = [];
     private IReadOnlyList<DockEntry> entries = [];
@@ -112,6 +122,7 @@ internal sealed class ShellController : IDisposable
         TrayController tray,
         PopupCoordinator popups,
         FilesController files,
+        TransfersController transfers,
         SettingsController settings,
         SystemWindows systemWindows,
         LauncherLibrary library,
@@ -128,6 +139,10 @@ internal sealed class ShellController : IDisposable
         ClearDockSide clearDockSide,
         WindowPickerController picker,
         StyleSwitcher styles,
+        ShowDesktop showDesktop,
+        ActiveWindowCommands activeWindow,
+        VolumeController volume,
+        ISystemActions system,
         GlassRenderer glass,
         DockIconFactory icons,
         IActivityLog log,
@@ -148,6 +163,10 @@ internal sealed class ShellController : IDisposable
         this.clearDockSide = clearDockSide;
         this.picker = picker;
         this.styles = styles;
+        this.showDesktop = showDesktop;
+        this.activeWindow = activeWindow;
+        this.volume = volume;
+        this.system = system;
         this.glass = glass;
         this.icons = icons;
         this.log = log;
@@ -163,6 +182,7 @@ internal sealed class ShellController : IDisposable
         this.tray = tray;
         this.popups = popups;
         this.files = files;
+        this.transfers = transfers;
         this.settings = settings;
         this.systemWindows = systemWindows;
         this.library = library;
@@ -182,7 +202,13 @@ internal sealed class ShellController : IDisposable
         previews.Changed += window => dock.ShowPreview(window, previews.Find(window));
         shortcuts.Pressed += shortcut => dock.Dispatcher.BeginInvoke(() => Open(shortcut));
         dock.EntryClicked += OnEntryClicked;
-        dock.MenuRequested += (entry, anchor) => popups.ShowDockMenu(entry, anchor, style => EditTheme(current => styles.Switch(current, style)), Application.Current.Shutdown);
+        dock.EntryMiddleClicked += OnEntryMiddleClicked;
+        dock.EntryScrolled += OnEntryScrolled;
+        dock.MenuRequested += (entry, anchor) => popups.ShowDockMenu(entry, anchor, SwitchStyle, Application.Current.Shutdown);
+        topBar.MenuRequested += (anchor, point) => popups.ShowBarMenu(anchor, point, SwitchStyle, Application.Current.Shutdown);
+        topBar.VolumeTurned += steps => volume.Turn(steps, theme);
+        topBar.MuteRequested += () => volume.ToggleMute(theme);
+        hotCorner.Reached += ToggleOverview;
         popups.OwnAppRequested += Open;
         picker.WindowChosen += Bring;
         popups.SettingsRequested += page => settings.Open(page, Preview);
@@ -192,6 +218,10 @@ internal sealed class ShellController : IDisposable
         topBar.CalendarRequested += popups.ShowCalendar;
         topBar.SearchRequested += ShowLauncherSearch;
         topBar.ActivitiesRequested += ToggleOverview;
+        topBar.DesktopRequested += showDesktop.Toggle;
+        topBar.MouseEnter += (_, _) => dock.Hold(theme.HasPanel);
+        topBar.MouseLeave += (_, _) => dock.Hold(false);
+        dock.ShelfMoved += topBar.Slide;
         topBar.WindowCommandRequested += RunWindowCommand;
         systemWindows.SettingsRequested += page => settings.Open(page, Preview);
         systemWindows.FolderRequested += path => files.OpenFolder(path);
@@ -207,6 +237,7 @@ internal sealed class ShellController : IDisposable
         Reload();
         topBar.Show();
         dock.Show();
+        StackBar();
         tray.HideRequested += process => EditTheme(current => current with { TopBar = current.TopBar with { HiddenTrayApps = [.. current.TopBar.HiddenTrayApps, process] } });
         tray.Start(topBar.Tray);
 
@@ -245,6 +276,7 @@ internal sealed class ShellController : IDisposable
         windowHeaders.Dispose();
         desktop.Dispose();
         tray.Dispose();
+        transfers.Dispose();
         windowMotion.Dispose();
         dockReservation?.Dispose();
         topBarReservation?.Dispose();
@@ -279,7 +311,8 @@ internal sealed class ShellController : IDisposable
     private void Render(ShellTheme newTheme)
     {
         popups.Close();
-        theme = newTheme.WithFittedDock();
+        chosenTheme = newTheme;
+        theme = FitDock(getSnapshot.Execute(entries).OpenWindows);
         popups.Theme = theme;
         shortcuts.Apply(ActiveShortcuts.Get(theme));
         systemWindows.Theme = theme;
@@ -287,22 +320,51 @@ internal sealed class ShellController : IDisposable
         entries = GetEntries();
         taskbar.Hide();
         topBar.Apply(theme);
+        hotCorner.Apply(theme);
         tray.Apply(theme.TopBar);
+        transfers.Apply(theme);
         dock.Apply(theme, entries, icons);
         windowMotion.Apply(theme);
         snapping.Apply(theme);
         windowHeaders.Apply(theme);
+        if (dock.IsLoaded) StackBar();
         ReserveScreen();
         PaintGlass();
         desktop.Apply(theme);
         RefreshSnapshot();
     }
 
+    private ShellTheme FitDock(IReadOnlyList<AppWindow> windows)
+    {
+        var panel = DockPlacement.GetGlassRegion(chosenTheme);
+        var scale = snapping.Scale;
+        return chosenTheme.WithFittedDock(PanelContact.IsTouched(windows, new ScreenRect(panel.X * scale, panel.Y * scale, panel.Width * scale, panel.Height * scale)));
+    }
+
+    private void FollowWindows(IReadOnlyList<AppWindow> windows)
+    {
+        var fitted = FitDock(windows);
+        if (fitted.Dock == theme.Dock) return;
+        theme = fitted;
+        popups.Theme = theme;
+        dock.Fit(theme);
+        topBar.Fit(theme);
+        PaintGlass();
+    }
+
+    // An owned window always stays in front of its owner, and the end of the panel is drawn over the dock.
+    private void StackBar()
+    {
+        topBar.Owner = theme.HasPanel ? dock : null;
+        KeepBarOverPanel();
+    }
+
     private IReadOnlyList<DockEntry> GetEntries()
     {
         var pinned = FilterEntries(loadedEntries);
         var composed = DockEntryList.Compose(pinned, theme.Dock.ShowRunningApps ? runningApps.Entries : [], theme.Dock.ShowMinimizedWindows ? minimizedWindows.Entries : []);
-        return theme.Dock.LauncherAtEnd ? DockEntryList.MoveLauncherToEnd(composed) : composed;
+        if (theme.Dock.LauncherAtEnd) return DockEntryList.MoveLauncherToEnd(composed);
+        return theme.HasPanel ? DockEntryList.MoveLauncherToStart(composed) : composed;
     }
 
     private void ReserveMinimized(AppWindow window)
@@ -339,7 +401,7 @@ internal sealed class ShellController : IDisposable
         var scale = HwndSource.FromHwnd(new WindowInteropHelper(topBar).Handle)?.CompositionTarget?.TransformToDevice.M22 ?? 1;
         windowMotion.Scale = scale;
         snapping.Scale = scale;
-        topBarReservation?.Reserve(ScreenEdge.Top, ToPixels(theme.TopBar.Height, scale));
+        topBarReservation?.Reserve(ScreenEdge.Top, ToPixels(theme.BarRoom, scale));
 
         var edge = theme.Dock.Position switch
         {
@@ -349,7 +411,7 @@ internal sealed class ShellController : IDisposable
         };
         taskbar.FreeSpace();
         taskbar.Hide();
-        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme.Dock), scale)) != true) return;
+        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme), scale)) != true) return;
         renewals = 0;
         clearanceTimer.Stop();
         clearanceTimer.Start();
@@ -358,16 +420,19 @@ internal sealed class ShellController : IDisposable
     // The windows get a moment to follow the new free area by themselves.
     private void ClearSide()
     {
-        if (dockReservation is null) return;
-        var isHonored = dockReservation.IsHonored(out var freeArea);
+        if (dockReservation is null || topBarReservation is null) return;
+        var isBarHonored = topBarReservation.IsHonored(out _);
+        var isDockHonored = dockReservation.IsHonored(out var freeArea);
+        var isHonored = isBarHonored && isDockHonored;
         if (!isHonored && renewals < MaximumRenewals)
         {
             renewals++;
-            dockReservation.Renew();
+            if (!isBarHonored) topBarReservation.Renew();
+            if (!isDockHonored) dockReservation.Renew();
             clearanceTimer.Start();
             return;
         }
-        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme.Dock), snapping.Scale);
+        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme), snapping.Scale);
         clearDockSide.Execute(getSnapshot.Execute(entries).OpenWindows, theme.Dock.Position, thickness, SystemParameters.PrimaryScreenWidth * snapping.Scale, SystemParameters.PrimaryScreenHeight * snapping.Scale);
         log.Log($"Space of the dock: {theme.Dock.Position}, {thickness} px requested, free area {freeArea}, {(isHonored ? "right" : "Windows did not comply")} after {renewals} more attempts");
     }
@@ -383,6 +448,7 @@ internal sealed class ShellController : IDisposable
     {
         var snapshot = getSnapshot.Execute(entries);
         RefreshOpenWindows(snapshot.OpenWindows);
+        FollowWindows(snapshot.OpenWindows);
         dock.Update(snapshot);
         topBar.Update(snapshot);
         windowMotion.Remember(snapshot.OpenWindows);
@@ -397,6 +463,7 @@ internal sealed class ShellController : IDisposable
         if (snapshot.IsFullscreen) log.Log($"Dock hidden: {snapshot.ActiveWindow?.ProcessName} in full screen");
         dock.Visibility = visibility;
         topBar.Visibility = visibility;
+        hotCorner.Suspend(snapshot.IsFullscreen);
     }
 
     private void ReleaseStuckWindows(IReadOnlyList<AppWindow> windows)
@@ -436,6 +503,7 @@ internal sealed class ShellController : IDisposable
 
         overview.Close();
         popups.Close();
+        if (theme.Mouse.ClickMinimizes && MinimizeActive(entry)) return;
         if (ShowManyWindows(entry)) return;
         picker.Close();
         if (entry.Kind == DockEntryKind.Files)
@@ -468,9 +536,16 @@ internal sealed class ShellController : IDisposable
             return;
         }
 
+        if (openEntry.FindWindow(entry) is { } window) openEntry.Activate(window);
+        // A window that closed in the meantime must not start its app again.
+        else if (entry.Kind != DockEntryKind.MinimizedWindow) Launch(entry, () => openEntry.OpenNew(entry));
+    }
+
+    private void Launch(DockEntry entry, Action open)
+    {
         try
         {
-            if (openEntry.Execute(entry) != OpenOutcome.Launched) return;
+            open();
             dock.PlayLaunch(entry);
             library.RegisterLaunch(entry.Target);
         }
@@ -480,13 +555,64 @@ internal sealed class ShellController : IDisposable
         }
     }
 
+    // Returns false when the window in use is not the only one of the app.
+    private bool MinimizeActive(DockEntry entry)
+    {
+        if (entry.Kind is not (DockEntryKind.App or DockEntryKind.Files) || FindWindows(entry) is not [{ IsMinimized: false } window]) return false;
+        if (window.Handle != GetActiveHandle()) return false;
+        windowMotion.Minimize(window);
+        return true;
+    }
+
+    private void OnEntryMiddleClicked(DockEntry entry)
+    {
+        popups.Close();
+        switch (theme.Mouse.MiddleClick)
+        {
+            case DockMiddleClick.NewWindow: OpenNewWindow(entry); break;
+            case DockMiddleClick.Minimize: ForWindows(entry, window => !window.IsMinimized, windowMotion.Minimize); break;
+            case DockMiddleClick.Close: ForWindows(entry, _ => true, windowMotion.Close); break;
+        }
+    }
+
+    private void OpenNewWindow(DockEntry entry)
+    {
+        switch (entry.Kind)
+        {
+            case DockEntryKind.Files: files.OpenNew(theme); break;
+            case DockEntryKind.Terminal: terminal.OpenNew(); break;
+            case DockEntryKind.App: Launch(entry, () => openEntry.OpenNew(entry)); break;
+        }
+    }
+
+    private void ForWindows(DockEntry entry, Func<AppWindow, bool> applies, Action<AppWindow> execute)
+    {
+        if (entry.Kind is not (DockEntryKind.App or DockEntryKind.Files)) return;
+        foreach (var window in FindWindows(entry).Where(applies)) execute(window);
+    }
+
+    private void OnEntryScrolled(DockEntry entry, int steps)
+    {
+        switch (theme.Mouse.DockWheel)
+        {
+            case DockWheel.Volume: volume.Turn(steps, theme); break;
+            case DockWheel.SwitchWindows when entry.Kind is DockEntryKind.App or DockEntryKind.Files:
+                var open = FindWindows(entry);
+                // Away from the person goes back, as in a list.
+                if (open.Count > 0) Bring(WindowCycle.GetNeighbor(open, GetActiveHandle(), -Math.Sign(steps)));
+                break;
+        }
+    }
+
+    private nint GetActiveHandle() => getSnapshot.Execute(entries).ActiveWindow?.Handle ?? 0;
+
     // Returns false when there is nothing to choose from.
     private bool ShowManyWindows(DockEntry entry)
     {
         if (entry.Kind is not (DockEntryKind.App or DockEntryKind.Files)) return false;
         var open = FindWindows(entry);
         if (open.Count < 2) return false;
-        if (theme.Dock.ManyWindows == ManyWindowsAction.Cycle) Bring(WindowCycle.GetNext(open, getSnapshot.Execute(entries).ActiveWindow?.Handle ?? 0));
+        if (theme.Dock.ManyWindows == ManyWindowsAction.Cycle) Bring(WindowCycle.GetNext(open, GetActiveHandle()));
         else picker.Toggle(entry, () => FindWindows(entry).OrderBy(window => window.Handle).ToList(), dock.GetIcon(entry), theme, snapping.Scale);
         return true;
     }
@@ -521,6 +647,8 @@ internal sealed class ShellController : IDisposable
         themes.Save(edited);
         Render(edited);
     }
+
+    private void SwitchStyle(ShellStyle style) => EditTheme(current => styles.Switch(current, style));
 
     private void ToggleOverview()
     {
@@ -559,7 +687,8 @@ internal sealed class ShellController : IDisposable
         switch (shortcut)
         {
             case ShellShortcut.Launcher when theme.Shortcuts.WindowsKeyOpens == LauncherTarget.Overview: ToggleOverview(); return;
-            case ShellShortcut.Launcher: ToggleLauncher(); return;
+            case ShellShortcut.Launcher or ShellShortcut.Apps: ToggleLauncher(); return;
+            case ShellShortcut.Overview: ToggleOverview(); return;
             case ShellShortcut.Search: ShowLauncherSearch(); return;
             case ShellShortcut.QuickSettings: popups.ShowQuickSettings(topBar.QuickSettingsAnchor); return;
             case ShellShortcut.Notifications: popups.ShowCalendar(topBar.ClockAnchor); return;
@@ -573,7 +702,21 @@ internal sealed class ShellController : IDisposable
             case ShellShortcut.Files: files.OpenNew(theme); break;
             case ShellShortcut.Settings: systemWindows.ShowPreferences(); break;
             case ShellShortcut.TaskManager: systemWindows.ShowTaskManager(); break;
+            case ShellShortcut.Terminal: terminal.OpenNew(); break;
+            case ShellShortcut.Minimize: activeWindow.Minimize(); break;
+            case ShellShortcut.HideApp: activeWindow.HideApp(); break;
+            case ShellShortcut.ToggleMaximize: activeWindow.ToggleMaximize(); break;
+            case ShellShortcut.QuitApp: activeWindow.QuitApp(); break;
+            case ShellShortcut.ToggleDock: EditTheme(current => current with { Dock = current.Dock with { AutoHide = !current.Dock.AutoHide } }); break;
+            case ShellShortcut.Lock: system.Lock(); break;
+            case ShellShortcut.ScreenCapture: system.OpenScreenCapture(); break;
+            case >= ShellShortcut.DockApp1 and <= ShellShortcut.DockApp9: OpenByNumber(shortcut - ShellShortcut.DockApp1 + 1); break;
         }
+    }
+
+    private void OpenByNumber(int position)
+    {
+        if (DockEntryList.FindApp(entries, position) is { } entry) OnEntryClicked(entry);
     }
 
     private void ShowLauncherSearch()
@@ -585,9 +728,18 @@ internal sealed class ShellController : IDisposable
 
     private void KeepBarsAboveDesktop()
     {
-        if (desktop.Handle == 0) return;
-        if (!isMovingWindow) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, desktop.Handle);
-        WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(dock).Handle, desktop.Handle);
+        if (desktop.Handle != 0)
+        {
+            if (!isMovingWindow) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, desktop.Handle);
+            WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(dock).Handle, desktop.Handle);
+        }
+        KeepBarOverPanel();
+    }
+
+    // Raising the dock leaves behind the bar that is drawn over it, even though the bar belongs to it.
+    private void KeepBarOverPanel()
+    {
+        if (theme.HasPanel) WindowPlatform.Surfaces.KeepAbove(new WindowInteropHelper(topBar).Handle, new WindowInteropHelper(dock).Handle);
     }
 
     // Without our own bar, Windows drops its snap layouts from the top edge while a window is dragged, right where the top bar is.
@@ -600,7 +752,7 @@ internal sealed class ShellController : IDisposable
             snapping.Begin(moved);
             return;
         }
-        desktop.PlaceInFront(new WindowInteropHelper(topBar).Handle);
+        if (!theme.HasPanel) desktop.PlaceInFront(new WindowInteropHelper(topBar).Handle);
     }
 
     private void RecoverTopEdge()
@@ -616,6 +768,7 @@ internal sealed class ShellController : IDisposable
     {
         dock.Topmost = false;
         dock.Topmost = true;
+        KeepBarOverPanel();
     }
 
     private void OnWindowsChanged()

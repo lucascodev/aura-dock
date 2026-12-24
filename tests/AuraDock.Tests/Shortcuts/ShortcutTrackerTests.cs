@@ -8,7 +8,7 @@ public sealed class ShortcutTrackerTests
     private const int Windows = 0x5B;
     private const int Escape = 0x1B;
 
-    private readonly ShortcutTracker tracker = new() { Enabled = ActiveShortcuts.Get(new ShellTheme()) };
+    private readonly ShortcutTracker tracker = new() { Keys = ActiveShortcuts.Get(new ShellTheme()) };
 
     [Fact]
     public void TheWindowsKeyAloneOpensTheApps()

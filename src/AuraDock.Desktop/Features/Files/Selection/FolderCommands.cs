@@ -5,8 +5,10 @@ using System.Windows;
 using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Desktop.Features.Files.Previews;
+using AuraDock.Desktop.Features.Files.Renaming;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
+using AuraDock.UseCases.Files.Changes;
 
 namespace AuraDock.Desktop.Features.Files.Selection;
 
@@ -19,6 +21,10 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void Open(FileItemViewModel item) => Run(() => folder.OpenItem(item));
 
     public void OpenWindow(string path) => actions.OpenWindow(path);
+
+    public bool HasTabs => actions.OpenTab is not null;
+
+    public void OpenTab(string path) => actions.OpenTab?.Invoke(path);
 
     public void OpenWith(FileItemViewModel item) => Run(() => services.Tools.OpenWith(item.Item.FullPath));
 
@@ -40,11 +46,11 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, theme) { Owner = owner }.Show());
 
-    public void CreateFolder() => ChangeFolder(() => services.Files.CreateFolder(folder.CurrentPath, T("New folder")));
+    public void CreateFolder() => ChangeFolder(() => services.Changes.CreateFolder(folder.CurrentPath, T("New folder")));
 
-    public void CreateTextFile() => ChangeFolder(() => services.Files.CreateTextFile(folder.CurrentPath, T("New file")));
+    public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
 
-    public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Files.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
+    public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Changes.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
 
     public void Cut(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Run(() => FileClipboard.Set(paths, true)));
 
@@ -62,53 +68,70 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     }
 
     public void Duplicate(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, paths => ChangeFolder(() => services.Transfer.Copy(paths, folder.CurrentPath)));
-
-    public void Paste() => ChangeFolder(() =>
-    {
-        if (!FileClipboard.HasFiles) return;
-        var (paths, isCut) = FileClipboard.Get();
-        if (isCut)
+        WithFiles(items, async paths =>
         {
-            services.Transfer.Move(paths, folder.CurrentPath);
+            if (folder.AcceptsFiles) await TransferAsync(() => services.Changes.CopyAsync(paths, folder.CurrentPath));
+        });
+
+    public async void Paste()
+    {
+        if (!folder.AcceptsFiles) return;
+        await TransferAsync(() =>
+        {
+            if (!FileClipboard.HasFiles) return Task.CompletedTask;
+            var (paths, isCut) = FileClipboard.Get();
+            if (!isCut) return services.Changes.CopyAsync(paths, folder.CurrentPath);
+            // Before moving, because until the end the person may copy something else.
             FileClipboard.Clear();
-        }
-        else
-        {
-            services.Transfer.Copy(paths, folder.CurrentPath);
-        }
-    });
-
-    public void Drop(IReadOnlyList<string> paths, string destination, bool isCopy)
-    {
-        if (!LocationPath.AcceptsFiles(destination)) return;
-        Change(() =>
-        {
-            if (isCopy) services.Transfer.Copy(paths, destination);
-            else services.Transfer.Move(paths, destination);
+            return services.Changes.MoveAsync(paths, folder.CurrentPath);
         });
     }
 
-    public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Change(() =>
+    public async void Drop(IReadOnlyList<string> paths, string destination, bool isCopy)
     {
-        foreach (var path in paths) services.Trash.MoveToTrash(path);
-    }));
-
-    public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, paths => Change(() => services.Transfer.DeletePermanently(paths)));
-
-    public void Rename(FileItemViewModel item)
-    {
-        if (!item.CanChange) return;
-        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
-        if (dialog.ShowDialog() == true) Change(() => services.Files.Rename(item.Item.FullPath, dialog.Value + item.HiddenExtension));
+        if (!LocationPath.AcceptsFiles(destination)) return;
+        await TransferAsync(() => isCopy ? services.Changes.CopyAsync(paths, destination) : services.Changes.MoveAsync(paths, destination));
     }
 
+    public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) =>
+        WithFiles(items, async paths => await TransferAsync(() => services.Changes.MoveToTrashAsync(paths)));
+
+    public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
+        WithFiles(items, async paths => await TransferAsync(() => services.Transfer.DeletePermanentlyAsync(paths)));
+
+    public ChangeKind? LastChange => services.History.Last;
+
+    public async void Undo()
+    {
+        if (LastChange is not null) await ChangeAsync(T("Undoing…"), services.History.UndoAsync);
+    }
+
+    public void Rename(IReadOnlyList<FileItemViewModel> items)
+    {
+        var changeable = items.Where(item => item.CanChange).ToList();
+        if (changeable.Count == 1) RenameOne(changeable[0]);
+        else if (changeable.Count > 1) RenameSeveral(changeable);
+    }
+
+    private void RenameOne(FileItemViewModel item)
+    {
+        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
+        if (dialog.ShowDialog() == true) Change(() => services.Renaming.Rename(item.Item, dialog.Value + item.HiddenExtension));
+    }
+
+    private async void RenameSeveral(List<FileItemViewModel> items) => await RunAsync(async () =>
+    {
+        // A folder of the network may take a while to answer.
+        var names = await Task.Run(() => services.Renaming.ReadNames(items.Select(item => item.Item).ToList()));
+        var dialog = new RenameWindow(items, names, theme) { Owner = owner };
+        if (dialog.ShowDialog() == true) await ChangeAsync(T("Renaming…"), () => Task.Run(() => services.Renaming.Rename(dialog.Plan)));
+    });
+
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Transfer.CompressAsync(paths, folder.CurrentPath)));
+        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.CurrentPath)));
 
     public async void Extract(FileItemViewModel item) =>
-        await ChangeAsync(T("Extracting…"), () => services.Transfer.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
+        await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
 
     public void ShowInformation(string path, FileItemViewModel? item)
     {
@@ -137,6 +160,13 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     private void Change(Action action)
     {
         Run(action);
+        folder.Refresh();
+    }
+
+    // The progress has a window of its own, and the person can keep using this one.
+    private async Task TransferAsync(Func<Task> action)
+    {
+        await RunAsync(action);
         folder.Refresh();
     }
 

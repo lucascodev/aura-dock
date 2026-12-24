@@ -1,4 +1,5 @@
 using AuraDock.Domain.Theming.Docking;
+using AuraDock.Domain.Theming.Input;
 using AuraDock.Domain.Theming.Launcher;
 using AuraDock.Domain.Theming.Panels;
 using AuraDock.Domain.Theming.TopBar;
@@ -18,6 +19,7 @@ public static class ThemeSanitizer
         Menu = Sanitize(theme.Menu ?? new MenuTheme()),
         Launcher = Sanitize(theme.Launcher ?? new LauncherTheme()),
         Shortcuts = theme.Shortcuts ?? new ShortcutTheme(),
+        Mouse = theme.Mouse ?? new MouseTheme(),
         Panels = Sanitize(theme.Panels ?? new PanelTheme()),
         Desktop = Sanitize(theme.Desktop ?? new DesktopTheme()),
         Files = Sanitize(theme.Files ?? new FilesTheme())
@@ -92,6 +94,7 @@ public static class ThemeSanitizer
 
     private static PanelTheme Sanitize(PanelTheme theme) => theme with
     {
+        CornerRadius = theme.CornerRadius is { } radius ? Math.Clamp(radius, 0, 40) : null,
         Width = Math.Clamp(theme.Width, 270, 600),
         QuickSettingsColumns = Math.Clamp(theme.QuickSettingsColumns, 1, 6)
     };

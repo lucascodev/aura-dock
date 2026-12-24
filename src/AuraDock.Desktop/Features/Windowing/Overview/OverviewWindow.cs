@@ -59,9 +59,9 @@ internal sealed class OverviewWindow : Window
         ShowInTaskbar = false;
         Topmost = true;
         Left = 0;
-        Top = theme.TopBar.Height;
+        Top = theme.BarRoom;
         Width = SystemParameters.PrimaryScreenWidth;
-        Height = SystemParameters.PrimaryScreenHeight - theme.TopBar.Height;
+        Height = SystemParameters.PrimaryScreenHeight - theme.BarRoom;
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = 14;
         Foreground = Brushes.White;

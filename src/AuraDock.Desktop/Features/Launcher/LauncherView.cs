@@ -33,18 +33,22 @@ internal sealed class LauncherView : DockPanel
         this.icons = icons;
         this.actions = actions;
         brushes = new PopupBrushes(theme);
-        filterBar = new LauncherFilterBar(library);
+        filterBar = new LauncherFilterBar(library, brushes, theme.Launcher.Layout);
         filterBar.Changed += Render;
         scroller.Content = content;
 
         if (externalSearch is not null) Follow(externalSearch);
         else if (theme.Launcher.ShowSearch) AddSearch();
-        if (theme.Launcher.Layout != LauncherLayout.List) AddTop(filterBar);
-        if (theme.Launcher.ShowPower) AddPower();
+        if (theme.Launcher.ShowPower && IsMenu) AddPower();
+        if (IsMenu) AddSide(filterBar);
+        else if (theme.Launcher.Layout != LauncherLayout.List) AddTop(filterBar);
+        if (theme.Launcher.ShowPower && !IsMenu) AddPower();
         Children.Add(scroller);
         PreviewKeyDown += OnKeyDown;
         Render();
     }
+
+    private bool IsMenu => theme.Launcher.Layout == LauncherLayout.Menu;
 
     private int Columns => theme.Launcher.Layout == LauncherLayout.List ? 1 : theme.Launcher.Columns;
 
@@ -54,9 +58,16 @@ internal sealed class LauncherView : DockPanel
         Children.Add(element);
     }
 
+    private void AddSide(UIElement element)
+    {
+        SetDock(element, System.Windows.Controls.Dock.Left);
+        Children.Add(element);
+    }
+
     private void AddSearch()
     {
         var search = new SearchBox(brushes, T("Search apps"));
+        if (theme.Launcher.Layout is LauncherLayout.Panel or LauncherLayout.Menu) search.FillWidth(theme.Menu.CornerRadius);
         Follow(search);
         Loaded += (_, _) => search.FocusInput();
         AddTop(search);
@@ -70,7 +81,7 @@ internal sealed class LauncherView : DockPanel
 
     private void AddPower()
     {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = IsMenu ? HorizontalAlignment.Right : HorizontalAlignment.Center, Margin = new Thickness(0, IsMenu ? 10 : 16, 0, 0) };
         foreach (var (text, execute) in actions.Power)
         {
             var button = PanelButton.Create(text, brushes, execute);

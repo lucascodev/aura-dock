@@ -27,6 +27,7 @@ internal static class IconTileFactory
     public static FrameworkElement CreateLauncher(ShellTheme theme)
     {
         if (theme.Style == ShellStyle.Gnome) return Wrap(CreateDotGrid(theme));
+        if (theme.Style == ShellStyle.Kde) return Wrap(CreateMenuRows(theme));
         var background = theme.Appearance.IconStyle is IconStyle.SingleColor or IconStyle.Glass
             ? CreateTileBrush(theme.Appearance, RgbColor.White)
             : CreateNeutralBrush();
@@ -38,7 +39,7 @@ internal static class IconTileFactory
 
     public static FrameworkElement CreateFiles(ShellTheme theme)
     {
-        var isBare = theme.Style == ShellStyle.Gnome;
+        var isBare = theme.Style != ShellStyle.Mac;
         var side = isBare ? 92 : 72;
         var folder = new Image { Width = side, Height = side, Source = FolderArtwork.Create(theme.Files.FolderColor) };
         if (isBare) return Wrap(folder);
@@ -159,11 +160,29 @@ internal static class IconTileFactory
 
     private static UniformGrid CreateDotGrid(ShellTheme theme)
     {
-        var isLight = RgbColor.FromHex(theme.Dock.TintColor).Luminance > 150;
+        var ink = GetInk(theme);
         var grid = new UniformGrid { Rows = 3, Columns = 3, Width = 62, Height = 62 };
-        for (var i = 0; i < 9; i++) grid.Children.Add(new Ellipse { Margin = new Thickness(4), Fill = isLight ? ThemeColors.ToBrush("#2E2E32") : Brushes.White });
+        for (var i = 0; i < 9; i++) grid.Children.Add(new Ellipse { Margin = new Thickness(4), Fill = ink });
         return grid;
     }
+
+    // A dot and a line for each row of the menu.
+    private static StackPanel CreateMenuRows(ShellTheme theme)
+    {
+        const double thickness = 13;
+        var ink = GetInk(theme);
+        var rows = new StackPanel { Width = 74, VerticalAlignment = VerticalAlignment.Center };
+        for (var i = 0; i < 3; i++)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, i == 0 ? 0 : thickness, 0, 0) };
+            row.Children.Add(new Ellipse { Width = thickness, Height = thickness, Fill = i == 0 ? ThemeColors.ToBrush(theme.Appearance.AccentColor) : ink });
+            row.Children.Add(new Border { Height = thickness, CornerRadius = new CornerRadius(thickness / 2), Margin = new Thickness(11, 0, 0, 0), Background = ink });
+            rows.Children.Add(row);
+        }
+        return rows;
+    }
+
+    private static Brush GetInk(ShellTheme theme) => RgbColor.FromHex(theme.Dock.TintColor).Luminance > 150 ? ThemeColors.ToBrush("#2E2E32") : Brushes.White;
 
     private static UniformGrid CreateLauncherGrid(IconStyle style)
     {

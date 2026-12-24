@@ -1,12 +1,12 @@
-import { art, artOfBoth } from '../../lib/icons.js';
+import { appsArt, art, filesArt } from '../../lib/icons.js';
 
 // The apps that appear in the dock, in the apps screen and in the task manager.
 export const createApps = t => ({
-  apps: { name: t('Apps'), icon: artOfBoth('apps-mac', 'apps-gnome') },
+  apps: { name: t('Apps'), icon: appsArt() },
   browser: { name: t('Browser'), icon: art('browser'), category: 'internet' },
   calculator: { name: t('Calculator'), icon: art('calculator'), category: 'system' },
   code: { name: t('Code editor'), icon: art('code'), category: 'development' },
-  files: { name: t('Files'), icon: artOfBoth('files-mac', 'files-gnome'), category: 'system' },
+  files: { name: t('Files'), icon: filesArt(), category: 'system' },
   look: { name: t('Aura Dock settings'), icon: art('look'), category: 'system' },
   mail: { name: t('Mail'), icon: art('mail'), category: 'internet' },
   music: { name: t('Music'), icon: art('music'), category: 'creation' },

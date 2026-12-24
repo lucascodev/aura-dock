@@ -37,7 +37,7 @@ public sealed class ShellIconSource : IIconSource
         try
         {
             var id = typeof(IShellItemImageFactory).GUID;
-            Shell32.SHCreateItemFromParsingName(target, 0, ref id, out var factory);
+            Shell32.SHCreateItemFromParsingName(target, 0, ref id, out IShellItemImageFactory factory);
             var requested = new NativeSize { Width = size, Height = size };
             var preferred = MediaExtensions.Contains(Path.GetExtension(target)) ? AnyImage : IconOnly | ScaleUp;
             if (factory.GetImage(requested, preferred, out var bitmap) == 0) return bitmap;

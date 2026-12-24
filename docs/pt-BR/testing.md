@@ -48,8 +48,22 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Minimizar, restaurar, maximizar e encaixar janelas
 - [ ] Dois monitores, e uma escala diferente de 100%
 - [ ] Um jogo ou vídeo em tela cheia esconde o dock
-- [ ] Trocar de macOS para GNOME e voltar
+- [ ] Trocar para cada estilo (macOS, GNOME e KDE) e voltar
+- [ ] No KDE, a barra fica sobre o painel, e os dois somem e voltam juntos com **Esconder automaticamente**
+- [ ] No KDE, o painel encosta na borda ao maximizar uma janela, e volta a flutuar ao restaurar ou minimizar
+- [ ] Com uma janela maximizada, trocar o estilo e o tamanho dos ícones: a janela nunca fica embaixo do dock
+- [ ] No KDE, a bandeja, o som e o relógio continuam visíveis depois de abrir o app, o menu de apps e as Atividades
+- [ ] No KDE, o clique esquerdo e o direito em um app da bandeja, como o OneDrive, abrem o painel e o menu dele junto da barra
+- [ ] No KDE, encostar no canto superior esquerdo da tela, e usar várias vezes o botão que mostra a área de trabalho com muitas janelas abertas
+- [ ] Em cada estilo, testar a lista em **Personalizar tema** > **Atalhos** > **Atalhos em uso**
+- [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
 - [ ] Abrir todas as páginas das configurações, nos dois idiomas
 - [ ] Trocar o idioma e ver o Aura Dock fechar e abrir de novo
+- [ ] Copiar uma pasta grande no Explorador e outra no Aura Dock: o progresso aparece no Aura Dock, e pausar, continuar e cancelar funcionam
+- [ ] Copiar um arquivo sobre outro com o mesmo nome: a pergunta do Windows aparece
+- [ ] Fechar o Aura Dock no meio de uma cópia: a janela do Windows volta e a cópia termina
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
+- [ ] Nos arquivos, copiar, mover, criar uma pasta e excluir, e desfazer cada um com `Ctrl+Z`
+- [ ] Abrir pastas em abas com `Ctrl+T` e o botão do meio, e arrastar um arquivo para outra aba
+- [ ] Mudar o tamanho dos ícones com `Ctrl` e a roda, fechar a janela e abrir de novo: o tamanho é o mesmo
 - [ ] Abrir PowerShell e WSL no terminal

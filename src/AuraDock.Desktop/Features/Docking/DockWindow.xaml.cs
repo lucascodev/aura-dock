@@ -7,6 +7,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using AuraDock.Desktop.Common.Animations;
+using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Domain.Docking;
@@ -24,13 +25,19 @@ public partial class DockWindow : Window
     private const double LabelGap = 10;
     private const double SensorThickness = 3;
     private const double SidePadding = 8;
+    private const double PanelPadding = 2;
+
+    private static readonly TimeSpan SlideTime = TimeSpan.FromMilliseconds(240);
 
     private readonly List<DockItemView> items = [];
     private readonly SizeAnimator sizes;
+    private readonly WheelSteps wheel = new();
     private readonly DispatcherTimer hideTimer = new() { Interval = TimeSpan.FromMilliseconds(450) };
     private IReadOnlyList<double> restingCenters = [];
+    private IReadOnlyList<DockEntry> shownEntries = [];
     private DockItemView? hoveredItem;
     private ShellTheme theme = new();
+    private bool isHeld;
 
     public DockWindow()
     {
@@ -45,7 +52,14 @@ public partial class DockWindow : Window
     }
 
     public event Action<DockEntry>? EntryClicked;
+    public event Action<DockEntry>? EntryMiddleClicked;
+    public event Action<DockEntry, int>? EntryScrolled;
     public event Action<DockEntry?, FrameworkElement>? MenuRequested;
+
+    private double ItemsStart => theme.HasPanel ? PanelPadding : SidePadding;
+
+    // The bar of the panel hides and appears with the dock.
+    internal event Action<double, TimeSpan>? ShelfMoved;
 
     private bool IsHorizontal => theme.Dock.Position == DockPosition.Bottom;
 
@@ -60,7 +74,17 @@ public partial class DockWindow : Window
         ShelfOffset.BeginAnimation(TranslateTransform.XProperty, null);
         ShelfOffset.BeginAnimation(TranslateTransform.YProperty, null);
         EdgeSensor.Visibility = theme.Dock.AutoHide ? Visibility.Visible : Visibility.Collapsed;
+        ShelfMoved?.Invoke(0, TimeSpan.Zero);
         if (theme.Dock.AutoHide) hideTimer.Start();
+    }
+
+    // Changes only where the panel is, and keeps the icons and what is moving.
+    internal void Fit(ShellTheme fitted)
+    {
+        theme = fitted;
+        RestorePosition();
+        ArrangeShelf();
+        restingCenters = GetCenters(shownEntries);
     }
 
     internal void SetEntries(IReadOnlyList<DockEntry> entries, DockIconFactory icons) 
@@ -79,7 +103,9 @@ public partial class DockWindow : Window
 
     internal void Update(ShellSnapshot snapshot)
     {
-        foreach (var item in items) item.SetRunning(snapshot.OpenProcesses.Contains(item.Entry.ProcessName));
+        foreach (var item in items) item.SetState(
+            snapshot.OpenProcesses.Contains(item.Entry.ProcessName),
+            snapshot.ActiveWindow is { IsMinimized: false } active && item.Entry.BelongsTo(active.ProcessName));
     }
 
     internal FrameworkElement GetIcon(DockEntry entry) => items.FirstOrDefault(candidate => candidate.Entry == entry)?.Icon ?? Shelf;
@@ -95,7 +121,7 @@ public partial class DockWindow : Window
     {
         var item = items.FirstOrDefault(candidate => candidate.Entry.Window == window.Handle)
             ?? items.FirstOrDefault(candidate => candidate.Entry.BelongsTo(window.ProcessName));
-        var anchor = item?.Icon ?? (theme.FillsSide ? ItemsHost : Shelf);
+        var anchor = item?.Icon ?? (theme.FillsEdge ? ItemsHost : Shelf);
         var origin = anchor.TranslatePoint(new Point(), this);
         var bounds = new Rect(Left + origin.X, Top + origin.Y, anchor.ActualWidth, anchor.ActualHeight);
         if (item is not null) return bounds;
@@ -120,7 +146,7 @@ public partial class DockWindow : Window
         {
             DockPosition.Left => (HorizontalAlignment.Left, theme.FillsSide ? VerticalAlignment.Stretch : VerticalAlignment.Center),
             DockPosition.Right => (HorizontalAlignment.Right, theme.FillsSide ? VerticalAlignment.Stretch : VerticalAlignment.Center),
-            _ => (HorizontalAlignment.Center, VerticalAlignment.Bottom)
+            _ => (theme.HasPanel ? HorizontalAlignment.Stretch : HorizontalAlignment.Center, VerticalAlignment.Bottom)
         };
 
         Shelf.HorizontalAlignment = horizontal;
@@ -129,7 +155,7 @@ public partial class DockWindow : Window
         {
             DockPosition.Left => new Thickness(dock.EdgeDistance, 0, 0, 0),
             DockPosition.Right => new Thickness(0, 0, dock.EdgeDistance, 0),
-            _ => new Thickness(0, 0, 0, dock.EdgeDistance)
+            _ => theme.HasPanel ? new Thickness(dock.EdgeDistance, 0, dock.EdgeDistance, dock.EdgeDistance) : new Thickness(0, 0, 0, dock.EdgeDistance)
         };
 
         foreach (var layer in new[] { Glass, Tint })
@@ -148,13 +174,13 @@ public partial class DockWindow : Window
         Tint.BorderThickness = new Thickness(theme.FillsSide ? 0 : appearance.BorderThickness);
 
         ItemsHost.Orientation = IsHorizontal ? Orientation.Horizontal : Orientation.Vertical;
-        ItemsHost.HorizontalAlignment = horizontal;
+        ItemsHost.HorizontalAlignment = theme.HasPanel ? HorizontalAlignment.Left : horizontal;
         ItemsHost.VerticalAlignment = theme.FillsSide ? VerticalAlignment.Top : vertical;
         ItemsHost.Margin = dock.Position switch
         {
             DockPosition.Left => new Thickness(3, SidePadding, 0, SidePadding),
             DockPosition.Right => new Thickness(0, SidePadding, 3, SidePadding),
-            _ => new Thickness(8, 0, 8, 3)
+            _ => new Thickness(ItemsStart, 0, ItemsStart, dock.Indicator == IndicatorStyle.Highlight ? 0 : 3)
         };
         EndHost.HorizontalAlignment = horizontal;
         EndHost.Margin = ItemsHost.Margin;
@@ -182,16 +208,34 @@ public partial class DockWindow : Window
                 ItemsHost.Children.Add(CreateSeparator());
                 continue;
             }
-            var item = new DockItemView(entry, icons.Create(entry, theme), theme.Dock);
+            var item = new DockItemView(entry, icons.Create(entry, theme), theme);
             item.MouseLeftButtonUp += (_, _) => EntryClicked?.Invoke(entry);
+            item.MouseUp += (_, arguments) =>
+            {
+                if (arguments.ChangedButton == MouseButton.Middle) EntryMiddleClicked?.Invoke(entry);
+            };
+            item.MouseWheel += (_, arguments) => Turn(entry, arguments.Delta);
             if (entry.Kind == DockEntryKind.MinimizedWindow && !knownWindows.Contains(entry.Window)) RevealOnLanding(item);
             items.Add(item);
             (ReferenceEquals(entry, launcher) ? EndHost : ItemsHost).Children.Add(item);
         }
-        restingCenters = theme.FillsSide
-            ? DockLayout.GetWholeSideCenters(entries, theme.Dock, DockPlacement.GetWindowBounds(theme).Height, SidePadding)
-            : DockLayout.GetRestingCenters(entries, theme.Dock);
+        shownEntries = entries;
+        restingCenters = GetCenters(entries);
         sizes.Reset(items.Count, theme.Dock.IconSize);
+    }
+
+    private void Turn(DockEntry entry, int delta)
+    {
+        if (wheel.Add(delta) is var steps and not 0) EntryScrolled?.Invoke(entry, steps);
+    }
+
+    private IReadOnlyList<double> GetCenters(IReadOnlyList<DockEntry> entries)
+    {
+        var bounds = DockPlacement.GetWindowBounds(theme);
+        if (theme.HasPanel) return DockLayout.GetPanelCenters(entries, theme.Dock, bounds.Width, theme.Dock.EdgeDistance + PanelPadding);
+        return theme.FillsSide
+            ? DockLayout.GetWholeSideCenters(entries, theme.Dock, bounds.Height, SidePadding)
+            : DockLayout.GetRestingCenters(entries, theme.Dock);
     }
 
     // The place stays empty until the window that is flying to it arrives.
@@ -209,14 +253,14 @@ public partial class DockWindow : Window
         var length = theme.Dock.IconSize - 6;
         return new Rectangle
         {
-            Fill = ThemeColors.ToBrush("#FFFFFF", 0.35),
+            Fill = ThemeColors.ToBrush(DockInk.GetColor(theme.Dock), 0.35),
             Width = IsHorizontal ? 1 : length,
             Height = IsHorizontal ? length : 1,
             Margin = theme.Dock.Position switch
             {
                 DockPosition.Left => new Thickness(10, 8, 0, 8),
                 DockPosition.Right => new Thickness(0, 8, 10, 8),
-                _ => new Thickness(8, 0, 8, 10)
+                _ => new Thickness(8, 0, 8, theme.HasPanel ? (theme.Dock.Thickness - length) / 2 : 10)
             },
             HorizontalAlignment = Shelf.HorizontalAlignment,
             VerticalAlignment = IsHorizontal ? VerticalAlignment.Bottom : VerticalAlignment.Center
@@ -231,8 +275,8 @@ public partial class DockWindow : Window
         var distances = restingCenters.Select(center => Math.Abs(offset - center)).ToArray();
 
         var nearest = distances.Min();
-        // The empty part of a dock that takes the whole side belongs to no app.
-        var isOverItem = !theme.FillsSide || nearest <= (theme.Dock.IconSize / 2) + theme.Dock.IconSpacing;
+        // The empty part of a dock that goes from end to end belongs to no app.
+        var isOverItem = !theme.FillsEdge || nearest <= (theme.Dock.IconSize / 2) + theme.Dock.IconSpacing;
         hoveredItem = isOverItem ? items[Array.IndexOf(distances, nearest)] : null;
         if (!isOverItem) Label.Visibility = Visibility.Hidden;
         sizes.MoveTo(distances.Select(distance => Magnifier.GetSize(distance, theme.Dock)).ToArray(), theme.Animation.MagnifySmoothingMs);
@@ -265,6 +309,14 @@ public partial class DockWindow : Window
         Canvas.SetTop(Label, top);
     }
 
+    // The pointer over the bar of the panel counts as being over the dock.
+    internal void Hold(bool isOverBar)
+    {
+        isHeld = isOverBar;
+        if (isOverBar) ShowShelf();
+        else if (theme.Dock.AutoHide) hideTimer.Start();
+    }
+
     private void ShowShelf()
     {
         hideTimer.Stop();
@@ -274,7 +326,7 @@ public partial class DockWindow : Window
     private void HideShelf()
     {
         hideTimer.Stop();
-        if (IsMouseOver) return;
+        if (IsMouseOver || isHeld) return;
         var distance = theme.Dock.Thickness + theme.Dock.EdgeDistance + 20;
         SlideShelf(theme.Dock.Position == DockPosition.Left ? -distance : distance);
     }
@@ -282,6 +334,7 @@ public partial class DockWindow : Window
     private void SlideShelf(double offset)
     {
         var property = IsHorizontal ? TranslateTransform.YProperty : TranslateTransform.XProperty;
-        ShelfOffset.BeginAnimation(property, new DoubleAnimation(offset, TimeSpan.FromMilliseconds(240)) { EasingFunction = new QuadraticEase() });
+        ShelfOffset.BeginAnimation(property, new DoubleAnimation(offset, SlideTime) { EasingFunction = new QuadraticEase() });
+        ShelfMoved?.Invoke(offset, SlideTime);
     }
 }

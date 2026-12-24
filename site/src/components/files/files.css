@@ -37,7 +37,7 @@
   text-overflow: ellipsis;
 }
 
-[data-style=gnome] .files .toolbar {
+:is([data-style=gnome],[data-style=kde]) .files .toolbar {
   padding-right: 112px;
 }
 
@@ -66,7 +66,7 @@
     width: 112px;
   }
 
-  [data-style=gnome] .files .toolbar {
+  :is([data-style=gnome],[data-style=kde]) .files .toolbar {
     padding-right: 12px;
   }
 }

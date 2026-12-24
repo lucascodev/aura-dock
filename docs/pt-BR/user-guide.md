@@ -22,25 +22,65 @@ Datas, horas e números seguem a região do Windows, que pode ser mudada em **Co
 
 ## Estilos
 
-Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha entre **macOS** e **Linux (GNOME)**. A troca é na hora, e cada estilo guarda os próprios ajustes. Favoritos, apps escondidos, atalhos e área de trabalho valem para os dois.
+Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha entre **macOS**, **Linux (GNOME)** e **Linux (KDE)**. A troca é na hora, e cada estilo guarda os próprios ajustes. Favoritos, apps escondidos, os atalhos que você desligou e a área de trabalho valem para todos.
 
-O GNOME traz barra preta com relógio no centro, botões da janela à direita, dock sem ampliação com o botão Apps no fim, calendário ao lado das notificações e a tela **Atividades**, com todas as janelas abertas e a busca. Ela abre na tecla Windows, no canto superior esquerdo ou pela barra. No macOS, ligue em **Atalhos** > **O que a tecla Windows abre**.
+- O **macOS** traz barra transparente, botões coloridos à esquerda da janela, dock com ampliação, os apps em um painel no meio da tela e ajustes rápidos em peças de vidro soltas.
+- O **GNOME** traz barra preta com relógio no centro, botões da janela à direita, dock sem ampliação com o botão Apps no fim e calendário ao lado das notificações.
+- O **KDE** traz um painel só, embaixo, com o menu, os apps, a bandeja, o relógio e um botão que mostra a área de trabalho. Ele flutua, e encosta na borda da tela enquanto uma janela toca nele. O menu tem as categorias ao lado dos apps, e os botões da janela são setas.
+
+GNOME e KDE também abrem a tela **Atividades**, com todas as janelas abertas e a busca, quando o mouse encosta no canto superior esquerdo. No macOS, ligue em **Personalizar tema** > **Barra superior**.
+
+Cada estilo tem versões prontas em **Personalizar tema** > **Variações**. Uma atualização não muda o visual que você já usa. Para ter o visual novo de um estilo, escolha uma das variações dele.
 
 ## Atalhos
 
-Enquanto o dock está aberto, estes atalhos abrem as janelas dele no lugar das do Windows. Cada um pode ser desligado em **Personalizar tema** > **Atalhos**.
+Enquanto o dock está aberto, ele responde aos atalhos do estilo escolhido. A tecla Windows faz o papel da Command no Mac e da Super ou Meta no Linux.
 
-| Atalho | Abre |
+Em todos os estilos:
+
+| Atalho | Ação |
 |---|---|
-| Windows | Apps |
+| Windows | Apps, ou Atividades no GNOME |
 | Win+E | Arquivos |
 | Win+I | Configurações |
-| Win+A | Ajustes rápidos |
-| Win+N | Calendário e notificações |
-| Win+S | Busca |
+| Win+1 a Win+9 | App do dock naquela posição |
 | Ctrl+Shift+Esc | Gerenciador de Tarefas |
 
+Por estilo:
+
+| Ação | macOS | GNOME | KDE |
+|---|---|---|---|
+| Busca | Win+Espaço, Win+S | Alt+F2 | Alt+Espaço, Alt+F2, Win+S |
+| Apps | Windows | Win+A | Windows |
+| Atividades | Win+Ctrl+↑ | Windows | Win+W |
+| Ajustes rápidos | Win+A | Win+S | Win+A |
+| Calendário e notificações | Win+N | Win+N, Win+M | Win+N |
+| Terminal | | Ctrl+Alt+T | Ctrl+Alt+T |
+| Minimizar a janela | Win+M | Win+H | Win+Page Down |
+| Maximizar ou restaurar a janela | Win+Ctrl+F | | Win+Page Up |
+| Ocultar o app | Win+H | | |
+| Fechar as janelas do app | Win+Q | | |
+| Esconder ou mostrar o dock | Win+Alt+D | | |
+| Gerenciador de Tarefas | Win+Alt+Esc | | |
+| Bloquear | Win+Ctrl+Q | | |
+| Capturar a tela | Win+Shift+3, 4 ou 5 | | |
+
+Em **Personalizar tema** > **Atalhos**, **Mesmas teclas do** usa as teclas de outro sistema, ou só as do Windows, sem mudar o visual. Cada grupo pode ser desligado, e as teclas dele voltam para o Windows. **Atalhos em uso** mostra o que está valendo agora.
+
+Win+D, Win+L, Win+V e Win com as setas continuam com o Windows em todos os estilos.
+
 Com um programa aberto como administrador na frente, o Windows não deixa o dock ver as teclas e abre a versão dele.
+
+## Mouse
+
+| Ação | macOS | GNOME | KDE |
+|---|---|---|---|
+| Botão do meio em um ícone do dock | Não faz nada | Janela nova | Janela nova |
+| Clique no ícone da janela em uso | Não faz nada | Não faz nada | Minimiza |
+| Rolar sobre o som da barra | Não faz nada | Volume | Volume |
+| Botão do meio no som da barra | Não faz nada | Silencia | Silencia |
+
+Tudo isso pode ser mudado em **Personalizar tema** > **Mouse**. Lá, rolar sobre um ícone do dock também pode trocar entre as janelas do app ou mudar o volume.
 
 ## App com várias janelas
 
@@ -65,21 +105,28 @@ Se um arquivo tiver erro, o último válido continua e o motivo vai para o `aura
 |---|---|
 | `dock.position` | `bottom`, `left`, `right` |
 | `dock.iconShape` | `rounded`, `circle`, `none` |
-| `dock.indicator` | `dot`, `line`, `none` |
+| `dock.indicator` | `dot`, `line`, `highlight`, `none` |
 | `appearance.iconStyle` | `vivid`, `original`, `singleColor`, `glass`, `gray` |
 | `animation.launch` | `bounce`, `pulse`, `spin`, `none` |
 | `animation.minimize` | `genie`, `scale`, `none` (usa a do Windows) |
+| `topBar.placement` | `top`, `withDock` (um painel só, com o dock embaixo) |
 | `topBar.background` | `transparent`, `glass`, `solid` |
 | `topBar.textColor` | `auto` ou uma cor, como `#FFFFFF` |
 | `topBar.clock` | `right`, `center` |
+| `topBar.dateFormat` | `weekday`, `day`, `numbers` |
+| `header.buttons` | `colors`, `symbols`, `arrows` |
 | `header.enabled` | `true`, `false` (deixa o header do Windows em todos os apps) |
 | `header.replaceAppButtons` | `true`, `false` (mantém os botões originais nos apps com header próprio) |
 | `header.excludedApps` | Processos que mantêm o header do Windows, como `["regedit"]` |
 | `desktop.order` | `free`, `name`, `type`, `modified`, `size` |
 | `desktop.side` | `right`, `left` |
 | `menu.entrance` | `grow`, `slide`, `fade`, `none` |
-| `launcher.layout` | `fullScreen`, `panel`, `list` |
+| `launcher.layout` | `fullScreen`, `panel`, `list`, `menu` |
+| `panels.tiles` | `cards`, `pills`, `modules` |
 | `panels.today` | `circle`, `square` |
+| `shortcuts.keys` | `automatic` (as do estilo), `mac`, `gnome`, `kde`, `windows` |
+| `mouse.dockWheel` | `none`, `switchWindows`, `volume` |
+| `mouse.middleClick` | `none`, `newWindow`, `minimize`, `close` |
 | `files.mode` | `dark`, `light` |
 | `files.favorites` | Pastas da barra lateral, como `["D:\\Fotos"]` |
 
@@ -106,9 +153,38 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+L` | Digitar um caminho, como `\\servidor\pasta` |
 | `Ctrl+K` | Conectar a servidor |
 | `Ctrl+N` | Nova janela |
+| `Ctrl+T` | Nova aba |
+| `Ctrl+W` | Fechar a aba, ou a janela quando for a última |
+| `Ctrl+Shift+W` | Fechar a janela com todas as abas |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
+| Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
+| `Ctrl` com `+`, `-` ou a roda do mouse | Ícones maiores ou menores |
+| `Ctrl+0` | Tamanho normal dos ícones |
 | `Ctrl+H` | Mostrar arquivos ocultos |
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
+| `F2` | Renomear o que está selecionado, um item ou vários |
+| `Ctrl+Z` | Desfazer a última mudança nos arquivos |
+
+Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um instante sobre ela para abrir a aba e escolher uma pasta lá dentro.
+
+Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
+
+Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes.
+
+### Desfazer
+
+`Ctrl+Z` desfaz copiar, mover, renomear, criar, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
+
+- O que foi copiado ou criado vai para a Lixeira, e não é apagado.
+- Nenhum arquivo é substituído quando um item volta para o lugar.
+- O que foi excluído sem passar pela Lixeira, ou substituído por outro arquivo, não volta.
+
+### Transferências de arquivos
+
+Quando copiar, mover ou excluir demora mais que um instante, o progresso aparece em uma janela do Aura Dock, junto da barra, com os botões de pausar e cancelar. Vale também para o que é copiado no Explorador. Fechar a janela não para as transferências.
+
+Quem faz o trabalho continua sendo o Windows, na mesma velocidade. Quando ele precisa perguntar algo, como substituir um arquivo, aparece a janela dele. Para usar sempre a janela do Windows, desligue **Personalizar tema** > **Arquivos** > **Mostrar as transferências de arquivos no Aura Dock**.
 
 ## Área de trabalho
 

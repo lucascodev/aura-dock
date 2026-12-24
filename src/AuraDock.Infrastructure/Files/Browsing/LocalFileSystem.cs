@@ -78,28 +78,24 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         throw new IOException(T($"\"{path}\" was not found. Check the path."));
     }
 
-    public void CreateFolder(string parent, string baseName) => Directory.CreateDirectory(AvailablePath.Find(parent, baseName, ""));
+    public string CreateFolder(string parent, string baseName) => Directory.CreateDirectory(AvailablePath.Find(parent, baseName, "")).FullName;
 
-    public void CreateTextFile(string parent, string baseName) => File.WriteAllText(AvailablePath.Find(parent, baseName, ".txt"), "");
+    public string CreateTextFile(string parent, string baseName)
+    {
+        var path = AvailablePath.Find(parent, baseName, ".txt");
+        File.WriteAllText(path, "");
+        return path;
+    }
 
-    public void CreateShortcut(string target, string folder)
+    public string CreateShortcut(string target, string folder)
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
-        var shortcut = shell.CreateShortcut(AvailablePath.Find(folder, T($"{Path.GetFileNameWithoutExtension(target)} - Shortcut"), ".lnk"));
+        var path = AvailablePath.Find(folder, T($"{Path.GetFileNameWithoutExtension(target)} - Shortcut"), ".lnk");
+        var shortcut = shell.CreateShortcut(path);
         shortcut.TargetPath = target;
         shortcut.WorkingDirectory = Path.GetDirectoryName(target) ?? "";
         shortcut.Save();
-    }
-
-    public void Rename(string path, string name)
-    {
-        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new IOException(T("The name cannot be empty or contain \\ / : * ? \" < > |"));
-        var target = Path.Combine(Path.GetDirectoryName(path)!, name);
-        if (target == path) return;
-        var changesOnlyCase = target.Equals(path, StringComparison.OrdinalIgnoreCase);
-        if (!changesOnlyCase && Path.Exists(target)) throw new IOException(T("There is already an item with this name in this folder."));
-        if (Directory.Exists(path)) Directory.Move(path, target);
-        else File.Move(path, target);
+        return path;
     }
 
     public void Open(string path)

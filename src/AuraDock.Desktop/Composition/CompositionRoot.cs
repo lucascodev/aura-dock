@@ -1,13 +1,16 @@
+using System.IO;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.DesktopArea.Widgets;
 using AuraDock.Desktop.Features.DesktopArea;
 using AuraDock.Desktop.Features.Docking;
+using AuraDock.Desktop.Features.Files.Transfers;
 using AuraDock.Desktop.Features.Files;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Desktop.Features.Panels.QuickSettings;
+using AuraDock.Desktop.Features.Panels.Sound;
 using AuraDock.Desktop.Features.Preferences.OwnSettings;
 using AuraDock.Desktop.Features.Preferences;
 using AuraDock.Desktop.Features.Terminal;
@@ -25,6 +28,8 @@ using AuraDock.Infrastructure.DesktopArea;
 using AuraDock.Infrastructure.Docking;
 using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Details;
+using AuraDock.Infrastructure.Files.Progress;
+using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Icons;
 using AuraDock.Infrastructure.Languages;
 using AuraDock.Infrastructure.Launcher;
@@ -45,7 +50,10 @@ using AuraDock.Infrastructure.Windowing.Pointing;
 using AuraDock.Infrastructure.Windowing.Previews;
 using AuraDock.Infrastructure.Windowing.Snapping;
 using AuraDock.Infrastructure.Windowing.Surfaces;
+using AuraDock.UseCases.Computer.Sound;
 using AuraDock.UseCases.Docking;
+using AuraDock.UseCases.Files.Changes;
+using AuraDock.UseCases.Files.Renaming;
 using AuraDock.UseCases.Launcher;
 using AuraDock.UseCases.Notifications.Quiet;
 using AuraDock.UseCases.Notifications;
@@ -58,6 +66,7 @@ using AuraDock.UseCases.Wallpapers;
 using AuraDock.UseCases.Windowing.Overview;
 using AuraDock.UseCases.Windowing.Placement;
 using AuraDock.UseCases.Windowing.Snapping;
+using AuraDock.UseCases.Windowing;
 
 namespace AuraDock.Desktop.Composition;
 
@@ -68,6 +77,7 @@ internal sealed class CompositionRoot : IDisposable
     private readonly NativeDesktop nativeDesktop = new();
     private readonly NativeSnapBar nativeSnapBar;
     private readonly BackgroundServices background;
+    private readonly TransferMonitor transfers;
 
     public CompositionRoot(ConfigurationFolder folder, LanguageServices language)
     {
@@ -76,6 +86,7 @@ internal sealed class CompositionRoot : IDisposable
         configurationWatcher = new ConfigurationWatcher(Folder);
 
         nativeSnapBar = new NativeSnapBar(Folder);
+        transfers = new TransferMonitor(Folder.Log);
         WindowPlatform.Attach(new WindowSurfaces(), new Pointer());
         var core = new CoreServices(Folder);
         background = new BackgroundServices(core);
@@ -111,7 +122,7 @@ internal sealed class CompositionRoot : IDisposable
         var quickSettings = new QuickSettingsServices(core.Network, core.Radios, core.Volume, core.Brightness, new ColorModeControl(), new MediaControl(), system, background.DoNotDisturb, background.Colors);
         var popups = new PopupCoordinator(menus, core.Panels, quickSettings, notifications, system, library, pin, launcher, glass, iconLoader);
         var terminal = new TerminalController(terminalServices, popups, system);
-        var filesServices = new FilesServices(new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), core.LaunchFocus), core.Transfer, new FileTools(), trash, core.Neighborhood);
+        var filesServices = CreateFilesServices(core, Folder);
         var files = new FilesController(filesServices, themes, iconLoader, popups, terminal);
         var widgets = new WidgetServices(new JsonWidgetRepository(Folder), new MediaControl(), CoreServices.CreateLoadSources(), glass, systemWindows.ShowTaskManager);
         var placement = new WindowPlacement();
@@ -132,13 +143,14 @@ internal sealed class CompositionRoot : IDisposable
             new TrayController(new TrayIcons(Folder.Log)),
             popups,
             files,
+            new TransfersController(transfers),
             new SettingsController(themes, styles, dockEntries, startApps, pin, icons, iconLoader),
             systemWindows,
             library,
             trash,
             core.Network,
             notifications,
-            new OpenDockEntry(windows, launcher, core.Panels),
+            new OpenDockEntry(windows, launcher),
             new GetShellSnapshot(windows, core.Titles),
             new RunningApps(core.Titles, TimeProvider.System),
             new MinimizedWindows(TimeProvider.System, window => previews.Find(window) is not null),
@@ -148,6 +160,10 @@ internal sealed class CompositionRoot : IDisposable
             new ClearDockSide(placement),
             new WindowPickerController(windowMotion, iconLoader, previews, core.Thumbnails),
             styles,
+            new ShowDesktop(windows, new WindowCommands()),
+            new ActiveWindowCommands(windows, windowMotion, Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? ""),
+            new VolumeController(new VolumeWheel(core.Volume)),
+            system,
             glass,
             icons,
             Folder,
@@ -173,6 +189,7 @@ internal sealed class CompositionRoot : IDisposable
         Taskbar.Show();
         nativeDesktop.ShowIcons();
         nativeSnapBar.Restore();
+        transfers.Stop();
     }
 
     public void Dispose()
@@ -182,5 +199,13 @@ internal sealed class CompositionRoot : IDisposable
         windowMonitor.Dispose();
         Shell.Dispose();
         RestoreWindowsShell();
+    }
+
+    private static FilesServices CreateFilesServices(CoreServices core, ConfigurationFolder folder)
+    {
+        var history = new FileHistory();
+        var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), core.LaunchFocus);
+        var changes = new ChangeFiles(system, core.Transfer, core.Trash, history);
+        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new FileRenamer(), history), history, new JsonFolderViewRepository(folder), core.Neighborhood);
     }
 }

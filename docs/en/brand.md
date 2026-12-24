@@ -52,7 +52,7 @@ Both are free, under the SIL Open Font License.
 ## Name
 
 - Write **Aura Dock**, two words, with capital letters. In code, `AuraDock`.
-- The styles are "macOS style" and "GNOME style". Aura Dock is inspired by them, and is not a copy or a product of those companies.
+- The styles are "macOS style", "GNOME style" and "KDE style". Aura Dock is inspired by them, and is not a copy or a product of those companies.
 
 ## Space and size
 
@@ -65,7 +65,7 @@ Both are free, under the SIL Open Font License.
 - Close the outline of the screen at the back.
 - Add shadow, outline or rotation.
 - Put the color symbol over a photo. Use the icon, which has its own background.
-- Use the logo of Apple, Microsoft or GNOME next to ours.
+- Use the logo of Apple, Microsoft, GNOME or KDE next to ours.
 
 ## Voice
 

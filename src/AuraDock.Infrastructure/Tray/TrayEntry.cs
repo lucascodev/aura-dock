@@ -1,3 +1,4 @@
+using AuraDock.Domain.Windowing;
 using AuraDock.UseCases.Icons.Processing;
 
 namespace AuraDock.Infrastructure.Tray;
@@ -14,4 +15,5 @@ internal sealed class TrayEntry
     public string ToolTip { get; set; } = "";
     public bool IsHidden { get; set; }
     public IconPixels? Image { get; set; }
+    public ScreenRect? Place { get; set; }
 }

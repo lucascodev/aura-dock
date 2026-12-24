@@ -1,6 +1,8 @@
 using System.Runtime.InteropServices;
+using AuraDock.Infrastructure.Common.Processes;
 using AuraDock.Infrastructure.Native.Libraries;
 using AuraDock.Infrastructure.Native.ShellObjects;
+using AuraDock.UseCases.Files.Transfer;
 using AuraDock.UseCases.Files.Trash;
 
 namespace AuraDock.Infrastructure.Files.Transfer;
@@ -49,11 +51,13 @@ public sealed class RecycleBin : ITrash
 
     public void Empty() => Shell32.SHEmptyRecycleBinW(0, null, EmptyWithoutPrompts);
 
-    public void MoveToTrash(string path)
+    public Task<TransferResult> MoveToTrashAsync(IReadOnlyList<string> paths) => StaThread.RunAsync(() =>
     {
-        const ushort flags = ShellFileOperation.AllowUndo | ShellFileOperation.NoConfirmation | ShellFileOperation.WarnBeforePermanentDelete;
-        ShellFileOperation.Run(ShellFileOperation.Delete, [path], null, flags);
-    }
+        const uint flags = ShellFileOperation.AllowUndo | ShellFileOperation.RecycleOnDelete | ShellFileOperation.NoConfirmation | ShellFileOperation.WarnBeforePermanentDelete;
+        var present = paths.Where(Path.Exists).ToList();
+        if (present.Count == 0) throw new FileNotFoundException(T("The item is no longer there."));
+        return ShellFileOperation.Delete(present, flags);
+    }, true);
 
     private static dynamic OpenFolder()
     {

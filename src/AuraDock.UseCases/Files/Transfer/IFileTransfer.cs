@@ -2,9 +2,13 @@ namespace AuraDock.UseCases.Files.Transfer;
 
 public interface IFileTransfer
 {
-    void Copy(IReadOnlyList<string> paths, string destination);
-    void Move(IReadOnlyList<string> paths, string destination);
-    void DeletePermanently(IReadOnlyList<string> paths);
-    Task CompressAsync(IReadOnlyList<string> paths, string destination);
-    Task ExtractAsync(string archive, string destination);
+    Task<TransferResult> CopyAsync(IReadOnlyList<string> paths, string destination);
+    Task<TransferResult> MoveAsync(IReadOnlyList<string> paths, string destination);
+
+    // Leaves out what is no longer there. With a place that is taken by another item, nothing moves.
+    Task<TransferResult> PutBackAsync(IReadOnlyList<TransferredItem> items);
+
+    Task DeletePermanentlyAsync(IReadOnlyList<string> paths);
+    Task<string> CompressAsync(IReadOnlyList<string> paths, string destination);
+    Task<string> ExtractAsync(string archive, string destination);
 }

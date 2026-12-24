@@ -6,7 +6,7 @@ What Aura Dock must do. A pull request that changes one of these changes this pa
 
 ## Who it is for
 
-People who use Windows 11 and prefer the way macOS or GNOME works, without installing several separate tools or changing files of the system.
+People who use Windows 11 and prefer the way macOS, GNOME or KDE works, without installing several separate tools or changing files of the system.
 
 ## What it does
 
@@ -15,19 +15,20 @@ People who use Windows 11 and prefer the way macOS or GNOME works, without insta
 | F01 | Show pinned and open apps in a dock, and open, switch and close them |
 | F02 | Show a top bar with app menus, tray icons, clock and state of the computer |
 | F03 | Find and open any installed app by typing part of the name, with or without accents |
-| F04 | Answer the usual shortcuts of Windows with its own windows, each one optional |
+| F04 | Answer the shortcuts of Windows, macOS, GNOME or KDE with its own windows, each one optional |
 | F05 | Give the windows of other apps the buttons and header of the chosen style |
 | F06 | Snap windows to the sides, and resize neighbors together |
 | F07 | Show every open window at once, to choose one |
-| F08 | Browse, copy, move, compress and delete files, on disks, network and WSL |
+| F08 | Browse, copy, move, rename, compress and delete files, on disks, network and WSL |
 | F09 | Open PowerShell, Command Prompt, Git Bash and WSL in a terminal with tabs |
 | F10 | Show and end the running programs |
 | F11 | Change the settings of the computer that Windows lets other programs change |
 | F12 | Show and clear the notifications of Windows, and turn Do Not Disturb on and off |
-| F13 | Switch between the macOS and GNOME styles without closing, keeping the adjustments of each |
+| F13 | Switch between the macOS, GNOME and KDE styles without closing, keeping the adjustments of each |
 | F14 | Change the look and undo each change |
 | F15 | Look for a new version, install it when confirmed and open again |
 | F16 | Show the interface in the language of Windows, or in another that the person chooses |
+| F17 | Show the progress of the file transfers of Windows, and pause or cancel them |
 
 ## How well it does it
 

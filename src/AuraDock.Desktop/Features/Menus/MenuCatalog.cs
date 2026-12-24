@@ -79,7 +79,6 @@ internal sealed class MenuCatalog(
 
     public IReadOnlyList<MenuEntry> GetDockMenu(DockEntry? entry, ShellStyle style, Action<SettingsPage> openSettings, Action<ShellStyle> switchStyle, Action quit)
     {
-        var (otherStyle, otherName) = style == ShellStyle.Mac ? (ShellStyle.Gnome, "GNOME") : (ShellStyle.Mac, "macOS");
         var entries = new List<MenuEntry>();
         if (entry?.Kind == DockEntryKind.App) entries.AddRange(GetAppEntries(entry));
         if (entry?.Kind == DockEntryKind.MinimizedWindow) entries.AddRange(GetMinimizedEntries(entry));
@@ -87,7 +86,7 @@ internal sealed class MenuCatalog(
         [
             new(T("Customize theme"), () => openSettings(SettingsPage.Theme)),
             new(T("Edit the apps of the dock"), () => openSettings(SettingsPage.Apps)),
-            new(T($"Switch to the {otherName} style"), () => switchStyle(otherStyle)),
+            .. StyleNames.All.Where(other => other.Style != style).Select(other => new MenuEntry(T($"Switch to the {other.Name} style"), () => switchStyle(other.Style))),
             MenuEntry.Separator,
             new(T("Close the dock"), quit)
         ]);

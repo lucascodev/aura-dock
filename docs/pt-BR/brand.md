@@ -52,7 +52,7 @@ As duas são livres, sob a SIL Open Font License.
 ## Nome
 
 - Escreva **Aura Dock**, em duas palavras, com maiúsculas. No código, `AuraDock`.
-- Os estilos são "estilo macOS" e "estilo GNOME". O Aura Dock é inspirado neles, e não é cópia nem produto dessas empresas.
+- Os estilos são "estilo macOS", "estilo GNOME" e "estilo KDE". O Aura Dock é inspirado neles, e não é cópia nem produto dessas empresas.
 
 ## Espaço e tamanho
 
@@ -65,7 +65,7 @@ As duas são livres, sob a SIL Open Font License.
 - Fechar o contorno da tela de trás.
 - Pôr sombra, contorno ou rotação.
 - Pôr o símbolo colorido sobre uma foto. Use o ícone, que tem fundo próprio.
-- Usar o logo da Apple, da Microsoft ou do GNOME ao lado do nosso.
+- Usar o logo da Apple, da Microsoft, do GNOME ou do KDE ao lado do nosso.
 
 ## Voz
 

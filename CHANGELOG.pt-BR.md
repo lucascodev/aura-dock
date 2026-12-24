@@ -4,6 +4,36 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-24
+
+Chega o estilo KDE, e o gerenciador de arquivos ganha abas, desfazer e uma janela própria para as transferências.
+
+### Adicionado
+
+- Renomear vários arquivos de uma vez, no gerenciador de arquivos e na área de trabalho: trocar um texto, adicionar um texto ou dar um nome com número. A janela mostra os nomes antes e depois.
+- Abas no gerenciador de arquivos, com `Ctrl+T`, `Ctrl+W` e `Ctrl+Tab`. O botão do meio abre uma pasta em uma aba, e dá para arrastar arquivos de uma aba para outra.
+- `Ctrl+Z` desfaz as últimas mudanças nos arquivos: copiar, mover, renomear, criar, compactar, extrair e mover para a Lixeira.
+- `Ctrl` com `+`, `-`, `0` ou a roda do mouse muda o tamanho dos ícones no gerenciador de arquivos.
+- Copiar, mover e excluir arquivos, aqui ou no Explorador, mostram o progresso em uma janela com o visual do estilo, com pausar e cancelar. Dá para desligar em **Personalizar tema** > **Arquivos**.
+- Estilo KDE, com um painel só embaixo, o menu com categorias, um botão que mostra a área de trabalho e versões clara, escura e encostada.
+- Cada estilo tem os atalhos do sistema dele, como `Win+Espaço` para a busca no macOS, `Win+A` para os apps no GNOME e `Win+W` para as janelas abertas no KDE. Dá para usar as teclas de outro sistema sem mudar o visual, e as configurações listam as que estão em uso.
+- `Win+1` a `Win+9` abrem os apps do dock.
+- Opções do mouse: a rolagem e o botão do meio sobre os ícones do dock, minimizar ao clicar no ícone da janela em uso e mudar o volume rolando sobre o som.
+- Opções novas no tema: lugar da barra, formato da data, cantos dos painéis e ajustes rápidos em peças soltas.
+
+### Mudado
+
+- Os estilos macOS e GNOME estão mais próximos das versões atuais desses sistemas. Para ver isso em um estilo que você já usa, escolha uma das variações dele em **Personalizar tema**.
+- No macOS, os apps abrem em um painel no meio da tela, e `Win+Espaço`, `Win+M`, `Win+H` e `Win+Q` agora fazem o que a Command faz no Mac. No GNOME, `Win+A`, `Win+S` e `Win+H` também seguem o sistema. Para voltar atrás, escolha **Windows** em **Personalizar tema** > **Atalhos** > **Mesmas teclas do**.
+
+### Corrigido
+
+- Depois de trocar o estilo ou o tamanho do dock, as janelas maximizadas não ficam mais embaixo dele.
+- Minimizar muitas janelas de uma vez não fecha mais o Aura Dock.
+- O som do Windows não aparece mais na bandeja ao lado do som da barra.
+- Os painéis e menus dos apps da bandeja, como o OneDrive, abrem junto do ícone na barra.
+- No GNOME, os botões das janelas do Aura Dock seguem a ordem do sistema: minimizar, maximizar e fechar.
+
 ## [0.2.0] - 2026-12-24
 
 A interface agora também está em inglês.

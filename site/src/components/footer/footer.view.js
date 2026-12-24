@@ -16,6 +16,6 @@ export const footer = ({ language, other, t, asset }) => {
     <a href="${address}">${name}</a>`)}
     <a href="${other.address}" lang="${other.code}" hreflang="${other.code}">${other.name}</a>
   </nav>
-  <p>${t('An independent project by Lucas Reis, with no connection to Apple, Microsoft or the GNOME Foundation. The names of their products belong to them.')}</p>
+  <p>${t('An independent project by Lucas Reis, with no connection to Apple, Microsoft, the GNOME Foundation or KDE e.V. The names of their products belong to them.')}</p>
 </footer>`;
 };

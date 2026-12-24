@@ -62,6 +62,6 @@ The scope is the name of the context: `files`, `terminal`, `windowing`, `docking
 - Tell how you tested it, with the version of Windows and the screens. Much of the app can only be checked by looking.
 - What people will notice goes to the changelog.
 
-Do not copy logos, icons, fonts, pictures or code of macOS, GNOME, Windows or any other product. If you use something from someone else, its license has to allow it, and it goes in [Notices](NOTICE.md).
+Do not copy logos, icons, fonts, pictures or code of macOS, GNOME, KDE, Windows or any other product. If you use something from someone else, its license has to allow it, and it goes in [Notices](NOTICE.md).
 
 By contributing, you agree that your code follows the [MIT license](LICENSE) of the project.

@@ -246,6 +246,18 @@
   background: #fff;
 }
 
+[data-style=kde] .settings .side {
+  background: #292c30;
+}
+
+[data-style=kde] .light .settings .side {
+  background: #fff;
+}
+
+[data-style=kde] .settings :is(.card,.chip) {
+  border-radius: 5px;
+}
+
 @container (max-width: 960px) {
   .win.settings {
     --l: 24%;

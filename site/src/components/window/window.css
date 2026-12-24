@@ -280,7 +280,16 @@
   font-size: 14px;
 }
 
-[data-style=gnome] .lights {
+[data-style=kde] .win {
+  border-radius: 5px;
+}
+
+[data-style=kde] .win.full {
+  height: calc(100% - var(--panel))!important;
+  border-radius: 0;
+}
+
+:is([data-style=gnome],[data-style=kde]) .lights {
   left: auto;
   right: 10px;
   gap: 8px;
@@ -292,29 +301,54 @@
   background: rgb(var(--rgb)/.1);
 }
 
+[data-style=kde] .lights button::after,
 [data-style=gnome] .lights button::after {
   inset: -10px -4px;
 }
 
-[data-style=gnome] .lights svg {
+[data-style=kde] .lights button {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+
+[data-style=kde] .lights button:hover {
+  background: rgb(var(--rgb)/.14);
+}
+
+[data-style=kde] .lights .close:hover {
+  background: #da4453;
+  color: #fff;
+}
+
+[data-style=kde] .lights svg {
+  width: 10px;
+  height: 10px;
+}
+
+[data-style=kde] .lights button:not(.close) svg:first-child {
+  display: none;
+}
+
+:is([data-style=gnome],[data-style=kde]) .lights svg {
   opacity: 1;
   stroke: currentColor;
   stroke-width: 1.6;
 }
 
-[data-style=gnome] .lights .mini {
+:is([data-style=gnome],[data-style=kde]) .lights .mini {
   order: 1;
 }
 
-[data-style=gnome] .lights .zoom {
+:is([data-style=gnome],[data-style=kde]) .lights .zoom {
   order: 2;
 }
 
-[data-style=gnome] .lights .close {
+:is([data-style=gnome],[data-style=kde]) .lights .close {
   order: 3;
 }
 
-[data-style=gnome] .glass-head {
+:is([data-style=gnome],[data-style=kde]) .glass-head {
   padding: 0 84px 0 16px;
 }
 

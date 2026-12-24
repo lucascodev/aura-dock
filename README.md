@@ -12,7 +12,7 @@
 
 [Português](README.pt-BR.md)
 
-A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux® (GNOME). Written in C# and WPF, with no third-party packages.
+A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux® (GNOME and KDE). Written in C# and WPF, with no third-party packages.
 
 > The interface and the documents are in English and in Brazilian Portuguese. Aura Dock opens in the language of Windows, and you can choose the other in the settings.
 
@@ -21,6 +21,10 @@ A dock, top bar, menus, panels, file manager, terminal and settings for Windows 
 The same tour in the GNOME style, also on Windows:
 
 ![Aura Dock in the GNOME style, opening the terminal, the apps, the quick settings and the wallpapers](assets/demo/aura-dock-gnome-en.gif)
+
+And in the KDE style:
+
+![Aura Dock in the KDE style, with a single panel at the bottom, opening the terminal, the apps, the quick settings and the wallpapers](assets/demo/aura-dock-kde-en.gif)
 
 *Recorded in the [browser demo](https://lucascodev.github.io/aura-dock/), where you can try it before installing.*
 
@@ -31,7 +35,7 @@ The same tour in the GNOME style, also on Windows:
 - **Windows** with buttons of the chosen style, minimize animation, snapping and an overview of everything open
 - **Files, terminal, task manager and trash** of its own
 - **Settings** for screen, sound, network, Bluetooth, power, accounts, storage and more
-- **Two styles**, macOS and GNOME, that can be mixed and changed on the spot
+- **Three styles**, macOS, GNOME and KDE, that can be mixed and changed on the spot
 
 Everything goes back to normal when it closes. It does not replace or change files of Windows.
 
@@ -40,7 +44,7 @@ Everything goes back to normal when it closes. It does not replace or change fil
 I tried many plugins and themes to make Windows look the way I wanted. There was always something broken, and little I could adjust. So I built my own.
 
 - **One app instead of several.** The dock, the top bar, the file manager, the terminal and the settings share the same look and the same theme.
-- **Two styles.** Switch between macOS and GNOME on the spot, and each one remembers its own adjustments.
+- **Three styles.** Switch between macOS, GNOME and KDE on the spot. Each one has the look, the shortcuts and the mouse of its system, and remembers its own adjustments.
 - **Reversible.** Close it, and the Windows taskbar, icons and title bars come back. No system file is changed.
 - **Private.** No telemetry. It only goes online to look for a new version, when you ask or turn on the daily notice.
 - **Light.** About 0.3% of CPU and 270 MB of memory, measured for one minute of normal use on my desktop.
@@ -85,7 +89,7 @@ What comes next, without dates. The order can change with what people ask for.
 - [ ] Signed installer
 - [ ] Install and update with winget
 - [ ] More languages
-- [ ] Rename several files at once
+- [x] Rename several files at once
 
 Missing something? [Send an idea](https://github.com/lucascodev/aura-dock/issues/new/choose).
 
@@ -101,4 +105,4 @@ The releases are not signed yet. Who approves them, what will be signed and how 
 
 ## License
 
-[MIT](LICENSE). Aura Dock is an independent project, inspired by macOS and GNOME, with no connection to Apple, Microsoft or the GNOME Foundation. The trademarks and the licenses of what comes in the download are in [Notices](NOTICE.md).
+[MIT](LICENSE). Aura Dock is an independent project, inspired by macOS, GNOME and KDE, with no connection to Apple, Microsoft, the GNOME Foundation or KDE e.V.. The trademarks and the licenses of what comes in the download are in [Notices](NOTICE.md).
