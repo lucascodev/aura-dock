@@ -38,6 +38,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(new MenuEntry(T("Open"), () => commands.Open(item), "Enter"));
         if (item.Item.IsFolder)
         {
+            if (commands.HasTabs) entries.Add(new MenuEntry(T("Open in new tab"), () => commands.OpenTab(item.Item.FullPath)));
             entries.Add(new MenuEntry(T("Open in new window"), () => commands.OpenWindow(item.Item.FullPath)));
         }
         else

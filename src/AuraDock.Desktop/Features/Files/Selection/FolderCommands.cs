@@ -22,6 +22,10 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void OpenWindow(string path) => actions.OpenWindow(path);
 
+    public bool HasTabs => actions.OpenTab is not null;
+
+    public void OpenTab(string path) => actions.OpenTab?.Invoke(path);
+
     public void OpenWith(FileItemViewModel item) => Run(() => services.Tools.OpenWith(item.Item.FullPath));
 
     public void OpenElevated(FileItemViewModel item) => Run(() => services.Tools.OpenElevated(item.Item.FullPath));

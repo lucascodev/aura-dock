@@ -6,8 +6,8 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using AuraDock.Desktop.Common.Tabs;
 using AuraDock.Desktop.Common.Windowing;
-using AuraDock.Desktop.Features.Files.Selection;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
@@ -18,38 +18,114 @@ namespace AuraDock.Desktop.Features.Files.Browser;
 
 public partial class FilesWindow : Window
 {
-    private readonly FilesViewModel viewModel;
+    private readonly Func<string?, FilesViewModel> openFolder;
+    private readonly FilesServices services;
+    private readonly ShellTheme theme;
     private readonly FilesActions actions;
-    private readonly FilesCommands commands;
-    private readonly FilesMenu menu;
-    private readonly ItemShortcuts shortcuts;
-    private Point? pressedAt;
+    private readonly TabStrip strip;
+    private readonly TabGroup<FilesTab> tabs;
     private Rect? restoredBounds;
-    private bool isGrid = true;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
-    internal FilesWindow(FilesViewModel viewModel, FilesServices services, ShellTheme theme, FilesActions actions)
+    internal FilesWindow(Func<string?, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, string? start)
     {
-        this.viewModel = viewModel;
-        this.actions = actions;
-        commands = new FilesCommands(this, viewModel, services, theme, actions);
-        menu = new FilesMenu(viewModel, commands);
-        shortcuts = new ItemShortcuts(commands);
+        this.openFolder = openFolder;
+        this.services = services;
+        this.theme = theme;
+        this.actions = actions with { OpenTab = path => AddTab(path) };
         WindowPalette.Apply(Resources, theme);
         InitializeComponent();
         WindowPalette.Apply(Resources, theme);
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
-        DataContext = viewModel;
-        UpdatePlaces();
+        strip = new TabStrip(CreateAddButton()) { Margin = new Thickness(6, 0, 6, 0) };
+        TabBar.Child = strip;
+        tabs = new TabGroup<FilesTab>(strip);
+        tabs.Selected += ShowFolder;
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
-        Activated += (_, _) => viewModel.RefreshIfFast();
-        viewModel.PropertyChanged += OnFolderChanged;
-        RegionalDisplay.Changed += viewModel.UpdateFormats;
-        Closed += (_, _) => RegionalDisplay.Changed -= viewModel.UpdateFormats;
-        ConnectWindowButtons();
+        Activated += (_, _) => ViewModel.RefreshIfFast();
+        RegionalDisplay.Changed += UpdateFormats;
+        Closed += OnClosed;
+        // Before the first folder, because the title of the window becomes the name of it.
         WindowControls.MoveFromSidebar(this, theme, SidebarHandle, Toolbar);
+        tabs.Select(AddTab(start));
+        ConnectWindowButtons();
         ConnectNavigation();
+    }
+
+    // The window never stays open without a tab.
+    private FolderView Folder => tabs.Current!.View;
+    private FilesViewModel ViewModel => Folder.ViewModel;
+
+    internal void SetFavorites(IReadOnlyList<string> favorites)
+    {
+        foreach (var tab in tabs.Tabs) tab.View.ViewModel.SetFavorites(favorites);
+    }
+
+    private FilesTab AddTab(string? path)
+    {
+        var viewModel = openFolder(path);
+        var view = new FolderView(viewModel, new FilesCommands(this, viewModel, services, theme, actions), ShowMenu) { Visibility = Visibility.Collapsed };
+        var tab = new FilesTab(view);
+        tab.CloseRequested += () => CloseTab(tab);
+        FolderArea.Children.Add(view);
+        tabs.Add(tab);
+        UpdateTabBar();
+        return tab;
+    }
+
+    private void AddTabInFront() => tabs.Select(AddTab(ViewModel.CurrentPath));
+
+    private void CloseTab(FilesTab tab)
+    {
+        if (tabs.Tabs.Count == 1)
+        {
+            Close();
+            return;
+        }
+        tabs.Remove(tab);
+        FolderArea.Children.Remove(tab.View);
+        tab.View.ViewModel.PropertyChanged -= OnFolderChanged;
+        tab.Close();
+        UpdateTabBar();
+    }
+
+    // With one tab there is nothing to choose, and the window stays as it always was.
+    private void UpdateTabBar() => TabBar.Visibility = tabs.Tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ShowFolder(FilesTab tab)
+    {
+        foreach (var other in tabs.Tabs)
+        {
+            other.View.ViewModel.PropertyChanged -= OnFolderChanged;
+            other.View.Visibility = other == tab ? Visibility.Visible : Visibility.Collapsed;
+        }
+        HideAddress();
+        ViewModel.PropertyChanged += OnFolderChanged;
+        DataContext = ViewModel;
+        OnFolderChanged(null, new PropertyChangedEventArgs(null));
+        if (!IsLoaded) return;
+        ViewModel.RefreshIfFast();
+        // The list only takes the focus after it is on the screen.
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, Folder.FocusItems);
+    }
+
+    private Button CreateAddButton()
+    {
+        var button = new Button { Style = (Style)FindResource("ToolButton"), Content = "\uE710", ToolTip = T("New tab (Ctrl+T)"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+        button.Click += (_, _) => AddTabInFront();
+        return button;
+    }
+
+    private void UpdateFormats()
+    {
+        foreach (var tab in tabs.Tabs) tab.View.ViewModel.UpdateFormats();
+    }
+
+    private void OnClosed(object? sender, EventArgs arguments)
+    {
+        RegionalDisplay.Changed -= UpdateFormats;
+        foreach (var tab in tabs.Tabs) tab.Close();
     }
 
     private void ConnectWindowButtons()
@@ -63,32 +139,23 @@ public partial class FilesWindow : Window
 
     private void ConnectNavigation()
     {
-        BackButton.Click += (_, _) => viewModel.GoBack();
-        ForwardButton.Click += (_, _) => viewModel.GoForward();
-        UpButton.Click += (_, _) => viewModel.GoUp();
-        NewFolderButton.Click += (_, _) => commands.CreateFolder();
-        ViewButton.Click += (_, _) => ToggleView();
+        BackButton.Click += (_, _) => ViewModel.GoBack();
+        ForwardButton.Click += (_, _) => ViewModel.GoForward();
+        UpButton.Click += (_, _) => ViewModel.GoUp();
+        NewFolderButton.Click += (_, _) => Folder.Commands.CreateFolder();
+        ViewButton.Click += (_, _) => Folder.ToggleLayout();
         SortButton.Click += (_, _) => ShowSortMenu();
         MoreButton.Click += (_, _) => ShowToolsMenu();
-        ConnectButton.Click += (_, _) => commands.ConnectToServer();
-        SignInButton.Click += (_, _) => commands.SignIn();
+        ConnectButton.Click += (_, _) => Folder.Commands.ConnectToServer();
         TitleText.MouseLeftButtonDown += OnTitlePressed;
         AddressInput.PreviewKeyDown += OnAddressKeyDown;
         AddressInput.LostKeyboardFocus += (_, _) => HideAddress();
         SearchInput.PreviewKeyDown += OnSearchKeyDown;
         TrailList.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnTrailClicked));
-        NameHeader.Click += (_, _) => viewModel.SortBy(FileSort.Name);
-        ModifiedHeader.Click += (_, _) => viewModel.SortBy(FileSort.Modified);
-        SizeHeader.Click += (_, _) => viewModel.SortBy(FileSort.Size);
         PlacesList.PreviewMouseLeftButtonUp += OnPlaceClicked;
+        PlacesList.PreviewMouseDown += OnPlacePressed;
         PlacesList.PreviewMouseRightButtonDown += (_, arguments) => arguments.Handled = true;
         PlacesList.PreviewMouseRightButtonUp += OnPlaceRightClicked;
-        ItemsList.MouseDoubleClick += (_, arguments) => OpenItem(FindItem(arguments.OriginalSource));
-        ItemsList.MouseRightButtonUp += OnItemsRightClicked;
-        ItemsList.PreviewMouseLeftButtonDown += (_, arguments) => pressedAt = FindItem(arguments.OriginalSource) is null ? null : arguments.GetPosition(ItemsList);
-        ItemsList.PreviewMouseLeftButtonUp += (_, _) => pressedAt = null;
-        ItemsList.PreviewMouseMove += OnItemsMouseMove;
-        ItemsList.Drop += OnItemsDropped;
         PreviewKeyDown += OnKeyDown;
     }
 
@@ -112,41 +179,30 @@ public partial class FilesWindow : Window
         Height = bounds.Height;
     }
 
-    private void ToggleView()
-    {
-        isGrid = !isGrid;
-        ItemsList.ItemTemplate = (DataTemplate)FindResource(isGrid ? "GridItem" : "ListItem");
-        ItemsList.ItemsPanel = (ItemsPanelTemplate)FindResource(isGrid ? "GridPanel" : "ListPanel");
-        ListHeader.Visibility = isGrid ? Visibility.Collapsed : Visibility.Visible;
-    }
-
     private void ShowSortMenu()
     {
         (string Text, FileSort Sort)[] options = [(T("Name"), FileSort.Name), (T("Date modified"), FileSort.Modified), (T("Size"), FileSort.Size), (T("Type"), FileSort.Type)];
-        var entries = options.Select(option => new MenuEntry(option.Text, () => viewModel.Sort = option.Sort, viewModel.Sort == option.Sort ? T("Current") : "")).ToList();
+        var entries = options.Select(option => new MenuEntry(option.Text, () => ViewModel.Sort = option.Sort, ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry(T("Reverse order"), () => viewModel.IsReversed = !viewModel.IsReversed, viewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.Add(new MenuEntry(T("Reverse order"), () => ViewModel.IsReversed = !ViewModel.IsReversed, ViewModel.IsReversed ? T("Active", "feminine") : ""));
         ShowMenuBelow(SortButton, entries);
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, menu.CreateTools(ShowAddress, ItemsList.SelectAll, InvertSelection));
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, ShowAddress, Folder.SelectAll, Folder.InvertSelection));
 
-    private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries)
-    {
-        var origin = anchor.TranslatePoint(new Point(0, anchor.ActualHeight), this);
-        actions.ShowMenu(entries, new Point(Left + origin.X, Top + origin.Y));
-    }
+    private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 
-    private void InvertSelection()
+    private void ShowMenu(IReadOnlyList<MenuEntry> entries, Point position) => ShowMenuAt(entries, Folder, position);
+
+    private void ShowMenuAt(IReadOnlyList<MenuEntry> entries, FrameworkElement origin, Point position)
     {
-        var selected = Selection.ToHashSet();
-        ItemsList.UnselectAll();
-        foreach (var item in viewModel.Items.Where(item => !selected.Contains(item))) ItemsList.SelectedItems.Add(item);
+        var point = origin.TranslatePoint(position, this);
+        actions.ShowMenu(entries, new Point(Left + point.X, Top + point.Y));
     }
 
     private void ShowAddress()
     {
-        AddressInput.Text = LocationPath.IsVirtual(viewModel.CurrentPath) ? "" : viewModel.CurrentPath;
+        AddressInput.Text = LocationPath.IsVirtual(ViewModel.CurrentPath) ? "" : ViewModel.CurrentPath;
         AddressInput.Visibility = Visibility.Visible;
         TitleText.Visibility = Visibility.Collapsed;
         // The menu that called this is still closing and would take the focus back.
@@ -174,9 +230,9 @@ public partial class FilesWindow : Window
         if (arguments.Key is not (Key.Enter or Key.Escape)) return;
         arguments.Handled = true;
         var address = AddressInput.Text;
-        ItemsList.Focus();
+        Folder.FocusItems();
         HideAddress();
-        if (arguments.Key == Key.Enter) commands.GoTo(address);
+        if (arguments.Key == Key.Enter) Folder.Commands.GoTo(address);
     }
 
     private void OnSearchKeyDown(object sender, KeyEventArgs arguments)
@@ -185,28 +241,28 @@ public partial class FilesWindow : Window
         arguments.Handled = true;
         if (arguments.Key == Key.Enter)
         {
-            viewModel.SearchSubfolders();
+            ViewModel.SearchSubfolders();
             return;
         }
-        viewModel.Query = "";
-        ItemsList.Focus();
+        ViewModel.Query = "";
+        Folder.FocusItems();
     }
 
     private void OnTrailClicked(object sender, RoutedEventArgs arguments)
     {
-        if ((arguments.OriginalSource as FrameworkElement)?.DataContext is BreadcrumbViewModel crumb) viewModel.Visit(crumb.Path);
+        if ((arguments.OriginalSource as FrameworkElement)?.DataContext is BreadcrumbViewModel crumb) ViewModel.Visit(crumb.Path);
     }
 
     private void UpdatePlaces()
     {
-        if (!ReferenceEquals(shownPlaces, viewModel.Places))
+        if (!ReferenceEquals(shownPlaces, ViewModel.Places))
         {
-            shownPlaces = viewModel.Places;
+            shownPlaces = ViewModel.Places;
             var view = new ListCollectionView(shownPlaces.ToList());
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(PlaceViewModel.Section)));
             PlacesList.ItemsSource = view;
         }
-        PlacesList.SelectedItem = viewModel.CurrentPlace;
+        PlacesList.SelectedItem = ViewModel.CurrentPlace;
     }
 
     private void OnHandlePressed(object sender, MouseButtonEventArgs arguments)
@@ -223,114 +279,58 @@ public partial class FilesWindow : Window
 
     private void OnPlaceClicked(object sender, MouseButtonEventArgs arguments)
     {
-        if ((arguments.OriginalSource as FrameworkElement)?.DataContext is PlaceViewModel place) viewModel.Visit(place.Place.Path);
+        if ((arguments.OriginalSource as FrameworkElement)?.DataContext is PlaceViewModel place) ViewModel.Visit(place.Place.Path);
+    }
+
+    private void OnPlacePressed(object sender, MouseButtonEventArgs arguments)
+    {
+        if (arguments.ChangedButton != MouseButton.Middle || (arguments.OriginalSource as FrameworkElement)?.DataContext is not PlaceViewModel place) return;
+        arguments.Handled = true;
+        Folder.Commands.OpenTab(place.Place.Path);
     }
 
     private void OnPlaceRightClicked(object sender, MouseButtonEventArgs arguments)
     {
         if ((arguments.OriginalSource as FrameworkElement)?.DataContext is not PlaceViewModel place) return;
         arguments.Handled = true;
-        var pointer = arguments.GetPosition(this);
-        actions.ShowMenu(menu.CreateForPlace(place.Place), new Point(Left + pointer.X, Top + pointer.Y));
+        ShowMenuAt(Folder.Menu.CreateForPlace(place.Place), PlacesList, arguments.GetPosition(PlacesList));
     }
 
     private void OnFolderChanged(object? sender, PropertyChangedEventArgs arguments)
     {
         UpdatePlaces();
-        Title = viewModel.Title;
-    }
-
-    // In the order of the screen, and not in the one of the clicks, because renaming numbers the items.
-    private IReadOnlyList<FileItemViewModel> Selection
-    {
-        get
-        {
-            var selected = ItemsList.SelectedItems.Cast<FileItemViewModel>().ToHashSet();
-            return viewModel.Items.Where(selected.Contains).ToList();
-        }
+        Title = ViewModel.Title;
     }
 
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {
-        if (SearchInput.IsKeyboardFocusWithin || AddressInput.IsKeyboardFocusWithin) return;
         var key = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
-        arguments.Handled = shortcuts.TryRun(Keyboard.Modifiers, key, Selection) || Keyboard.Modifiers switch
-        {
-            ModifierKeys.None => RunKey(key),
-            ModifierKeys.Control => RunControlKey(key),
-            ModifierKeys.Alt => RunAltKey(key),
-            _ => false
-        };
+        arguments.Handled = RunTabKey(Keyboard.Modifiers, key) || (!IsTyping && (RunWindowKey(Keyboard.Modifiers, key) || Folder.TryRun(Keyboard.Modifiers, key)));
     }
 
-    private bool RunKey(Key key)
+    private bool IsTyping => SearchInput.IsKeyboardFocusWithin || AddressInput.IsKeyboardFocusWithin;
+
+    private bool RunTabKey(ModifierKeys modifiers, Key key)
     {
-        switch (key)
+        const ModifierKeys both = ModifierKeys.Control | ModifierKeys.Shift;
+        switch (key, modifiers)
         {
-            case Key.Back: viewModel.GoBack(); return true;
-            case Key.F5: viewModel.Load(); return true;
+            case (Key.T, ModifierKeys.Control): AddTabInFront(); return true;
+            case (Key.W, ModifierKeys.Control): CloseTab(tabs.Current!); return true;
+            case (Key.W, both): Close(); return true;
+            case (Key.Tab or Key.PageDown, ModifierKeys.Control): tabs.SelectNext(1); return true;
+            case (Key.Tab, both) or (Key.PageUp, ModifierKeys.Control): tabs.SelectNext(-1); return true;
             default: return false;
         }
     }
 
-    private bool RunControlKey(Key key)
+    private bool RunWindowKey(ModifierKeys modifiers, Key key)
     {
-        switch (key)
+        switch (key, modifiers)
         {
-            case Key.F: SearchInput.Focus(); return true;
-            case Key.L: ShowAddress(); return true;
-            case Key.K: commands.ConnectToServer(); return true;
-            case Key.N: commands.OpenWindow(viewModel.CurrentPath); return true;
-            case Key.H: viewModel.ShowsHidden = !viewModel.ShowsHidden; return true;
-            case Key.W: Close(); return true;
+            case (Key.F, ModifierKeys.Control): SearchInput.Focus(); return true;
+            case (Key.L, ModifierKeys.Control): ShowAddress(); return true;
             default: return false;
         }
     }
-
-    private bool RunAltKey(Key key)
-    {
-        switch (key)
-        {
-            case Key.Left: viewModel.GoBack(); return true;
-            case Key.Right: viewModel.GoForward(); return true;
-            case Key.Up: viewModel.GoUp(); return true;
-            default: return false;
-        }
-    }
-
-    private void OnItemsRightClicked(object sender, MouseButtonEventArgs arguments)
-    {
-        var item = FindItem(arguments.OriginalSource);
-        if (item is null) ItemsList.UnselectAll();
-        else if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
-        var pointer = arguments.GetPosition(this);
-        actions.ShowMenu(menu.Create(Selection), new Point(Left + pointer.X, Top + pointer.Y));
-        arguments.Handled = true;
-    }
-
-    private void OnItemsMouseMove(object sender, MouseEventArgs arguments)
-    {
-        if (pressedAt is not { } start || arguments.LeftButton != MouseButtonState.Pressed || Selection.Count == 0) return;
-        var distance = arguments.GetPosition(ItemsList) - start;
-        if (distance.Length < SystemParameters.MinimumHorizontalDragDistance * 2) return;
-        pressedAt = null;
-        var paths = Selection.Where(item => item.CanChange).Select(item => item.Item.FullPath).ToArray();
-        if (paths.Length == 0) return;
-        var data = new DataObject(DataFormats.FileDrop, paths);
-        DragDrop.DoDragDrop(ItemsList, data, DragDropEffects.Copy | DragDropEffects.Move);
-        viewModel.Refresh();
-    }
-
-    private void OnItemsDropped(object sender, DragEventArgs arguments)
-    {
-        var target = FindItem(arguments.OriginalSource) is { Item.IsFolder: true } folder ? folder.Item.FullPath : viewModel.CurrentPath;
-        FileDrop.Run(arguments, target, commands);
-    }
-
-    private void OpenItem(FileItemViewModel? item)
-    {
-        if (item is not null) commands.Open(item);
-    }
-
-    private static FileItemViewModel? FindItem(object source) => (source as FrameworkElement)?.DataContext as FileItemViewModel;
 }

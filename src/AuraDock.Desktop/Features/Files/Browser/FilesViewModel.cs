@@ -207,6 +207,14 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         LoadFolder(++folderVersion);
     }
 
+    // Nothing that is still being read or searched will be shown.
+    public void Close()
+    {
+        CancelSearch();
+        folderVersion++;
+        renderVersion++;
+    }
+
     public async void SearchSubfolders()
     {
         var text = query.Trim();

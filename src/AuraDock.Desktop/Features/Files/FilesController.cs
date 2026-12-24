@@ -15,13 +15,13 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 {
     private readonly BrowseFolder browse = new(services.Files);
     private readonly SearchFolder search = new(services.Files);
-    private readonly List<(FilesWindow Window, FilesViewModel ViewModel)> open = [];
+    private readonly List<FilesWindow> open = [];
 
     public FilesActions Actions => new(popups.ShowMenuAt, ToggleFavorite, folder => Show(themes.Load(), folder), terminal.TryOpenFolder);
 
     public void OpenFolder(string path) => Show(themes.Load(), path);
 
-    public IReadOnlyList<nint> Handles => open.Select(entry => new WindowInteropHelper(entry.Window).Handle).ToList();
+    public IReadOnlyList<nint> Handles => open.Select(window => new WindowInteropHelper(window).Handle).ToList();
 
     public void OpenNew(ShellTheme theme) => Show(theme, null);
 
@@ -33,7 +33,7 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
             return true;
         }
 
-        var window = open[^1].Window;
+        var window = open[^1];
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
         return false;
@@ -41,23 +41,23 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 
     private void Show(ShellTheme theme, string? path)
     {
-        var viewModel = new FilesViewModel(services.Files, browse, search, icons, theme.Files, path);
-        var window = new FilesWindow(viewModel, services, theme, Actions);
-        open.Add((window, viewModel));
+        var window = new FilesWindow(folder => OpenFolder(theme.Files, folder), services, theme, Actions, path);
+        open.Add(window);
         window.Activated += (_, _) => MoveToEnd(window);
-        window.Closed += (_, _) => open.RemoveAll(entry => entry.Window == window);
+        window.Closed += (_, _) => open.Remove(window);
         window.Show();
         window.Activate();
     }
 
+    // A tab may be opened long after the window, and the pinned folders may be others by then.
+    private FilesViewModel OpenFolder(FilesTheme look, string? path) =>
+        new(services.Files, browse, search, icons, look with { Favorites = themes.Load().Files.Favorites }, path);
+
     // The last one used is the one that comes back from the dock.
     private void MoveToEnd(FilesWindow window)
     {
-        var index = open.FindIndex(entry => entry.Window == window);
-        if (index < 0 || index == open.Count - 1) return;
-        var entry = open[index];
-        open.RemoveAt(index);
-        open.Add(entry);
+        if (!open.Remove(window)) return;
+        open.Add(window);
     }
 
     private void ToggleFavorite(string path)
@@ -66,6 +66,6 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
         var favorites = theme.Files.Favorites.Where(favorite => !LocationPath.Same(favorite, path)).ToList();
         if (favorites.Count == theme.Files.Favorites.Count) favorites.Add(path);
         themes.Save(theme with { Files = theme.Files with { Favorites = favorites } });
-        foreach (var entry in open) entry.ViewModel.SetFavorites(favorites);
+        foreach (var window in open) window.SetFavorites(favorites);
     }
 }
