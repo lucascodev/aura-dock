@@ -22,6 +22,8 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     public string HiddenExtension => !Item.IsFolder && Path.GetExtension(Item.Name).ToLowerInvariant() is ".lnk" or ".url" ? Path.GetExtension(Item.Name) : "";
     public string Name => Item.Name[..^HiddenExtension.Length];
     public bool CanChange => !Item.IsLocation && LocationPath.GetParent(Item.FullPath) is { } parent && LocationPath.AcceptsFiles(parent);
+    // The title above it, when the folder shows groups.
+    public string Group { get; init; } = "";
     public string Detail => Item.Detail;
     public string Modified => Item.ModifiedAt == default ? "" : RegionalDisplay.Current.FormatMoment(Item.ModifiedAt);
     public string Size => Item.IsFolder ? "" : FileSizeFormatter.Format(Item.Size);

@@ -94,6 +94,7 @@ public partial class FilesWindow : Window
     private FolderView CreateView(string? path, Func<FilesViewModel?> findOtherSide)
     {
         var viewModel = openFolder(path, zoom.Value);
+        viewModel.Grouping = services.FolderView.Load().Grouping;
         var commands = new FilesCommands(this, viewModel, services, theme, actions with { FindOtherSide = findOtherSide });
         return new FolderView(viewModel, commands, ShowMenu);
     }
@@ -241,7 +242,21 @@ public partial class FilesWindow : Window
         var entries = options.Select(option => new MenuEntry(option.Text, () => ViewModel.Sort = option.Sort, ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
         entries.Add(new MenuEntry(T("Reverse order"), () => ViewModel.IsReversed = !ViewModel.IsReversed, ViewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.Add(MenuEntry.Separator);
+        entries.AddRange(CreateGroupEntries());
         ShowMenuBelow(SortButton, entries);
+    }
+
+    private IEnumerable<MenuEntry> CreateGroupEntries()
+    {
+        (string Text, FileGrouping Grouping)[] options = [(T("No groups"), FileGrouping.None), (T("Group by type"), FileGrouping.Type), (T("Group by date"), FileGrouping.Modified), (T("Group by size"), FileGrouping.Size)];
+        return options.Select(option => new MenuEntry(option.Text, () => SetGrouping(option.Grouping), ViewModel.Grouping == option.Grouping ? T("Current") : ""));
+    }
+
+    private void SetGrouping(FileGrouping grouping)
+    {
+        ViewModel.Grouping = grouping;
+        services.FolderView.Save(services.FolderView.Load() with { Grouping = grouping });
     }
 
     private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.SelectAll, Folder.InvertSelection));

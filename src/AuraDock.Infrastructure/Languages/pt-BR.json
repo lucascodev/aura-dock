@@ -1439,5 +1439,18 @@
   "Preview": "Prévia",
   "Calculate": "Calcular",
   "This file is only online. Open it to download.": "Este arquivo está só na nuvem. Abra para baixar.",
-  "Tags": "Etiquetas"
+  "Tags": "Etiquetas",
+  "Today": "Hoje",
+  "Yesterday": "Ontem",
+  "Previous 7 days": "Últimos 7 dias",
+  "Previous 30 days": "Últimos 30 dias",
+  "1 GB or more": "1 GB ou mais",
+  "100 MB to 1 GB": "100 MB a 1 GB",
+  "1 MB to 100 MB": "1 MB a 100 MB",
+  "Less than 1 MB": "Menos de 1 MB",
+  "Empty": "Vazios",
+  "No groups": "Sem grupos",
+  "Group by type": "Agrupar por tipo",
+  "Group by date": "Agrupar por data",
+  "Group by size": "Agrupar por tamanho"
 }

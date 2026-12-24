@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AuraDock.Desktop.Common.Icons;
@@ -38,6 +39,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private string? progress;
     private string query = "";
     private FileSort sort = FileSort.Name;
+    private FileGrouping grouping;
     private bool isReversed;
     private bool showsHidden;
     private bool isLoading;
@@ -55,6 +57,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         this.theme = theme;
         this.zoom = zoom;
         history = new FolderHistory(start ?? files.HomePath);
+        View = new ListCollectionView(Items);
         favorites = theme.Favorites;
         showsHidden = theme.ShowHidden;
         FolderIcon = FolderArtwork.Create(theme.FolderColor);
@@ -72,6 +75,8 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     public string Status => progress ?? Summary;
     public IReadOnlyList<PlaceViewModel> Places { get; private set; } = [];
     public ObservableCollection<FileItemViewModel> Items { get; } = [];
+    // The same items, with the titles of the groups.
+    public ListCollectionView View { get; }
     public string CurrentPath => history.Current;
     public string Title => IsShowingSearch ? T($"Search in {FolderName}") : FolderName;
     public PlaceViewModel? CurrentPlace => Places.FirstOrDefault(place => LocationPath.Same(place.Place.Path, CurrentPath));
@@ -105,6 +110,20 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         set
         {
             sort = value;
+            Render();
+        }
+    }
+
+    public FileGrouping Grouping
+    {
+        get => grouping;
+        set
+        {
+            if (value == grouping) return;
+            grouping = value;
+            Items.Clear();
+            View.GroupDescriptions.Clear();
+            if (value != FileGrouping.None) View.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FileItemViewModel.Group)));
             Render();
         }
     }
@@ -340,7 +359,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private void Render()
     {
         if (isLoading) return;
-        var visible = FileSorter.Sort(content.Items.Where(Matches), sort, isReversed);
+        var visible = FileGrouper.Arrange(FileSorter.Sort(content.Items.Where(Matches), sort, isReversed), grouping, DateTime.Now);
         Message = content.Error ?? (visible.Count > 0 ? "" : query.Length > 0 ? T("No items found") : T("Empty folder"));
         Summary = visible.Count == 1 ? T("1 item") : T($"{visible.Count} items");
         Items.Clear();
@@ -352,18 +371,19 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private bool Matches(FileItem item) =>
         query.Trim().Length == 0 || TextMatch.Contains(item.Name, query.Trim());
 
-    private void AddBatch(IReadOnlyList<FileItem> visible, int start, int version)
+    private void AddBatch(IReadOnlyList<(FileItem Item, string Group)> visible, int start, int version)
     {
         if (version != renderVersion) return;
-        foreach (var item in visible.Skip(start).Take(BatchSize)) Items.Add(CreateItem(item));
+        foreach (var (item, group) in visible.Skip(start).Take(BatchSize)) Items.Add(CreateItem(item, group));
         var next = start + BatchSize;
         if (next < visible.Count) dispatcher.BeginInvoke(DispatcherPriority.Background, () => AddBatch(visible, next, version));
     }
 
-    private FileItemViewModel CreateItem(FileItem item)
+    private FileItemViewModel CreateItem(FileItem item, string group)
     {
         var viewModel = new FileItemViewModel(item, theme.IconSize, zoom)
         {
+            Group = group,
             Tags = tags.Get(item.FullPath),
             Icon = item.Kind switch
             {

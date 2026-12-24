@@ -35,6 +35,19 @@
                 </TextBlock>
             </StackPanel>
         </DataTemplate>
+        <DataTemplate x:Key="GroupTitle">
+            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="9,10,0,6">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
         <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
         <DataTemplate x:Key="ListItem">
             <Grid>
@@ -77,7 +90,8 @@
             <ListBox x:Name="ItemsList"
                      SelectionMode="Extended"
                      AllowDrop="True"
-                     ItemsSource="{Binding Items}"
+                     ItemsSource="{Binding View}"
+                     IsSynchronizedWithCurrentItem="False"
                      ItemContainerStyle="{StaticResource RowContainer}"
                      ItemTemplate="{StaticResource GridItem}"
                      ItemsPanel="{StaticResource GridPanel}"
@@ -85,7 +99,12 @@
                      Background="Transparent"
                      BorderThickness="0"
                      Padding="12"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.GroupStyle>
+                    <GroupStyle HeaderTemplate="{StaticResource GroupTitle}" />
+                </ListBox.GroupStyle>
+            </ListBox>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Message}" Opacity="0.65" MaxWidth="460" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
                 <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="{languages:Text 'Sign in with another account'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />
