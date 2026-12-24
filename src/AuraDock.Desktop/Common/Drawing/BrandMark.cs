@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace AuraDock.Desktop.Common.Drawing;
 
-// The same drawing of brand/svg/icon.svg, in 128 by 128.
+// The same drawing of assets/brand/svg/icon.svg, in 128 by 128.
 internal static class BrandMark
 {
     private const string Screen = "M86 38V36A12 12 0 0 0 74 24H32A12 12 0 0 0 20 36V68A12 12 0 0 0 32 80H34.5";

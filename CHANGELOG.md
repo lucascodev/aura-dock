@@ -17,6 +17,7 @@ First public version, planned as 0.1.0.
 - Minimize animation, snapping, joint resize and the overview of open windows.
 - Desktop with widgets, wallpapers, file manager, trash, terminal and task manager.
 - Settings for the computer, from screen and sound to storage and accounts.
+- Installer for one account, without administrator, that closes the dock before updating or removing.
 - About page, with the version and a button that copies what helps to report a problem.
 
 ### Security

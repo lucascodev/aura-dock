@@ -2,7 +2,7 @@
 
 [Português](../pt-BR/brand.md)
 
-![Aura Dock](../../brand/png/logo-light.png)
+![Aura Dock](../../assets/brand/png/logo-light.png)
 
 ## The idea
 
@@ -14,15 +14,15 @@ A window with a dock, in front of the outline of a screen: a layer that complete
 
 | For | File |
 |---|---|
-| Icon of the app, profile picture | `brand/svg/icon.svg` |
-| 24 pixels or less | `brand/svg/icon-small.svg` |
-| Logo on a light background | `brand/svg/logo-light.svg` |
-| Logo on a dark background | `brand/svg/logo-dark.svg` |
+| Icon of the app, profile picture | `assets/brand/svg/icon.svg` |
+| 24 pixels or less | `assets/brand/svg/icon-small.svg` |
+| Logo on a light background | `assets/brand/svg/logo-light.svg` |
+| Logo on a dark background | `assets/brand/svg/logo-dark.svg` |
 | Only the symbol, in color | `symbol.svg` on light, `symbol-on-dark.svg` on dark |
 | One color, such as print or engraving | `symbol-black.svg`, `symbol-white.svg` |
-| Top of the README | `brand/png/banner-en.png`, `banner-pt-BR.png` |
-| Social preview on GitHub | `brand/png/social-en.png`, `social-pt-BR.png` |
-| Windows program | `brand/aura-dock.ico` |
+| Top of the README | `assets/brand/png/banner-en.png`, `banner-pt-BR.png` |
+| Social preview on GitHub | `assets/brand/png/social-en.png`, `social-pt-BR.png` |
+| Windows program | `assets/brand/aura-dock.ico` |
 
 The names of the files say where they go. The SVG files are the originals, with the letters already turned into shapes, so no font is needed.
 

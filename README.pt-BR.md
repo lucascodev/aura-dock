@@ -1,6 +1,6 @@
 # Aura Dock
 
-![Aura Dock. O Windows do seu jeito.](brand/png/banner-pt-BR.png)
+![Aura Dock. O Windows do seu jeito.](assets/brand/png/banner-pt-BR.png)
 
 [![Versão](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucascodev%2Faura-dock%2Fmain%2FDirectory.Build.props&query=%2F%2FVersion&style=flat-square&color=2563EB&label=vers%C3%A3o)](CHANGELOG.pt-BR.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/lucascodev/aura-dock/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/lucascodev/aura-dock/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@
 
 [English](README.md)
 
-Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
+Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
 
 ## O que tem
 
@@ -55,6 +55,7 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 | [Como contribuir](CONTRIBUTING.pt-BR.md) | Quem quer mudar algo |
 | [Documentação técnica](docs/pt-BR/README.md) | Arquitetura, requisitos, testes, versões e decisões |
 | [Marca](docs/pt-BR/brand.md) | Quem vai usar o símbolo, o nome ou as cores |
+| [Avisos](NOTICE.pt-BR.md) | Marcas, inspiração e licenças |
 | [Mudanças](CHANGELOG.pt-BR.md) | O que há de novo em cada versão |
 
 ## Apoie o projeto
@@ -65,4 +66,4 @@ Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou
 
 ## Licença
 
-[MIT](LICENSE). O Aura Dock é um projeto independente, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. Os nomes dos produtos pertencem a elas.
+[MIT](LICENSE). O Aura Dock é um projeto independente, inspirado no macOS e no GNOME, sem ligação com a Apple, a Microsoft ou a GNOME Foundation. As marcas e as licenças do que vem no download estão em [Avisos](NOTICE.pt-BR.md).

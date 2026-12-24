@@ -1,6 +1,6 @@
 # Aura Dock
 
-![Aura Dock. Windows, your way.](brand/png/banner-en.png)
+![Aura Dock. Windows, your way.](assets/brand/png/banner-en.png)
 
 [![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucascodev%2Faura-dock%2Fmain%2FDirectory.Build.props&query=%2F%2FVersion&style=flat-square&color=2563EB&label=version)](CHANGELOG.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/lucascodev/aura-dock/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/lucascodev/aura-dock/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@
 
 [Português](README.pt-BR.md)
 
-A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux (GNOME). Written in C# and WPF, with no third-party packages.
+A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux® (GNOME). Written in C# and WPF, with no third-party packages.
 
 > The interface is in Brazilian Portuguese for now. The code and the documents are in English, and the documents are also in Portuguese.
 
@@ -57,6 +57,7 @@ To close it, right-click the dock and choose **Fechar o dock**, or run `.\app\Au
 | [Contributing](CONTRIBUTING.md) | Who wants to change something |
 | [Technical documents](docs/en/README.md) | Architecture, requirements, tests, releases and decisions |
 | [Brand](docs/en/brand.md) | Who will use the symbol, the name or the colors |
+| [Notices](NOTICE.md) | Trademarks, inspiration and licenses |
 | [Changes](CHANGELOG.md) | What is new in each version |
 
 ## Support the project
@@ -67,4 +68,4 @@ To close it, right-click the dock and choose **Fechar o dock**, or run `.\app\Au
 
 ## License
 
-[MIT](LICENSE). Aura Dock is an independent project, with no connection to Apple, Microsoft or the GNOME Foundation. The names of their products belong to them.
+[MIT](LICENSE). Aura Dock is an independent project, inspired by macOS and GNOME, with no connection to Apple, Microsoft or the GNOME Foundation. The trademarks and the licenses of what comes in the download are in [Notices](NOTICE.md).
