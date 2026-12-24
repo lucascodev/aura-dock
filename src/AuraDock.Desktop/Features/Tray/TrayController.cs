@@ -45,7 +45,5 @@ internal sealed class TrayController : IDisposable
         icons.Dispose();
     }
 
-    private void Render() => strip?.Show(theme.ShowTray
-        ? icons.GetAll().Where(icon => !theme.HiddenTrayApps.Contains(icon.ProcessName, StringComparer.OrdinalIgnoreCase)).ToList()
-        : []);
+    private void Render() => strip?.Show(TrayFilter.GetShown(icons.GetAll(), theme));
 }

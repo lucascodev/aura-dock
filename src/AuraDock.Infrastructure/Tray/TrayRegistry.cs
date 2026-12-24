@@ -6,12 +6,16 @@ namespace AuraDock.Infrastructure.Tray;
 
 public sealed class TrayRegistry(Func<uint, IconPixels?> readIcon, Func<uint, string> getProcessName)
 {
+    // The identifiers Explorer gives to its own icons.
+    private static readonly Guid Sound = new("7820ae73-23e3-4229-82c1-e41cb67d5b9c");
+    private static readonly Guid Network = new("7820ae74-23e3-4229-82c1-e41cb67d5b9c");
+
     private readonly Lock access = new();
     private readonly List<TrayEntry> entries = [];
 
     public IReadOnlyList<TrayIcon> GetVisible()
     {
-        lock (access) return entries.Where(entry => !entry.IsHidden && entry.Image is not null).Select(entry => new TrayIcon(entry.Key, entry.ProcessName, entry.ToolTip, entry.Image)).ToList();
+        lock (access) return entries.Where(entry => !entry.IsHidden && entry.Image is not null).Select(Describe).ToList();
     }
 
     public (uint Window, uint Id, uint Callback, uint Version)? FindTarget(string key)
@@ -46,6 +50,9 @@ public sealed class TrayRegistry(Func<uint, IconPixels?> readIcon, Func<uint, st
     {
         lock (access) return entries.RemoveAll(entry => isGone(entry.Window)) > 0;
     }
+
+    private static TrayIcon Describe(TrayEntry entry) =>
+        new(entry.Key, entry.ProcessName, entry.ToolTip, entry.Image) { IsNetworkOrSound = entry.Identifier == Sound || entry.Identifier == Network };
 
     private TrayEntry? Find(TrayMessage message) => entries.Find(entry =>
         message.HasIdentifier && message.Identifier != Guid.Empty
