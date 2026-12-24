@@ -1,0 +1,39 @@
+name: Algo está errado
+description: Conte um problema em português
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Se for um problema de segurança, não escreva aqui. Veja o SECURITY.pt-BR.md.
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que aconteceu e o que você esperava?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como repetir
+      placeholder: "1. Abra...\n2. Clique..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Aura Dock e do Windows
+      description: No app, em Configurações > Aura Dock > Copiar informações.
+      placeholder: Aura Dock 0.1.0, Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Telas e escala
+      placeholder: Uma tela, 1920x1080, 125%
+  - type: textarea
+    id: log
+    attributes:
+      label: Registro de erros
+      description: As últimas linhas do auradock.log. Leia antes, porque ele pode ter nomes de pastas.
+      render: text

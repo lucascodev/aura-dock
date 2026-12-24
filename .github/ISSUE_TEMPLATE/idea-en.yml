@@ -1,0 +1,15 @@
+name: Idea
+description: Suggest something in English
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Pictures of macOS, GNOME or another system help.
