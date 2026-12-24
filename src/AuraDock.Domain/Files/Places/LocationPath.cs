@@ -1,0 +1,66 @@
+namespace AuraDock.Domain.Files.Places;
+
+public static class LocationPath
+{
+    public const string Computer = "auradock:computer";
+    public const string Network = "auradock:network";
+    public const string Linux = @"\\wsl.localhost";
+    private const string OldLinux = @"\\wsl$";
+    private const char Separator = '\\';
+
+    public static bool IsVirtual(string path) => path is Computer or Network || Same(path, Linux);
+
+    public static bool IsLinux(string path) => path.StartsWith(Linux + Separator, StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsRemote(string path) => path.StartsWith(@"\\", StringComparison.Ordinal) && !IsLinux(path) && !Same(path, Linux);
+
+    public static bool IsServer(string path) => IsRemote(path) && Trim(path).IndexOf(Separator, 2) < 0;
+
+    public static bool AcceptsFiles(string path) => !IsVirtual(path) && !IsServer(path);
+
+    public static bool Same(string first, string second) => Trim(first).Equals(Trim(second), StringComparison.OrdinalIgnoreCase);
+
+    public static string Normalize(string text)
+    {
+        var path = text.Trim().Trim('"');
+        if (path.StartsWith("//", StringComparison.Ordinal)) path = path.Replace('/', Separator);
+        if (path.StartsWith(OldLinux, StringComparison.OrdinalIgnoreCase)) path = Linux + path[OldLinux.Length..];
+        return path is [_, ':'] ? path + Separator : path;
+    }
+
+    public static string? GetParent(string path)
+    {
+        if (path == Computer) return null;
+        if (IsVirtual(path)) return Computer;
+        if (IsServer(path)) return Network;
+        var trimmed = Trim(path);
+        var end = trimmed.LastIndexOf(Separator);
+        if (end < 0) return Computer;
+        var parent = trimmed[..end];
+        return parent.EndsWith(':') ? parent + Separator : parent;
+    }
+
+    public static string GetName(string path)
+    {
+        if (path == Computer) return "Este PC";
+        if (path == Network) return "Rede";
+        if (Same(path, Linux)) return "Linux";
+        var trimmed = Trim(path);
+        return trimmed[(trimmed.LastIndexOf(Separator) + 1)..];
+    }
+
+    public static IReadOnlyList<string> GetTrail(string path)
+    {
+        var trail = new List<string>();
+        for (var current = path; current is not null; current = GetParent(current)) trail.Insert(0, current);
+        return trail;
+    }
+
+    public static (string Distribution, string Path) ToLinux(string path)
+    {
+        var parts = Trim(path)[(Linux.Length + 1)..].Split(Separator, 2);
+        return (parts[0], "/" + (parts.Length > 1 ? parts[1].Replace(Separator, '/') : ""));
+    }
+
+    private static string Trim(string path) => path.TrimEnd(Separator);
+}

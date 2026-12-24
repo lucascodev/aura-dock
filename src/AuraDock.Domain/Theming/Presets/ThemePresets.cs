@@ -1,0 +1,94 @@
+using AuraDock.Domain.Theming.Docking;
+using AuraDock.Domain.Theming.Icons;
+using AuraDock.Domain.Theming.Launcher;
+using AuraDock.Domain.Theming.Panels;
+using AuraDock.Domain.Theming.TopBar;
+using AuraDock.Domain.Theming.Windowing;
+
+namespace AuraDock.Domain.Theming.Presets;
+
+public static class ThemePresets
+{
+    // The first one is the default of the style.
+    public static IReadOnlyList<ThemePreset> Get(ShellStyle style) => style == ShellStyle.Gnome ? Gnome : Mac;
+
+    private static IReadOnlyList<ThemePreset> Gnome { get; } =
+    [
+        new("GNOME escuro", GnomePresets.CreateDark()),
+        new("GNOME claro", GnomePresets.CreateLight()),
+        new("Dock lateral", GnomePresets.CreateSideDock())
+    ];
+
+    private static IReadOnlyList<ThemePreset> Mac { get; } =
+    [
+        new("Vidro", new ShellTheme()),
+        new("Clássico", CreateClassic()),
+        new("Minimalista", CreateMinimal()),
+        new("Compacto", CreateCompact()),
+        new("Papel claro", CreatePaper()),
+        new("Fósforo", CreatePhosphor()),
+        new("Bala", CreateCandy())
+    ];
+
+    public static ShellTheme Apply(ThemePreset preset, ShellTheme current) => preset.Theme with
+    {
+        Files = preset.Theme.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden }
+    };
+
+    private static ShellTheme CreateClassic() => new()
+    {
+        Dock = new DockTheme { CornerRadius = 16, EdgeDistance = 0, IconSize = 46, MagnifiedSize = 96, TintOpacity = 0.38, IconShape = IconShape.None },
+        TopBar = new TopBarTheme { Background = BarBackground.Glass }
+    };
+
+    private static ShellTheme CreateMinimal() => new()
+    {
+        Dock = new DockTheme { Magnify = false, IconSize = 40, CornerRadius = 14, TintOpacity = 0.08, Indicator = IndicatorStyle.Line, ShowLabels = false, ShowRecycleBin = false },
+        TopBar = new TopBarTheme { ShowNetworkAndSound = false, ShowSearch = false },
+        Animation = new AnimationTheme { Launch = LaunchAnimation.Pulse },
+        Launcher = new LauncherTheme { Layout = LauncherLayout.List }
+    };
+
+    private static ShellTheme CreateCompact() => new()
+    {
+        Dock = new DockTheme { IconSize = 34, MagnifiedSize = 56, IconSpacing = 2, CornerRadius = 12, EdgeDistance = 2 },
+        TopBar = new TopBarTheme { Height = 24, FontSize = 12 },
+        Launcher = new LauncherTheme { Layout = LauncherLayout.Panel, Columns = 5, IconSize = 52 },
+        Files = new FilesTheme { IconSize = 52 }
+    };
+
+    private static ShellTheme CreatePaper() => new()
+    {
+        Appearance = new AppearanceTheme { FontFamily = "Georgia", AccentColor = "#B5342A", BorderColor = "#D9B8AA", BorderOpacity = 0.9, ShadowOpacity = 0.18 },
+        Dock = new DockTheme { TintOpacity = 0.78, CornerRadius = 10, IconShape = IconShape.Circle },
+        TopBar = new TopBarTheme { Background = BarBackground.Solid, BackgroundColor = "#FFFFFF", TextColor = "#2A1218" },
+        Menu = new MenuTheme { BackgroundColor = "#FFFFFF", BackgroundOpacity = 0.92, TextColor = "#2A1218", CornerRadius = 8 },
+        Files = new FilesTheme { Mode = ColorMode.Light, BackgroundOpacity = 0.94, FolderColor = "#D9774F" }
+    };
+
+    private static ShellTheme CreatePhosphor() => new()
+    {
+        Appearance = new AppearanceTheme
+        {
+            FontFamily = "Consolas", AccentColor = "#1D8A3D", BorderColor = "#7DFFA0", BorderOpacity = 1, BorderThickness = 2,
+            ShadowOpacity = 0, IconStyle = IconStyle.SingleColor, IconColor = "#1D8A3D"
+        },
+        Dock = new DockTheme { TintColor = "#06120A", TintOpacity = 0.92, CornerRadius = 0, Indicator = IndicatorStyle.Line },
+        Animation = new AnimationTheme { Launch = LaunchAnimation.Pulse },
+        TopBar = new TopBarTheme { Background = BarBackground.Solid, BackgroundColor = "#06120A", TextColor = "#7DFFA0" },
+        Menu = new MenuTheme { BackgroundColor = "#06120A", BackgroundOpacity = 0.94, TextColor = "#7DFFA0", CornerRadius = 0, Entrance = PopupEntrance.None },
+        Launcher = new LauncherTheme { Layout = LauncherLayout.List },
+        Panels = new PanelTheme { Today = DayMarker.Square },
+        Files = new FilesTheme { FolderColor = "#1D8A3D" }
+    };
+
+    private static ShellTheme CreateCandy() => new()
+    {
+        Appearance = new AppearanceTheme { AccentColor = "#118AB2", BorderOpacity = 1, BorderThickness = 3 },
+        Dock = new DockTheme { TintColor = "#FFD166", TintOpacity = 0.85, CornerRadius = 34, MagnifiedSize = 104, IconShape = IconShape.Circle },
+        Animation = new AnimationTheme { Launch = LaunchAnimation.Spin, BounceHeight = 44 },
+        TopBar = new TopBarTheme { Background = BarBackground.Solid, BackgroundColor = "#FF5D8F" },
+        Menu = new MenuTheme { BackgroundColor = "#FF5D8F", BackgroundOpacity = 0.88, CornerRadius = 24 },
+        Files = new FilesTheme { FolderColor = "#FF5D8F" }
+    };
+}
