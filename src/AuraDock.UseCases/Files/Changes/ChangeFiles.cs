@@ -11,6 +11,8 @@ public sealed class ChangeFiles(IFileSystem files, IFileTransfer transfer, ITras
 
     public void CreateTextFile(string parent, string name) => AddNew(files.CreateTextFile(parent, name));
 
+    public void CreateFromTemplate(string template, string parent) => AddNew(files.CreateFromTemplate(template, parent));
+
     public void CreateShortcut(string target, string folder) => AddNew(files.CreateShortcut(target, folder));
 
     public async Task CompressAsync(IReadOnlyList<string> paths, string destination) => AddNew(await transfer.CompressAsync(paths, destination).ConfigureAwait(false));

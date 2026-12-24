@@ -47,6 +47,28 @@ public sealed class ChangeFilesTests : IDisposable
     }
 
     [Fact]
+    public async Task ADocumentFromATemplateIsNewAndUndoingKeepsTheTemplate()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var template = GetPath("from/one.txt");
+        File.SetLastWriteTime(template, new DateTime(2020, 1, 1));
+        File.SetAttributes(template, FileAttributes.ReadOnly);
+
+        changes.CreateFromTemplate(template, GetPath("to"));
+        changes.CreateFromTemplate(template, GetPath("to"));
+        File.SetAttributes(template, FileAttributes.Normal);
+
+        Assert.Equal("one", Read("to/one 2.txt"));
+        Assert.False(File.GetAttributes(GetPath("to/one.txt")).HasFlag(FileAttributes.ReadOnly));
+        Assert.True(File.GetLastWriteTime(GetPath("to/one.txt")) > DateTime.Now.AddMinutes(-5));
+
+        await history.UndoAsync();
+
+        Assert.Equal(GetPath("to/one.txt"), Assert.Single(Directory.GetFiles(GetPath("to"))));
+        Assert.Equal("one", Read("from/one.txt"));
+    }
+
+    [Fact]
     public async Task ACopyInTheSameFolderIsUndoneAndTheOriginalStays()
     {
         if (!OperatingSystem.IsWindows()) return;

@@ -225,7 +225,11 @@ public partial class FolderView : UserControl
         SelectionChanged?.Invoke();
     }
 
-    private void ShowMenu(IReadOnlyList<FileItemViewModel> selection, MouseEventArgs arguments) => showMenu(Menu.Create(selection), arguments.GetPosition(this));
+    private void ShowMenu(IReadOnlyList<FileItemViewModel> selection, MouseEventArgs arguments) 
+    {
+        var position = arguments.GetPosition(this);
+        showMenu(Menu.Create(selection, () => showMenu(Menu.CreateForTemplates(), position)), position);
+    }
 
     private void OnDoubleClicked(object sender, MouseButtonEventArgs arguments)
     {

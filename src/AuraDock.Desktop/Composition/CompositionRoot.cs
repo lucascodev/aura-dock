@@ -30,6 +30,7 @@ using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Details;
 using AuraDock.Infrastructure.Files.Progress;
 using AuraDock.Infrastructure.Files.Tags;
+using AuraDock.Infrastructure.Files.Templates;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Icons;
 using AuraDock.Infrastructure.Languages;
@@ -207,6 +208,6 @@ internal sealed class CompositionRoot : IDisposable
         var history = new FileHistory();
         var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), new TaggedItems(core.Tags), core.LaunchFocus);
         var changes = new ChangeFiles(system, core.Transfer, core.Trash, history);
-        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new TaggedRenamer(new FileRenamer(), core.Tags), history), history, new JsonFolderViewRepository(folder), core.Tags, core.Neighborhood);
+        return new FilesServices(system, core.Transfer, new FileTools(), changes, new RenameFiles(new TaggedRenamer(new FileRenamer(), core.Tags), history), history, new JsonFolderViewRepository(folder), core.Tags, new TemplateFolder(), core.Neighborhood);
     }
 }

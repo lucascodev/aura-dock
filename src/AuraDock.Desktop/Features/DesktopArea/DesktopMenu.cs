@@ -18,12 +18,13 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
         new(T("Turn off stacks"), ToggleStacks)
     ];
 
-    public IReadOnlyList<MenuEntry> CreateForDesktop(Action showOrders, Action showWidgets)
+    public IReadOnlyList<MenuEntry> CreateForDesktop(Action showTemplates, Action showOrders, Action showWidgets)
     {
         var entries = new List<MenuEntry>
         {
             new(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"),
-            new(T("New text file"), commands.CreateTextFile)
+            new(T("New text file"), commands.CreateTextFile),
+            TemplateMenu.CreateEntry(showTemplates)
         };
         if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
         UndoEntry.Add(entries, commands);
@@ -42,6 +43,8 @@ internal sealed class DesktopMenu(DesktopViewModel viewModel, FolderCommands com
         entries.Add(new MenuEntry(T("Customize theme"), () => actions.OpenSettings(SettingsPage.Theme)));
         return entries;
     }
+
+    public IReadOnlyList<MenuEntry> CreateForTemplates() => TemplateMenu.Create(commands);
 
     public IReadOnlyList<MenuEntry> CreateForOrder() =>
         Enum.GetValues<DesktopOrder>().Select(order => new MenuEntry(

@@ -238,7 +238,10 @@ public partial class DesktopWindow : Window
         var point = new Point(Left + position.X, Top + position.Y);
         var entries = FindEntry(arguments.OriginalSource) switch
         {
-            null => menu.CreateForDesktop(() => showMenu(menu.CreateForOrder(), point), () => showMenu(widgets.CreateMenu(), point)),
+            null => menu.CreateForDesktop(
+                () => showMenu(menu.CreateForTemplates(), point),
+                () => showMenu(menu.CreateForOrder(), point),
+                () => showMenu(widgets.CreateMenu(), point)),
             { IsStack: true } stack => menu.CreateForStack(stack),
             _ => menu.CreateForFiles(SelectedFiles)
         };
