@@ -1,0 +1,10 @@
+using System.Windows;
+using AuraDock.Desktop.Features.Menus;
+
+namespace AuraDock.Desktop.Features.Files.Browser;
+
+internal sealed record FilesActions(
+    Action<IReadOnlyList<MenuEntry>, Point> ShowMenu,
+    Action<string> ToggleFavorite,
+    Action<string> OpenWindow,
+    Func<string, bool> TryOpenTerminal);

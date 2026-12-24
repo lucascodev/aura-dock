@@ -1,0 +1,42 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows.Media;
+using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files;
+using AuraDock.UseCases.Common.Formatting;
+
+namespace AuraDock.Desktop.Features.Files.Browser;
+
+internal sealed class FileItemViewModel(FileItem item, double iconSize) : INotifyPropertyChanged
+{
+    private ImageSource? icon;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public FileItem Item { get; } = item;
+    // Shortcut extensions are noise for the reader, but renaming must keep them.
+    public string HiddenExtension => !Item.IsFolder && Path.GetExtension(Item.Name).ToLowerInvariant() is ".lnk" or ".url" ? Path.GetExtension(Item.Name) : "";
+    public string Name => Item.Name[..^HiddenExtension.Length];
+    public bool CanChange => !Item.IsLocation && LocationPath.GetParent(Item.FullPath) is { } parent && LocationPath.AcceptsFiles(parent);
+    public string Detail => Item.Detail;
+    public string Modified => Item.ModifiedAt == default ? "" : RegionalDisplay.Current.FormatMoment(Item.ModifiedAt);
+    public string Size => Item.IsFolder ? "" : FileSizeFormatter.Format(Item.Size);
+    public double IconSize { get; } = iconSize;
+    public double CellWidth => IconSize + 44;
+
+    public void UpdateFormats()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Modified)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Size)));
+    }
+
+    public ImageSource? Icon
+    {
+        get => icon;
+        set
+        {
+            icon = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Icon)));
+        }
+    }
+}

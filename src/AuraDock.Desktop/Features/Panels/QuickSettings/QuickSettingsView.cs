@@ -1,0 +1,211 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+using AuraDock.Desktop.Common.Controls;
+using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Features.Preferences;
+using AuraDock.Domain.Theming.Panels;
+using AuraDock.Domain.Theming;
+using AuraDock.UseCases.Common.Formatting;
+using AuraDock.UseCases.Computer.Connectivity.Adapters;
+using AuraDock.UseCases.Computer.Connectivity.Radios;
+using AuraDock.UseCases.Computer.ScreenColors;
+
+namespace AuraDock.Desktop.Features.Panels.QuickSettings;
+
+internal sealed class QuickSettingsView : StackPanel
+{
+    private const double PillRadius = 30;
+    private static readonly TimeSpan RadioDelay = TimeSpan.FromMilliseconds(600);
+
+    private readonly QuickSettingsServices services;
+    private readonly PopupBrushes brushes;
+    private readonly Action close;
+    private readonly double radius;
+    private readonly bool isPill;
+    private readonly ToggleTile network;
+    private readonly ToggleTile wireless;
+    private readonly ToggleTile bluetooth;
+    private readonly ToggleTile darkMode;
+    private readonly ToggleTile quiet;
+    private readonly ToggleTile night;
+    private readonly StackPanel levels = new();
+    private readonly MediaCard media;
+    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
+    private IReadOnlyList<RadioSwitch> radios = [];
+
+    public QuickSettingsView(ShellTheme theme, QuickSettingsServices services, IReadOnlyList<(string Text, Action Execute)> powerActions, Action close)
+    {
+        this.services = services;
+        this.close = close;
+        brushes = new PopupBrushes(theme);
+        isPill = theme.Panels.Tiles == TileStyle.Pills;
+        radius = isPill ? PillRadius : Math.Max(4, theme.Menu.CornerRadius - 1);
+
+        network = CreateTile("Rede", "\uE839", () => OpenSettings("network"), "network");
+        wireless = CreateTile("Wi-Fi", "\uE701", () => ToggleRadio(RadioType.Wireless), "network-wifi");
+        bluetooth = CreateTile("Bluetooth", "\uE702", () => ToggleRadio(RadioType.Bluetooth), "bluetooth");
+        darkMode = CreateTile("Modo escuro", "\uE793", ToggleDarkMode, "colors");
+        quiet = CreateTile("Não perturbe", "\uE708", ToggleQuiet, "quiethours");
+        night = CreateTile("Luz noturna", "\uE706", ToggleNight, "display");
+        media = new MediaCard(services.Media, brushes, isPill ? 14 : radius);
+
+        var tiles = new UniformGrid { Columns = theme.Panels.QuickSettingsColumns };
+        foreach (var tile in new[] { network, wireless, bluetooth, darkMode, quiet, night }) tiles.Children.Add(tile);
+        if (isPill) Children.Add(new SystemRow(services.System, brushes, powerActions, close));
+        foreach (var part in isPill ? new UIElement[] { levels, tiles } : [tiles, levels]) Children.Add(part);
+        if (theme.Panels.ShowMedia) Children.Add(media);
+        if (!isPill) Children.Add(CreateShortcuts());
+
+        AddVolume();
+        ShowNetwork();
+        ShowDarkMode();
+        ShowQuiet();
+        ShowNight();
+        timer.Tick += async (_, _) => await RefreshAsync();
+        Loaded += OnLoaded;
+        Unloaded += (_, _) => timer.Stop();
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs arguments)
+    {
+        timer.Start();
+        await RefreshAsync();
+        await AddBrightnessAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        ShowNetwork();
+        ShowQuiet();
+        await media.RefreshAsync();
+        radios = await services.Radios.GetAsync();
+        ShowRadio(wireless, RadioType.Wireless, "Sem adaptador");
+        ShowRadio(bluetooth, RadioType.Bluetooth, "Sem adaptador");
+    }
+
+    private void ShowNetwork()
+    {
+        var status = services.Network.GetStatus();
+        var isWired = status.Kind == NetworkKind.Ethernet;
+        var name = status.Name.Length > 0 ? status.Name : "Conectada";
+        network.Show(status.Kind != NetworkKind.None, status.Kind switch
+        {
+            NetworkKind.Ethernet => $"Ethernet, {name}",
+            NetworkKind.Wireless => name,
+            _ => "Desconectada"
+        }, isWired ? "\uE839" : status.Kind == NetworkKind.Wireless ? "\uE701" : "\uF384");
+    }
+
+    private void ShowRadio(ToggleTile tile, RadioType type, string missing)
+    {
+        var radio = radios.FirstOrDefault(candidate => candidate.Type == type);
+        tile.Show(radio?.IsOn ?? false, radio is null ? missing : radio.IsOn ? "Ligado" : "Desligado");
+    }
+
+    private async void ToggleRadio(RadioType type)
+    {
+        var radio = radios.FirstOrDefault(candidate => candidate.Type == type);
+        if (radio is null)
+        {
+            OpenSettings(type == RadioType.Wireless ? "network-wifi" : "bluetooth");
+            return;
+        }
+        await services.Radios.SetAsync(type, !radio.IsOn);
+        await Task.Delay(RadioDelay);
+        await RefreshAsync();
+    }
+
+    private void ToggleDarkMode()
+    {
+        services.ColorMode.SetDark(!services.ColorMode.IsDark);
+        ShowDarkMode();
+    }
+
+    private void ShowDarkMode() => darkMode.Show(services.ColorMode.IsDark, services.ColorMode.IsDark ? "Ligado" : "Desligado");
+
+    private async void ToggleQuiet()
+    {
+        if (!services.Quiet.IsAvailable)
+        {
+            OpenSettings("quiethours");
+            return;
+        }
+        await Task.Run(services.Quiet.IsOn ? services.Quiet.TurnOff : () => services.Quiet.TurnOn());
+        ShowQuiet();
+    }
+
+    private void ShowQuiet()
+    {
+        var end = services.Quiet.Settings.Until;
+        quiet.Show(services.Quiet.IsOn, !services.Quiet.IsOn ? "Desligado" : end is null ? "Ligado" : $"Até {RegionalDisplay.Current.FormatTime(end.Value)}");
+    }
+
+    // Turning it off here also leaves the schedule, which can be chosen again in the settings.
+    private async void ToggleNight()
+    {
+        var mode = services.Colors.IsNight ? NightMode.Off : NightMode.On;
+        await PreferenceGuard.TryAsync(() => Task.Run(() => services.Colors.Edit(settings => settings with { Night = mode })), this);
+        ShowNight();
+    }
+
+    private void ShowNight() => night.Show(services.Colors.IsNight, services.Colors.Settings.Night switch
+    {
+        NightMode.On => "Ligada",
+        NightMode.Off => "Desligada",
+        _ => $"Das {services.Colors.Settings.StartHour} h às {services.Colors.Settings.EndHour} h"
+    });
+
+    private void AddVolume()
+    {
+        if (services.Volume.GetLevel() is not { } level) return;
+        LevelSlider? slider = null;
+        slider = new LevelSlider("Som", GetVolumeIcon(), level, brushes, radius, isPill, services.Volume.SetLevel, () =>
+        {
+            services.Volume.SetMuted(!services.Volume.IsMuted());
+            slider!.ShowIcon(GetVolumeIcon());
+        });
+        levels.Children.Add(slider);
+    }
+
+    private string GetVolumeIcon() => services.Volume.IsMuted() ? "\uE74F" : "\uE767";
+
+    private async Task AddBrightnessAsync()
+    {
+        if (levels.Children.Count > 1) return;
+        var level = await Task.Run(services.Brightness.GetLevel);
+        if (level is null) return;
+        levels.Children.Insert(0, new LevelSlider("Brilho do monitor", "\uE706", level.Value, brushes, radius, isPill, value => Task.Run(() => services.Brightness.SetLevel(value))));
+    }
+
+    private UniformGrid CreateShortcuts()
+    {
+        var shortcuts = new UniformGrid { Rows = 1 };
+        shortcuts.Children.Add(CreateShortcut("\uE722", "Capturar tela", () => services.System.OpenScreenCapture()));
+        shortcuts.Children.Add(CreateShortcut("\uE7F4", "Tela", () => services.System.OpenSettings("display")));
+        shortcuts.Children.Add(CreateShortcut("\uE945", "Energia", () => services.System.OpenSettings("powersleep")));
+        shortcuts.Children.Add(CreateShortcut("\uE72E", "Bloquear", services.System.Lock));
+        shortcuts.Children.Add(CreateShortcut("\uE713", "Configurações", () => services.System.OpenSettings()));
+        return shortcuts;
+    }
+
+    private HoverButton CreateShortcut(string icon, string toolTip, Action execute)
+    {
+        var host = new Border { Height = 38, Child = GlyphText.Create(icon, 16) };
+        return new HoverButton(host, brushes.Fill, brushes.FillHover, radius, () =>
+        {
+            close();
+            execute();
+        }) { Margin = new Thickness(4), ToolTip = toolTip };
+    }
+
+    private ToggleTile CreateTile(string title, string icon, Action toggle, string page) =>
+        new(title, icon, brushes, radius, isPill, toggle, () => OpenSettings(page));
+
+    private void OpenSettings(string page)
+    {
+        close();
+        services.System.OpenSettings(page);
+    }
+}

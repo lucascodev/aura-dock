@@ -1,0 +1,100 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using AuraDock.Desktop.Common.Animations;
+using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Domain.Theming;
+
+namespace AuraDock.Desktop.Common.Popups;
+
+internal sealed class PopupWindow : Window
+{
+    private readonly FrameworkElement content;
+    private readonly ShellTheme theme;
+    private readonly GlassRenderer glass;
+    private bool isClosing;
+
+    public PopupWindow(PopupKind kind, FrameworkElement content, ShellTheme theme, GlassRenderer glass)
+    {
+        Kind = kind;
+        this.content = content;
+        this.theme = theme;
+        this.glass = glass;
+
+        Title = "Aura Dock";
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ShowInTaskbar = false;
+        Topmost = true;
+        SizeToContent = SizeToContent.WidthAndHeight;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        FontFamily = new FontFamily(theme.Appearance.FontFamily);
+        FontSize = 14;
+        Foreground = ThemeColors.ToBrush(theme.Menu.TextColor);
+        Content = content;
+        var brushes = new PopupBrushes(theme);
+        Resources["Ink"] = brushes.Text;
+        Resources["Fill"] = brushes.Fill;
+        Resources["Divider"] = brushes.Divider;
+        Resources["Accent"] = brushes.Accent;
+
+        Deactivated += (_, _) => CloseOnce();
+        Closing += (_, _) => isClosing = true;
+        PreviewKeyDown += OnKeyDown;
+    }
+
+    public PopupKind Kind { get; }
+
+    public void ShowAt(Func<Size, Point> place, bool opensUpward)
+    {
+        content.Measure(new Size(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight));
+        var position = place(content.DesiredSize);
+        Left = position.X;
+        Top = position.Y;
+        Show();
+        UpdateLayout();
+        PaintGlassOnResize();
+        Activate();
+        PopupAnimator.Play(content, theme.Menu, opensUpward);
+    }
+
+    public void CloseOnce()
+    {
+        if (isClosing) return;
+        isClosing = true;
+        Close();
+    }
+
+    private void PaintGlassOnResize()
+    {
+        foreach (var surface in GetSurfaces())
+        {
+            PaintGlass(surface);
+            surface.SizeChanged += (_, _) => PaintGlass(surface);
+        }
+    }
+
+    private void PaintGlass(PopupSurface surface)
+    {
+        if (surface.ActualWidth <= 0 || surface.ActualHeight <= 0) return;
+        var origin = surface.TranslatePoint(new Point(), this);
+        surface.SetGlass(glass.CreateBrush(new Rect(Left + origin.X, Top + origin.Y, surface.ActualWidth, surface.ActualHeight), theme.Dock.Blur));
+    }
+
+    private IEnumerable<PopupSurface> GetSurfaces() => content switch
+    {
+        PopupSurface surface => [surface],
+        Panel panel => panel.Children.OfType<PopupSurface>(),
+        _ => []
+    };
+
+    private void OnKeyDown(object sender, KeyEventArgs arguments)
+    {
+        if (arguments.Key != Key.Escape) return;
+        arguments.Handled = true;
+        CloseOnce();
+    }
+}

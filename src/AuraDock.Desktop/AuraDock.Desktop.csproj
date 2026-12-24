@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AuraDock</AssemblyName>
+    <AssemblyTitle>Aura Dock</AssemblyTitle>
+    <Product>Aura Dock</Product>
+    <ApplicationIcon>..\..\brand\aura-dock.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AuraDock.Infrastructure\AuraDock.Infrastructure.csproj" />
+  </ItemGroup>
+  <!-- The screens talk to the system only through the contracts of UseCases. -->
+  <Target Name="CheckLayers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <LayerSource Include="@(Compile)" Exclude="App.xaml.cs;Composition\**" />
+      <LayerProblem Include="@(LayerSource)" Condition="$([System.IO.File]::ReadAllText('%(LayerSource.FullPath)').Contains('AuraDock.Infrastructure'))" />
+    </ItemGroup>
+    <Error Condition="'@(LayerProblem)' != ''" Text="Only Composition may use AuraDock.Infrastructure: @(LayerProblem, ', ')" />
+  </Target>
+</Project>

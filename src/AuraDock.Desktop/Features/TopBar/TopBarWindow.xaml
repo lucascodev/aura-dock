@@ -1,0 +1,97 @@
+<Window x:Class="AuraDock.Desktop.Features.TopBar.TopBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Barra superior"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        FontWeight="Medium">
+    <Window.Resources>
+        <Style x:Key="BarItem" TargetType="Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#33FFFFFF" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BarWindowButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="PART_Dot" Width="12" Height="12" Fill="{TemplateBinding Background}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PART_Dot" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Dot" Property="Fill" Value="#66909096" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BarGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Border x:Name="Backdrop" />
+        <Border x:Name="Tint" />
+        <DockPanel LastChildFill="False" Margin="10,0">
+            <Border x:Name="StartButton" DockPanel.Dock="Left" Style="{StaticResource BarItem}" ToolTip="Menu do sistema">
+                <Path VerticalAlignment="Center"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                      Data="M0,0 H6 V6 H0 Z M7,0 H13 V6 H7 Z M0,7 H6 V13 H0 Z M7,7 H13 V13 H7 Z" />
+            </Border>
+            <Border x:Name="ActivitiesButton" DockPanel.Dock="Left" Style="{StaticResource BarItem}" Padding="12,0" ToolTip="Atividades">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="30" Height="8" CornerRadius="4" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+                    <Border Width="8" Height="8" CornerRadius="4" Margin="6,0,0,0" Opacity="0.5" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+                </StackPanel>
+            </Border>
+            <StackPanel x:Name="WindowButtons" DockPanel.Dock="Left" Orientation="Horizontal" Margin="6,0,2,0">
+                <Button x:Name="CloseWindowButton" Style="{StaticResource BarWindowButton}" Background="#FF5F57" ToolTip="Fechar janela" />
+                <Button x:Name="MinimizeWindowButton" Style="{StaticResource BarWindowButton}" Background="#FEBC2E" ToolTip="Minimizar janela" />
+                <Button x:Name="ZoomWindowButton" Style="{StaticResource BarWindowButton}" Background="#28C840" ToolTip="Ampliar ou restaurar janela" />
+            </StackPanel>
+            <Border x:Name="AppButton" DockPanel.Dock="Left" Style="{StaticResource BarItem}">
+                <TextBlock x:Name="ActiveApp" VerticalAlignment="Center" FontWeight="Bold" />
+            </Border>
+            <Border x:Name="ClockButton" DockPanel.Dock="Right" Style="{StaticResource BarItem}" ToolTip="Calendário e foco">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="ClockText" VerticalAlignment="Center" />
+                    <Ellipse x:Name="NotificationDot" Width="7" Height="7" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="QuickSettingsButton" DockPanel.Dock="Right" Style="{StaticResource BarItem}" ToolTip="Configurações rápidas">
+                <TextBlock Style="{StaticResource BarGlyph}" Text="&#xE9E9;" />
+            </Border>
+            <Border x:Name="SearchButton" DockPanel.Dock="Right" Style="{StaticResource BarItem}" ToolTip="Pesquisar">
+                <TextBlock Style="{StaticResource BarGlyph}" Text="&#xE721;" />
+            </Border>
+            <Border x:Name="NetworkButton" DockPanel.Dock="Right" Style="{StaticResource BarItem}" ToolTip="Rede e som">
+                <TextBlock Style="{StaticResource BarGlyph}" x:Name="NetworkGlyph" Text="&#xE767;   &#xE839;" />
+            </Border>
+            <ContentControl x:Name="TrayHost" DockPanel.Dock="Right" Focusable="False" />
+        </DockPanel>
+        <Border x:Name="CenterClockButton" HorizontalAlignment="Center" Style="{StaticResource BarItem}" ToolTip="Calendário e foco">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="CenterClockText" VerticalAlignment="Center" />
+                <Ellipse x:Name="CenterNotificationDot" Width="7" Height="7" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

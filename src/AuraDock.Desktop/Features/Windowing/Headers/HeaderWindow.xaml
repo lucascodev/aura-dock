@@ -1,0 +1,93 @@
+<Window x:Class="AuraDock.Desktop.Features.Windowing.Headers.HeaderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aura Dock"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False">
+    <Window.Resources>
+        <Style x:Key="HeaderButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="PART_Dot" Width="12" Height="12" Fill="{TemplateBinding Background}" />
+                            <Path x:Name="PART_Glyph" Width="6" Height="6" Stroke="#99000000" StrokeThickness="1.2"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}}" Value="Inactive">
+                                <Setter TargetName="PART_Dot" Property="Fill" Value="#80909096" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}}" Value="InactiveOpaque">
+                                <Setter TargetName="PART_Dot" Property="Fill" Value="#6E6E73" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}}" Value="True">
+                                <Setter TargetName="PART_Dot" Property="Fill" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="PART_Glyph" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PART_Dot" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Dot" Property="Fill" Value="#59909096" />
+                                <Setter TargetName="PART_Glyph" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HeaderSymbol" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="PART_Circle" Width="{DynamicResource SymbolSize}" Height="{DynamicResource SymbolSize}" Fill="{DynamicResource SymbolFill}" />
+                            <Path x:Name="PART_Glyph" Width="8" Height="8" Stroke="{DynamicResource SymbolInk}" StrokeThickness="1.4"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}}" Value="Inactive">
+                                <Setter TargetName="PART_Glyph" Property="Opacity" Value="0.5" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}}" Value="InactiveOpaque">
+                                <Setter TargetName="PART_Glyph" Property="Opacity" Value="0.5" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PART_Circle" Property="Fill" Value="{DynamicResource SymbolHover}" />
+                                <Setter TargetName="PART_Glyph" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Glyph" Property="Opacity" Value="0.25" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Geometry x:Key="CloseSymbol">M0,0 L8,8 M8,0 L0,8</Geometry>
+        <Geometry x:Key="MinimizeSymbol">M0,7 L8,7</Geometry>
+        <Geometry x:Key="ZoomSymbol">M0.5,0.5 H7.5 V7.5 H0.5 Z</Geometry>
+        <Geometry x:Key="CloseGlyph">M0,0 L6,6 M6,0 L0,6</Geometry>
+        <Geometry x:Key="MinimizeGlyph">M0,3 L6,3</Geometry>
+        <Geometry x:Key="ZoomGlyph">M3,0 L3,6 M0,3 L6,3</Geometry>
+    </Window.Resources>
+    <Border x:Name="Surface">
+        <Grid>
+            <TextBlock x:Name="TitleText" Margin="84,0" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Left" Margin="8,0,0,0">
+                <Button x:Name="CloseButton" Style="{StaticResource HeaderButton}" Background="#FF5F57" Tag="{StaticResource CloseGlyph}" />
+                <Button x:Name="MinimizeButton" Style="{StaticResource HeaderButton}" Background="#FEBC2E" Tag="{StaticResource MinimizeGlyph}" />
+                <Button x:Name="ZoomButton" Style="{StaticResource HeaderButton}" Background="#28C840" Tag="{StaticResource ZoomGlyph}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,183 @@
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using AuraDock.Desktop.Common.Dialogs;
+using AuraDock.Desktop.Features.Files.Browser;
+using AuraDock.Desktop.Features.Files.Previews;
+using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Theming;
+
+namespace AuraDock.Desktop.Features.Files.Selection;
+
+internal class FolderCommands(Window owner, IFolderHost folder, FilesServices services, ShellTheme theme, FilesActions actions)
+{
+    private const int CancelledByUser = 1223;
+
+    public bool HasCodeEditor => services.Tools.HasCodeEditor;
+
+    public void Open(FileItemViewModel item) => Run(() => folder.OpenItem(item));
+
+    public void OpenWindow(string path) => actions.OpenWindow(path);
+
+    public void OpenWith(FileItemViewModel item) => Run(() => services.Tools.OpenWith(item.Item.FullPath));
+
+    public void OpenElevated(FileItemViewModel item) => Run(() => services.Tools.OpenElevated(item.Item.FullPath));
+
+    public void OpenTerminal(string folder, bool isElevated = false) => Run(() =>
+    {
+        // A window with administrator rights has to be another program, because this one does not have them.
+        if (isElevated || !actions.TryOpenTerminal(folder)) services.Tools.OpenTerminal(folder, isElevated);
+    });
+
+    public void OpenCodeEditor(string path, bool isFolder) => Run(() => services.Tools.OpenCodeEditor(path, isFolder));
+
+    public void ShowInExplorer(string path) => Run(() => services.Files.ShowInExplorer(path));
+
+    public void ShowProperties(string path) => Run(() => services.Tools.ShowProperties(path));
+
+    public void ToggleFavorite(string path) => actions.ToggleFavorite(path);
+
+    public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, theme) { Owner = owner }.Show());
+
+    public void CreateFolder() => ChangeFolder(() => services.Files.CreateFolder(folder.CurrentPath, "Nova pasta"));
+
+    public void CreateTextFile() => ChangeFolder(() => services.Files.CreateTextFile(folder.CurrentPath, "Novo arquivo"));
+
+    public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Files.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
+
+    public void Cut(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Run(() => FileClipboard.Set(paths, true)));
+
+    public void Copy(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Run(() => FileClipboard.Set(paths, false)));
+
+    public void CopyPaths(IReadOnlyList<FileItemViewModel> items) => CopyText(string.Join(Environment.NewLine, items.Select(item => item.Item.FullPath)));
+
+    public void CopyText(string text) => Run(() => Clipboard.SetText(text));
+
+    public async void CopyHash(FileItemViewModel item)
+    {
+        folder.ShowProgress("Calculando SHA-256…");
+        await RunAsync(async () => Clipboard.SetText(await services.Tools.ComputeHashAsync(item.Item.FullPath)));
+        folder.ShowProgress(null);
+    }
+
+    public void Duplicate(IReadOnlyList<FileItemViewModel> items) =>
+        WithFiles(items, paths => ChangeFolder(() => services.Transfer.Copy(paths, folder.CurrentPath)));
+
+    public void Paste() => ChangeFolder(() =>
+    {
+        if (!FileClipboard.HasFiles) return;
+        var (paths, isCut) = FileClipboard.Get();
+        if (isCut)
+        {
+            services.Transfer.Move(paths, folder.CurrentPath);
+            FileClipboard.Clear();
+        }
+        else
+        {
+            services.Transfer.Copy(paths, folder.CurrentPath);
+        }
+    });
+
+    public void Drop(IReadOnlyList<string> paths, string destination, bool isCopy)
+    {
+        if (!LocationPath.AcceptsFiles(destination)) return;
+        Change(() =>
+        {
+            if (isCopy) services.Transfer.Copy(paths, destination);
+            else services.Transfer.Move(paths, destination);
+        });
+    }
+
+    public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Change(() =>
+    {
+        foreach (var path in paths) services.Trash.MoveToTrash(path);
+    }));
+
+    public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
+        WithFiles(items, paths => Change(() => services.Transfer.DeletePermanently(paths)));
+
+    public void Rename(FileItemViewModel item)
+    {
+        if (!item.CanChange) return;
+        var dialog = new TextPromptWindow("Renomear", item.Name, theme, "Novo nome") { Owner = owner };
+        if (dialog.ShowDialog() == true) Change(() => services.Files.Rename(item.Item.FullPath, dialog.Value + item.HiddenExtension));
+    }
+
+    public void Compress(IReadOnlyList<FileItemViewModel> items) =>
+        WithFiles(items, async paths => await ChangeAsync("Compactando…", () => services.Transfer.CompressAsync(paths, folder.CurrentPath)));
+
+    public async void Extract(FileItemViewModel item) =>
+        await ChangeAsync("Extraindo…", () => services.Transfer.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
+
+    public void ShowInformation(string path, FileItemViewModel? item)
+    {
+        if (!LocationPath.AcceptsFiles(path)) return;
+        // Measuring a whole drive or distribution would take minutes, and Windows already knows the answer.
+        if (item is { Item.IsLocation: true })
+        {
+            ShowProperties(path);
+            return;
+        }
+        Run(() => new FileInfoWindow(path, item?.Icon ?? folder.FolderIcon, services.Tools, theme) { Owner = owner }.Show());
+    }
+
+    // Drives, computers and shares can be selected, but must never be moved or deleted.
+    private static void WithFiles(IReadOnlyList<FileItemViewModel> items, Action<List<string>> action)
+    {
+        var paths = items.Where(item => item.CanChange).Select(item => item.Item.FullPath).ToList();
+        if (paths.Count > 0) action(paths);
+    }
+
+    private void ChangeFolder(Action action)
+    {
+        if (folder.AcceptsFiles) Change(action);
+    }
+
+    private void Change(Action action)
+    {
+        Run(action);
+        folder.Refresh();
+    }
+
+    private async Task ChangeAsync(string progress, Func<Task> action)
+    {
+        folder.ShowProgress(progress);
+        await RunAsync(action);
+        folder.ShowProgress(null);
+        folder.Refresh();
+    }
+
+    protected void Run(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception exception) when (IsExpected(exception))
+        {
+            ShowError(exception);
+        }
+    }
+
+    protected async Task RunAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (IsExpected(exception))
+        {
+            ShowError(exception);
+        }
+    }
+
+    private void ShowError(Exception exception)
+    {
+        if (exception is Win32Exception { NativeErrorCode: CancelledByUser }) return;
+        MessageBox.Show(owner, exception.Message, "Arquivos");
+    }
+
+    private static bool IsExpected(Exception exception) =>
+        exception is IOException or UnauthorizedAccessException or ExternalException or ArgumentException or NotSupportedException;
+}
