@@ -18,6 +18,7 @@ First public version.
 - Desktop with widgets, wallpapers, file manager, trash, terminal and task manager.
 - Settings for the computer, from screen and sound to storage and accounts.
 - Installer for one account, without administrator, that closes the dock before updating or removing.
+- Search for a new version in the settings, with an optional daily notice, and update in one click.
 - About page, with the version and a button that copies what helps to report a problem.
 
 ### Security

@@ -18,6 +18,7 @@ Primeira versão pública.
 - Área de trabalho com widgets, papéis de parede, gerenciador de arquivos, lixeira, terminal e gerenciador de tarefas.
 - Configurações do computador, de tela e som a armazenamento e contas.
 - Instalador para uma conta só, sem administrador, que fecha o dock antes de atualizar ou remover.
+- Busca de versão nova nas configurações, com aviso diário opcional, e atualização em um clique.
 - Página Sobre, com a versão e um botão que copia o que ajuda a relatar um problema.
 
 ### Segurança

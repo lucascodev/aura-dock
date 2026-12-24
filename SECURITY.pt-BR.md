@@ -21,7 +21,7 @@ O Aura Dock roda com as permissões da sua conta e se recusa a abrir como admini
 | Guarda comandos do terminal | Sugerir e buscar | Os comandos e as pastas, em `terminal-history.json` |
 | Pede administrador | Nomes, contas, rede, atualizações e opções do sistema | Nada. O Windows confirma cada pedido |
 
-Ele não tem telemetria, não se atualiza sozinho e não envia nada pela internet. A senha do Wi-Fi vai direto para o Windows. As de VPN e de servidores são digitadas em janelas do próprio Windows.
+Ele não tem telemetria. A internet só é usada para procurar versão nova no GitHub, quando você pede ou liga o aviso diário em **Configurações > Aura Dock**. A consulta não leva nada sobre você ou o seu computador, mas o GitHub vê o seu endereço IP, como qualquer site. Nada é instalado sem você confirmar, como explica o [ADR 0006](docs/pt-BR/adr/0006-updates.md). A senha do Wi-Fi vai direto para o Windows. As de VPN e de servidores são digitadas em janelas do próprio Windows.
 
 ## Seus dados
 
