@@ -25,18 +25,17 @@ Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e confi
 
 Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Windows.
 
-## Versão
+## Instalar
 
-A primeira versão, 0.1.0, está sendo preparada e ainda não tem download. Até lá, compile com os passos abaixo. O que muda em cada uma está em [Mudanças](CHANGELOG.pt-BR.md), e os downloads vão ficar em [Releases](https://github.com/lucascodev/aura-dock/releases).
+1. Baixe o arquivo que termina em `setup.exe` na [última versão](https://github.com/lucascodev/aura-dock/releases/latest). Precisa do Windows 11, 64 bits.
+2. Abra e escolha o idioma do instalador. Ele não pede administrador, e o .NET já vem junto.
+3. Se o Windows mostrar um aviso azul, escolha **Mais informações** > **Executar assim mesmo**. Ele aparece porque o programa ainda não é assinado. Em [Versões](docs/pt-BR/releasing.md#assinatura) está como confirmar que o arquivo foi compilado a partir deste código.
 
-## Requisitos
+Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**. Como atualizar e remover está no [Guia do usuário](docs/pt-BR/user-guide.md#instalar-e-remover), e o que há de novo em cada versão está em [Mudanças](CHANGELOG.pt-BR.md).
 
-- Windows 11, 64 bits
-- [SDK do .NET 10](https://dotnet.microsoft.com/download), só para compilar
+## Compilar você mesmo
 
-## Compilar e abrir
-
-Na pasta do projeto:
+Precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download). Na pasta do projeto:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
@@ -44,7 +43,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -CreateShortcut
 
 O script fecha a versão aberta, compila em `app\`, cria um atalho na área de trabalho e abre o dock. Rode como usuário comum: o Aura Dock não abre como administrador.
 
-Para fechar, clique com o botão direito no dock e escolha **Fechar o dock**, ou rode `.\app\AuraDock.exe --quit`.
+Para fechar essa versão por comando, rode `.\app\AuraDock.exe --quit`.
 
 ## Documentos
 
