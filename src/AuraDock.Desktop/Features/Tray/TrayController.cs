@@ -28,7 +28,7 @@ internal sealed class TrayController : IDisposable
     public void Start(TrayStrip target)
     {
         strip = target;
-        strip.Clicked += (icon, click) => icons.Click(icon.Key, click);
+        strip.Clicked += (icon, click, place) => icons.Click(icon.Key, click, place);
         strip.HideRequested += icon => HideRequested?.Invoke(icon.ProcessName);
         icons.Start();
     }

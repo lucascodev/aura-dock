@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - After changing the style or the size of the dock, maximized windows no longer stay under it.
 - Minimizing many windows at once no longer closes Aura Dock.
 - The sound of Windows no longer appears in the tray beside the one of the bar.
+- The panels and menus of the tray apps, such as OneDrive, open next to their icon in the bar.
 
 ## [0.2.0] - 2026-12-24
 

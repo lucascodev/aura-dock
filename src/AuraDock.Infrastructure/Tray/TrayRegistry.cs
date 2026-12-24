@@ -1,3 +1,4 @@
+using AuraDock.Domain.Windowing;
 using AuraDock.Infrastructure.Tray.Messages;
 using AuraDock.UseCases.Icons.Processing;
 using AuraDock.UseCases.Tray;
@@ -21,6 +22,19 @@ public sealed class TrayRegistry(Func<uint, IconPixels?> readIcon, Func<uint, st
     public (uint Window, uint Id, uint Callback, uint Version)? FindTarget(string key)
     {
         lock (access) return entries.Find(entry => entry.Key == key) is { } entry ? (entry.Window, entry.Id, entry.Callback, entry.Version) : null;
+    }
+
+    public void SetPlace(string key, ScreenRect place)
+    {
+        lock (access)
+        {
+            if (entries.Find(entry => entry.Key == key) is { } entry) entry.Place = place;
+        }
+    }
+
+    public ScreenRect? FindPlace(TrayPlaceRequest request)
+    {
+        lock (access) return Find(request.Window, request.Id, request.Identifier)?.Place;
     }
 
     // Returns whether the request was understood. The caller answers the app with it.
@@ -54,10 +68,10 @@ public sealed class TrayRegistry(Func<uint, IconPixels?> readIcon, Func<uint, st
     private static TrayIcon Describe(TrayEntry entry) =>
         new(entry.Key, entry.ProcessName, entry.ToolTip, entry.Image) { IsNetworkOrSound = entry.Identifier == Sound || entry.Identifier == Network };
 
-    private TrayEntry? Find(TrayMessage message) => entries.Find(entry =>
-        message.HasIdentifier && message.Identifier != Guid.Empty
-            ? entry.Identifier == message.Identifier
-            : entry.Window == message.Window && entry.Id == message.Id);
+    private TrayEntry? Find(TrayMessage message) => Find(message.Window, message.Id, message.HasIdentifier ? message.Identifier : Guid.Empty);
+
+    private TrayEntry? Find(uint window, uint id, Guid identifier) => entries.Find(entry =>
+        identifier != Guid.Empty ? entry.Identifier == identifier : entry.Window == window && entry.Id == id);
 
     private TrayEntry Add(TrayMessage message)
     {

@@ -26,6 +26,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Depois de trocar o estilo ou o tamanho do dock, as janelas maximizadas não ficam mais embaixo dele.
 - Minimizar muitas janelas de uma vez não fecha mais o Aura Dock.
 - O som do Windows não aparece mais na bandeja ao lado do som da barra.
+- Os painéis e menus dos apps da bandeja, como o OneDrive, abrem junto do ícone na barra.
 
 ## [0.2.0] - 2026-12-24
 

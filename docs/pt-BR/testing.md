@@ -53,6 +53,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] No KDE, o painel encosta na borda ao maximizar uma janela, e volta a flutuar ao restaurar ou minimizar
 - [ ] Com uma janela maximizada, trocar o estilo e o tamanho dos ícones: a janela nunca fica embaixo do dock
 - [ ] No KDE, a bandeja, o som e o relógio continuam visíveis depois de abrir o app, o menu de apps e as Atividades
+- [ ] No KDE, o clique esquerdo e o direito em um app da bandeja, como o OneDrive, abrem o painel e o menu dele junto da barra
 - [ ] No KDE, encostar no canto superior esquerdo da tela, e usar várias vezes o botão que mostra a área de trabalho com muitas janelas abertas
 - [ ] Em cada estilo, testar a lista em **Personalizar tema** > **Atalhos** > **Atalhos em uso**
 - [ ] Rolar e apertar o botão do meio sobre o som da barra e sobre um ícone do dock
