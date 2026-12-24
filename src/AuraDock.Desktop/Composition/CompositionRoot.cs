@@ -161,7 +161,7 @@ internal sealed class CompositionRoot : IDisposable
         background.StartRegion();
         Shell.Start();
         PreferenceGuard.Report = Folder.Log;
-        background.Start(Shell.ShowQuiet);
+        background.Start(Shell.ShowQuiet, Shell.AnnounceUpdate);
     }
 
     // Also runs when the app is ending because of an error.

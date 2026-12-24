@@ -71,7 +71,7 @@ internal static class PreferencesModule
             Graphics = new GraphicsOptions(core.Titles),
             Updates = new UpdateServices(new SystemUpdates(), new UpdatePause(TimeProvider.System), core.Machine),
             Developer = new DeveloperOptions(),
-            Own = new OwnServices(startup, core.Machine, core.Folder.FullPath)
+            Own = new OwnServices(startup, core.Machine, background.Updates, core.Folder.FullPath)
         };
     }
 

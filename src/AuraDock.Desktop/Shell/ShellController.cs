@@ -22,6 +22,7 @@ using AuraDock.Domain.Theming.Docking;
 using AuraDock.Domain.Theming.Launcher;
 using AuraDock.Domain.Theming;
 using AuraDock.Domain.Windowing;
+using AuraDock.UseCases.AppUpdates;
 using AuraDock.UseCases.Common.Formatting;
 using AuraDock.UseCases.Common.Reliability;
 using AuraDock.UseCases.Computer.Connectivity.Adapters;
@@ -226,6 +227,8 @@ internal sealed class ShellController : IDisposable
     }
 
     public void ShowQuiet(bool isQuiet) => topBar.Dispatcher.BeginInvoke(() => topBar.SetQuiet(isQuiet));
+
+    public void AnnounceUpdate(AppRelease release) => topBar.Dispatcher.BeginInvoke(() => popups.ShowUpdate(release, systemWindows.ShowOwnSettings));
 
     public void Dispose()
     {
