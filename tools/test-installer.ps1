@@ -20,8 +20,8 @@ function Assert-True([bool]$condition, [string]$message) {
     Write-Host "ok: $message"
 }
 
-function Invoke-Silently([string]$program) {
-    $process = Start-Process $program -ArgumentList $silent -PassThru
+function Invoke-Silently([string]$program, [string[]]$more = @()) {
+    $process = Start-Process $program -ArgumentList ($silent + $more) -PassThru
     if (-not $process.WaitForExit(120000)) { $process.Kill(); throw "$program did not finish, so it is waiting for someone." }
     # The uninstaller continues in a copy of itself.
     Get-Process -Name '_unins*', '_iu*' -ErrorAction SilentlyContinue | Wait-Process -Timeout 60
@@ -43,6 +43,16 @@ function Start-FakeDock {
     return $job
 }
 
+function Get-InstalledDock { Get-Process AuraDock -ErrorAction SilentlyContinue | Where-Object Path -eq $executable }
+
+function Test-IsOpen([int]$seconds) {
+    for ($waited = 0; $waited -lt $seconds; $waited++) {
+        if (Get-InstalledDock) { return $true }
+        Start-Sleep 1
+    }
+    return $false
+}
+
 function Test-WasAskedToQuit($job) { return (Receive-Job $job -Wait -AutoRemoveJob | Select-Object -Last 1) -eq $true }
 
 if (Test-Path $installFolder) { throw "Aura Dock is already installed in $installFolder." }
@@ -58,6 +68,13 @@ Assert-True (Test-Path $shortcut) 'the shortcut is in the Start menu'
 $dock = Start-FakeDock
 Assert-True ((Invoke-Silently $setup[0].FullName) -eq 0) 'installs over an existing version'
 Assert-True (Test-WasAskedToQuit $dock) 'asks the open dock to quit before updating'
+Assert-True (-not (Test-IsOpen 3)) 'does not open by itself after a silent installation'
+
+Assert-True ((Invoke-Silently $setup[0].FullName '/REOPEN=1') -eq 0) 'installs when the dock itself asks'
+Assert-True (Test-IsOpen 15) 'opens again when the dock asked for the update'
+$opened = Get-InstalledDock
+$opened | Stop-Process -Force
+$opened | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
 
 $dock = Start-FakeDock
 # A new account does not have this key yet.

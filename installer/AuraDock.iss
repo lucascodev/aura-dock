@@ -54,6 +54,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; The dock asks for this when it updates itself.
+Filename: "{app}\{#AppExe}"; Flags: nowait skipifnotsilent; Check: ShouldReopen
 
 [Code]
 const
@@ -70,6 +72,11 @@ const
 function OpenEvent(Access: Cardinal; Inherit: Integer; Name: String): THandle; external 'OpenEventW@kernel32.dll stdcall';
 function SetEvent(Event: THandle): Integer; external 'SetEvent@kernel32.dll stdcall';
 function CloseHandle(Handle: THandle): Integer; external 'CloseHandle@kernel32.dll stdcall';
+
+function ShouldReopen: Boolean;
+begin
+  Result := ExpandConstant('{param:reopen|0}') = '1';
+end;
 
 procedure RequestQuit;
 var
