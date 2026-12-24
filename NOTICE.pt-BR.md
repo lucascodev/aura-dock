@@ -37,6 +37,15 @@ O instalador é feito com o [Inno Setup](https://jrsoftware.org/isinfo.php).
 
 O app usa as fontes que já vêm no Windows e não distribui nenhuma. O nome no logo foi desenhado com a JetBrains Mono, e os textos dos banners com a Inter, as duas sob a [SIL Open Font License](https://openfontlicense.org).
 
+## Página do projeto
+
+A página na pasta `site` tem duas coisas feitas por outros, cada uma com a licença ao lado:
+
+| Parte | Licença |
+|---|---|
+| [Cantarell](https://github.com/davelab6/cantarell), a fonte dos textos | SIL Open Font License 1.1, em [`cantarell-license.txt`](site/public/fonts/cantarell-license.txt) |
+| [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons), os ícones pequenos da barra, dos menus e dos botões | MIT, em [`fluent-icons-license.txt`](site/public/fluent-icons-license.txt) |
+
 ## Falta algo ou há um erro?
 
 Se algo aqui é seu e precisa de crédito ou deve sair, [abra uma issue](https://github.com/lucascodev/aura-dock/issues).

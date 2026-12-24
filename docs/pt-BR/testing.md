@@ -11,6 +11,7 @@
 | `AuraDock.Tests` | Regras de `Domain` e `UseCases` | Qualquer sistema |
 | `AuraDock.Infrastructure.Tests` | Arquivos, JSON, limpeza e estruturas do Windows | Windows |
 | `AuraDock.Testing` | O executor. Veja o [ADR 0005](adr/0005-own-test-runner.md) | |
+| `site/tests` | A página do projeto. Roda com `npm test`, veja [Desenvolvimento](development.md#página-do-projeto) | Qualquer sistema com Node |
 
 Eles rodam em todo pull request.
 
