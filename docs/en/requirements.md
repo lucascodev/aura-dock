@@ -28,6 +28,7 @@ People who use Windows 11 and prefer the way macOS, GNOME or KDE works, without 
 | F14 | Change the look and undo each change |
 | F15 | Look for a new version, install it when confirmed and open again |
 | F16 | Show the interface in the language of Windows, or in another that the person chooses |
+| F17 | Show the progress of the file transfers of Windows, and pause or cancel them |
 
 ## How well it does it
 

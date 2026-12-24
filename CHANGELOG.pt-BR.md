@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 - Renomear vários arquivos de uma vez, no gerenciador de arquivos e na área de trabalho: trocar um texto, adicionar um texto ou dar um nome com número. A janela mostra os nomes antes e depois.
 - `Ctrl+Z` desfaz a última renomeação, de um item ou de vários.
+- Copiar, mover e excluir arquivos, aqui ou no Explorador, mostram o progresso em uma janela com o visual do estilo, com pausar e cancelar. Dá para desligar em **Personalizar tema** > **Arquivos**.
 - Estilo KDE, com um painel só embaixo, o menu com categorias, um botão que mostra a área de trabalho e versões clara, escura e encostada.
 - Cada estilo tem os atalhos do sistema dele, como `Win+Espaço` para a busca no macOS, `Win+A` para os apps no GNOME e `Win+W` para as janelas abertas no KDE. Dá para usar as teclas de outro sistema sem mudar o visual, e as configurações listam as que estão em uso.
 - `Win+1` a `Win+9` abrem os apps do dock.

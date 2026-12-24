@@ -163,6 +163,12 @@ Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: tr
 
 Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão de confirmar fica desligado. Se um dos itens não puder ser renomeado, os outros voltam aos nomes de antes. `Ctrl+Z` desfaz até 20 renomeações, até o dock fechar.
 
+### Transferências de arquivos
+
+Quando copiar, mover ou excluir demora mais que um instante, o progresso aparece em uma janela do Aura Dock, junto da barra, com os botões de pausar e cancelar. Vale também para o que é copiado no Explorador. Fechar a janela não para as transferências.
+
+Quem faz o trabalho continua sendo o Windows, na mesma velocidade. Quando ele precisa perguntar algo, como substituir um arquivo, aparece a janela dele. Para usar sempre a janela do Windows, desligue **Personalizar tema** > **Arquivos** > **Mostrar as transferências de arquivos no Aura Dock**.
+
 ## Área de trabalho
 
 O Aura Dock mostra os arquivos da sua pasta Área de Trabalho em uma janela própria, atrás dos apps. Os arquivos não mudam de lugar. Os ícones do Windows só ficam escondidos, e voltam ao fechar o dock ou com `"enabled": false` em `desktop`.

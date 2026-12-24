@@ -163,6 +163,12 @@ To rename several items, select them and press `F2`. There are three ways: repla
 
 No file is replaced: with a name that is repeated or already exists, the button to confirm stays off. If one of the items cannot be renamed, the others go back to their names. `Ctrl+Z` undoes up to 20 renamings, until the dock closes.
 
+### File transfers
+
+When a copy, a move or a deletion takes more than a moment, its progress appears in a window of Aura Dock, beside the bar, with the buttons to pause and cancel. This also applies to what is copied in the Explorer. Closing the window does not stop the transfers.
+
+Windows still does the work, at the same speed. When it needs to ask something, such as replacing a file, its own window appears. To always use the window of Windows, turn off **Customize theme** > **Files** > **Show the file transfers in Aura Dock**.
+
 ## Desktop
 
 Aura Dock shows the files of your Desktop folder in a window of its own, behind the apps. The files do not move. The icons of Windows are only hidden, and come back when the dock closes or with `"enabled": false` in `desktop`.
