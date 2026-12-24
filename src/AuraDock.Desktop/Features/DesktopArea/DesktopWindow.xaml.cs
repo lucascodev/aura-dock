@@ -65,7 +65,16 @@ public partial class DesktopWindow : Window
 
     internal nint Handle { get; }
 
-    private IReadOnlyList<DesktopEntryViewModel> SelectedEntries => ItemsList.SelectedItems.Cast<DesktopEntryViewModel>().ToList();
+    // In the order of the screen, and not in the one of the clicks, because renaming numbers the items.
+    private IReadOnlyList<DesktopEntryViewModel> SelectedEntries
+    {
+        get
+        {
+            var selected = ItemsList.SelectedItems.Cast<DesktopEntryViewModel>().ToHashSet();
+            return viewModel.Entries.Where(selected.Contains).ToList();
+        }
+    }
+
     private IReadOnlyList<FileItemViewModel> SelectedFiles => SelectedEntries.Where(entry => entry.File is not null).Select(entry => entry.File!).ToList();
 
     internal void Apply(ShellTheme theme, Rect area)

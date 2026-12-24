@@ -18,7 +18,7 @@ internal sealed class ItemShortcuts(FolderCommands commands)
     private bool RunKey(Key key, IReadOnlyList<FileItemViewModel> selection) => key switch
     {
         Key.Enter when selection.Count == 1 => Run(() => commands.Open(selection[0])),
-        Key.F2 when selection.Count == 1 => Run(() => commands.Rename(selection[0])),
+        Key.F2 when selection.Count > 0 => Run(() => commands.Rename(selection)),
         Key.Space when selection.Count == 1 => Run(() => commands.QuickLook(selection[0])),
         Key.Delete when selection.Count > 0 => Run(() => commands.MoveToTrash(selection)),
         _ => false
@@ -30,6 +30,7 @@ internal sealed class ItemShortcuts(FolderCommands commands)
         Key.X when selection.Count > 0 => Run(() => commands.Cut(selection)),
         Key.D when selection.Count > 0 => Run(() => commands.Duplicate(selection)),
         Key.V => Run(commands.Paste),
+        Key.Z when commands.CanUndoRename => Run(commands.UndoRename),
         _ => false
     };
 

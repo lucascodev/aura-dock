@@ -91,17 +91,6 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         shortcut.Save();
     }
 
-    public void Rename(string path, string name)
-    {
-        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new IOException(T("The name cannot be empty or contain \\ / : * ? \" < > |"));
-        var target = Path.Combine(Path.GetDirectoryName(path)!, name);
-        if (target == path) return;
-        var changesOnlyCase = target.Equals(path, StringComparison.OrdinalIgnoreCase);
-        if (!changesOnlyCase && Path.Exists(target)) throw new IOException(T("There is already an item with this name in this folder."));
-        if (Directory.Exists(path)) Directory.Move(path, target);
-        else File.Move(path, target);
-    }
-
     public void Open(string path)
     {
         focus.Begin();

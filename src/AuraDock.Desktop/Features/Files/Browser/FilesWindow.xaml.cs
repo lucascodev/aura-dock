@@ -240,7 +240,15 @@ public partial class FilesWindow : Window
         Title = viewModel.Title;
     }
 
-    private IReadOnlyList<FileItemViewModel> Selection => ItemsList.SelectedItems.Cast<FileItemViewModel>().ToList();
+    // In the order of the screen, and not in the one of the clicks, because renaming numbers the items.
+    private IReadOnlyList<FileItemViewModel> Selection
+    {
+        get
+        {
+            var selected = ItemsList.SelectedItems.Cast<FileItemViewModel>().ToHashSet();
+            return viewModel.Items.Where(selected.Contains).ToList();
+        }
+    }
 
     private void OnKeyDown(object sender, KeyEventArgs arguments)
     {

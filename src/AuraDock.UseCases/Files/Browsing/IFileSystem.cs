@@ -14,7 +14,6 @@ public interface IFileSystem
     void CreateFolder(string parent, string baseName);
     void CreateTextFile(string parent, string baseName);
     void CreateShortcut(string target, string folder);
-    void Rename(string path, string name);
     void Open(string path);
     void ShowInExplorer(string path);
 }
