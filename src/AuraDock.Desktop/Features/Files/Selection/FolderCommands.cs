@@ -63,40 +63,38 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     }
 
     public void Duplicate(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, paths => ChangeFolder(() => services.Transfer.Copy(paths, folder.CurrentPath)));
-
-    public void Paste() => ChangeFolder(() =>
-    {
-        if (!FileClipboard.HasFiles) return;
-        var (paths, isCut) = FileClipboard.Get();
-        if (isCut)
+        WithFiles(items, async paths =>
         {
-            services.Transfer.Move(paths, folder.CurrentPath);
+            if (folder.AcceptsFiles) await TransferAsync(() => services.Transfer.CopyAsync(paths, folder.CurrentPath));
+        });
+
+    public async void Paste()
+    {
+        if (!folder.AcceptsFiles) return;
+        await TransferAsync(() =>
+        {
+            if (!FileClipboard.HasFiles) return Task.CompletedTask;
+            var (paths, isCut) = FileClipboard.Get();
+            if (!isCut) return services.Transfer.CopyAsync(paths, folder.CurrentPath);
+            // Before moving, because until the end the person may copy something else.
             FileClipboard.Clear();
-        }
-        else
-        {
-            services.Transfer.Copy(paths, folder.CurrentPath);
-        }
-    });
-
-    public void Drop(IReadOnlyList<string> paths, string destination, bool isCopy)
-    {
-        if (!LocationPath.AcceptsFiles(destination)) return;
-        Change(() =>
-        {
-            if (isCopy) services.Transfer.Copy(paths, destination);
-            else services.Transfer.Move(paths, destination);
+            return services.Transfer.MoveAsync(paths, folder.CurrentPath);
         });
     }
 
-    public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, paths => Change(() =>
+    public async void Drop(IReadOnlyList<string> paths, string destination, bool isCopy)
+    {
+        if (!LocationPath.AcceptsFiles(destination)) return;
+        await TransferAsync(() => isCopy ? services.Transfer.CopyAsync(paths, destination) : services.Transfer.MoveAsync(paths, destination));
+    }
+
+    public void MoveToTrash(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, async paths => await TransferAsync(() => Task.Run(() =>
     {
         foreach (var path in paths) services.Trash.MoveToTrash(path);
-    }));
+    })));
 
     public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, paths => Change(() => services.Transfer.DeletePermanently(paths)));
+        WithFiles(items, async paths => await TransferAsync(() => services.Transfer.DeletePermanentlyAsync(paths)));
 
     public bool CanUndoRename => services.Renaming.CanUndo;
 
@@ -156,6 +154,13 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     private void Change(Action action)
     {
         Run(action);
+        folder.Refresh();
+    }
+
+    // The progress has a window of its own, and the person can keep using this one.
+    private async Task TransferAsync(Func<Task> action)
+    {
+        await RunAsync(action);
         folder.Refresh();
     }
 

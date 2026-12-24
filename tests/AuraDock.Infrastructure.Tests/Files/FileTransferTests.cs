@@ -19,6 +19,23 @@ public sealed class FileTransferTests : IDisposable
         Assert.Equal("hello", File.ReadAllText(files.GetPath("project 2/project/docs/note.txt")));
     }
 
+    [Fact]
+    public async Task CopiesAndMovesToAnotherFolder()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        files.CreateFile("from/copied.txt", "one");
+        files.CreateFile("from/moved.txt", "two");
+        files.CreateFile("to/other.txt");
+
+        await transfer.CopyAsync([files.GetPath("from/copied.txt")], files.GetPath("to"));
+        await transfer.MoveAsync([files.GetPath("from/moved.txt")], files.GetPath("to"));
+
+        Assert.True(File.Exists(files.GetPath("from/copied.txt")));
+        Assert.False(File.Exists(files.GetPath("from/moved.txt")));
+        Assert.Equal("one", File.ReadAllText(files.GetPath("to/copied.txt")));
+        Assert.Equal("two", File.ReadAllText(files.GetPath("to/moved.txt")));
+    }
+
     // The mark is a hidden part of the file that only the disks of Windows have.
     [Fact]
     public async Task ExtractedFilesKeepTheMarkOfTheInternet()
