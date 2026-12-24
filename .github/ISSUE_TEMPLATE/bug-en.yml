@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: Version of Aura Dock and of Windows
-      description: In the app, Configurações > Aura Dock > Copiar informações.
+      description: In the app, Settings > Aura Dock > Copy information.
       placeholder: Aura Dock 0.1.0, Windows 11 25H2
     validations:
       required: true

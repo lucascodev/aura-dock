@@ -41,6 +41,24 @@ Run them in the folder of the project. If PowerShell blocks scripts, put `powers
 
 Create an empty `config` folder to keep the settings of development apart from the ones in `%APPDATA%\Aura Dock`.
 
+## Texts of the screen
+
+Write them in English, and add the Portuguese to `src\AuraDock.Infrastructure\Languages\pt-BR.json`, with the English on the left. The tests fail if one is missing or left over.
+
+| Where | How | In the dictionary |
+|---|---|---|
+| C# | `T("Close")` | `Close` |
+| C#, with values | `T($"{count} items")` | `{0} items` |
+| C#, when the same English has two translations | `T("On", "feminine")` | `On\|feminine` |
+| XAML | `{languages:Text 'Close window'}` | `Close window` |
+
+- The text is written right there, never in a variable, because the tests read it from the code.
+- A `const` cannot have `T`. Use a property: `static string Title => T("Files")`.
+- What goes to a file or to the log is not translated. Save a name that never changes, and translate it when showing.
+- **New language.** Create its dictionary beside `pt-BR.json` and add it to `LanguageCatalog`.
+
+The reasons are in [ADR 0008](adr/0008-texts-in-english-with-dictionaries.md).
+
 ## Page of the project
 
 It needs [Node](https://nodejs.org) 22 or newer, and no package. Run these in the `site` folder:

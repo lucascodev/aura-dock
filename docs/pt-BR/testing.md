@@ -49,6 +49,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Dois monitores, e uma escala diferente de 100%
 - [ ] Um jogo ou vídeo em tela cheia esconde o dock
 - [ ] Trocar de macOS para GNOME e voltar
-- [ ] Abrir todas as páginas das configurações
+- [ ] Abrir todas as páginas das configurações, nos dois idiomas
+- [ ] Trocar o idioma e ver o Aura Dock fechar e abrir de novo
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
 - [ ] Abrir PowerShell e WSL no terminal

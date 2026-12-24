@@ -14,7 +14,7 @@
 
 A dock, top bar, menus, panels, file manager, terminal and settings for Windows 11, in the style of macOS or Linux® (GNOME). Written in C# and WPF, with no third-party packages.
 
-> The interface is in Brazilian Portuguese for now. The code and the documents are in English, and the documents are also in Portuguese.
+> The interface and the documents are in English and in Brazilian Portuguese. Aura Dock opens in the language of Windows, and you can choose the other in the settings.
 
 ## What it has
 

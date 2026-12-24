@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
+- Interface em inglês. O Aura Dock abre no idioma do Windows, e as configurações têm uma opção para escolher outro.
 - Quatro papéis de parede: Aura Day, Aura Night, D20 e Keyboard.
 
 ### Mudado
