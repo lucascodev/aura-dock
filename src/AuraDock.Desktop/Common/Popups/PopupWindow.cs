@@ -52,13 +52,22 @@ internal sealed class PopupWindow : Window
     {
         content.Measure(new Size(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight));
         var position = place(content.DesiredSize);
-        Left = position.X;
-        Top = position.Y;
+        MoveTo(position);
         Show();
         UpdateLayout();
         PaintGlassOnResize();
+        // What arrives after it opens makes it taller, and it must grow away from the dock.
+        SizeChanged += (_, _) => MoveTo(place(new Size(ActualWidth, ActualHeight)));
         Activate();
         PopupAnimator.Play(content, theme.Menu, opensUpward);
+    }
+
+    private void MoveTo(Point position)
+    {
+        if (Left == position.X && Top == position.Y) return;
+        Left = position.X;
+        Top = position.Y;
+        foreach (var surface in GetSurfaces()) PaintGlass(surface);
     }
 
     public void CloseOnce()

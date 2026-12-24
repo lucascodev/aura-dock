@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -95,6 +96,8 @@ public partial class TopBarWindow : Window
         ActivitiesButton.Visibility = ToVisibility(HasActivities);
         DesktopButton.Visibility = ToVisibility(isPanel && bar.ShowDesktopButton);
         Items.Margin = new Thickness(isPanel ? PanelEndMargin : EndMargin, 0, isPanel ? PanelEndMargin : EndMargin, 0);
+        // Below the pointer, the name of a button would cover the panel.
+        Resources["ToolTipPlace"] = isPanel ? PlacementMode.Top : PlacementMode.Mouse;
         SizeToContent = isPanel ? SizeToContent.Width : SizeToContent.Manual;
         NetworkButton.Visibility = ToVisibility(bar.ShowNetworkAndSound);
         SearchButton.Visibility = ToVisibility(bar.ShowSearch);
