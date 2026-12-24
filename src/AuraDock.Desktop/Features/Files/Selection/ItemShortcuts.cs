@@ -9,6 +9,8 @@ internal sealed class ItemShortcuts(FolderCommands commands)
     {
         ModifierKeys.None => RunKey(key, selection),
         ModifierKeys.Shift when key == Key.Delete && selection.Count > 0 => Run(() => commands.DeletePermanently(selection)),
+        ModifierKeys.Shift when key == Key.F5 && selection.Count > 0 => Run(() => commands.CopyToOtherSide(selection)),
+        ModifierKeys.Shift when key == Key.F6 && selection.Count > 0 => Run(() => commands.MoveToOtherSide(selection)),
         ModifierKeys.Control => RunControlKey(key, selection),
         ModifierKeys.Control | ModifierKeys.Shift => RunControlShiftKey(key, selection),
         ModifierKeys.Alt when key == Key.Enter && selection.Count == 1 => Run(() => commands.ShowInformation(selection[0].Item.FullPath, selection[0])),

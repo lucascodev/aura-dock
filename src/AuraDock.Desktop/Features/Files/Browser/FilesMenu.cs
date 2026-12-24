@@ -18,14 +18,16 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, Action editAddress, Action selectAll, Action invertSelection)
+    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, Action selectAll, Action invertSelection)
     {
         var path = viewModel.CurrentPath;
-        var entries = new List<MenuEntry>
-        {
+        List<MenuEntry> entries =
+        [
             new(T("New tab"), addTab, "Ctrl+T"),
             new(T("New window"), () => commands.OpenWindow(path), "Ctrl+N"),
             new(T("Go to a path…"), editAddress, "Ctrl+L"),
+            MenuEntry.Separator,
+            .. panels,
             MenuEntry.Separator,
             new(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"),
             new(T("Map network drive…"), commands.MapDrive),
@@ -34,7 +36,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             new(T("Select all"), selectAll, "Ctrl+A"),
             new(T("Invert selection"), invertSelection),
             MenuEntry.Separator
-        };
+        ];
         if (viewModel.AcceptsFiles)
         {
             selectionMenu.AddFolderTools(entries, path);

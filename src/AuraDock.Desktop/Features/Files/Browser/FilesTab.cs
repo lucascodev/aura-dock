@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -16,9 +15,9 @@ internal sealed class FilesTab : TabHeader
     private readonly TextBlock title = new() { FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
     private readonly DispatcherTimer hold = new() { Interval = HoldTime };
 
-    public FilesTab(FolderView view) : base(CreateLook(), T("Close tab (Ctrl+W)"))
+    public FilesTab(FolderPanes panes) : base(CreateLook(), T("Close tab (Ctrl+W)"))
     {
-        View = view;
+        Panes = panes;
         AllowDrop = true;
         var glyph = new TextBlock { Text = FolderGlyph, FontFamily = GlyphText.Family, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         glyph.SetResourceReference(TextBlock.ForegroundProperty, "Folder");
@@ -34,17 +33,18 @@ internal sealed class FilesTab : TabHeader
         DragLeave += (_, _) => hold.Stop();
         DragOver += OnDragOver;
         Drop += OnDropped;
-        view.ViewModel.PropertyChanged += OnFolderChanged;
+        panes.Changed += UpdateTitle;
         UpdateTitle();
     }
 
-    public FolderView View { get; }
+    public FolderPanes Panes { get; }
+
+    private FolderView View => Panes.Active;
 
     public void Close()
     {
         hold.Stop();
-        View.ViewModel.PropertyChanged -= OnFolderChanged;
-        View.ViewModel.Close();
+        Panes.Close();
     }
 
     private static Border CreateLook()
@@ -67,11 +67,9 @@ internal sealed class FilesTab : TabHeader
         FileDrop.Run(arguments, View.ViewModel.CurrentPath, View.Commands);
     }
 
-    private void OnFolderChanged(object? sender, PropertyChangedEventArgs arguments) => UpdateTitle();
-
     private void UpdateTitle()
     {
-        title.Text = View.ViewModel.Title;
+        title.Text = string.Join("  |  ", Panes.Views.Select(view => view.ViewModel.Title));
         ToolTip = View.ViewModel.CurrentPath;
     }
 }

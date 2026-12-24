@@ -18,6 +18,11 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(new MenuEntry(T("Cut"), () => commands.Cut(selection), "Ctrl+X"));
         entries.Add(new MenuEntry(T("Copy"), () => commands.Copy(selection), "Ctrl+C"));
         entries.Add(new MenuEntry(T("Duplicate"), () => commands.Duplicate(selection), "Ctrl+D"));
+        if (commands.HasOtherSide)
+        {
+            entries.Add(new MenuEntry(T("Copy to the other side"), () => commands.CopyToOtherSide(selection), "Shift+F5"));
+            entries.Add(new MenuEntry(T("Move to the other side"), () => commands.MoveToOtherSide(selection), "Shift+F6"));
+        }
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Rename…") : T($"Rename {selection.Count} items…"), () => commands.Rename(selection), "F2"));
         if (single is not null) entries.Add(new MenuEntry(T("Create shortcut"), () => commands.CreateShortcut(single)));
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Compress to ZIP") : T($"Compress {selection.Count} items to ZIP"), () => commands.Compress(selection)));

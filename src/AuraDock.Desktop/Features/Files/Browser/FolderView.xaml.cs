@@ -7,13 +7,14 @@ using AuraDock.UseCases.Files.Browsing;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
-// The items of one folder. Each tab has its own, so the selection and the scrolling are still there when it comes back.
+// The items of one folder. Each tab has its own, or two, so the selection and the scrolling are still there when it comes back.
 public partial class FolderView : UserControl
 {
+    private const double IdleOpacity = 0.55;
+
     private readonly ItemShortcuts shortcuts;
     private readonly Action<IReadOnlyList<MenuEntry>, Point> showMenu;
     private Point? pressedAt;
-    private bool isGrid = true;
 
     internal FolderView(FilesViewModel viewModel, FilesCommands commands, Action<IReadOnlyList<MenuEntry>, Point> showMenu)
     {
@@ -25,6 +26,8 @@ public partial class FolderView : UserControl
         InitializeComponent();
         DataContext = viewModel;
 
+        CloseSideButton.Click += (_, _) => CloseRequested?.Invoke();
+        ItemsList.SelectionChanged += (_, _) => SelectionChanged?.Invoke();
         SignInButton.Click += (_, _) => commands.SignIn();
         NameHeader.Click += (_, _) => viewModel.SortBy(FileSort.Name);
         ModifiedHeader.Click += (_, _) => viewModel.SortBy(FileSort.Modified);
@@ -37,12 +40,18 @@ public partial class FolderView : UserControl
         ItemsList.Drop += OnDropped;
     }
 
+    // The person closed this side of the window.
+    public event Action? CloseRequested;
+    public event Action? SelectionChanged;
+
+    public bool IsGrid { get; private set; } = true;
+
     internal FilesViewModel ViewModel { get; }
     internal FilesCommands Commands { get; }
     internal FilesMenu Menu { get; }
 
     // In the order of the screen, and not in the one of the clicks, because renaming numbers the items.
-    private IReadOnlyList<FileItemViewModel> Selection
+    internal IReadOnlyList<FileItemViewModel> Selection
     {
         get
         {
@@ -64,10 +73,18 @@ public partial class FolderView : UserControl
 
     public void ToggleLayout()
     {
-        isGrid = !isGrid;
-        ItemsList.ItemTemplate = (DataTemplate)FindResource(isGrid ? "GridItem" : "ListItem");
-        ItemsList.ItemsPanel = (ItemsPanelTemplate)FindResource(isGrid ? "GridPanel" : "ListPanel");
-        ListHeader.Visibility = isGrid ? Visibility.Collapsed : Visibility.Visible;
+        IsGrid = !IsGrid;
+        ItemsList.ItemTemplate = (DataTemplate)FindResource(IsGrid ? "GridItem" : "ListItem");
+        ItemsList.ItemsPanel = (ItemsPanelTemplate)FindResource(IsGrid ? "GridPanel" : "ListPanel");
+        ListHeader.Visibility = IsGrid ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // With two folders in the window, each one tells its name and whether the commands act on it.
+    public void ShowSide(bool isSplit, bool isInUse)
+    {
+        SideHeader.Visibility = isSplit ? Visibility.Visible : Visibility.Collapsed;
+        SideTitle.Opacity = isInUse ? 1 : IdleOpacity;
+        SideHeader.SetResourceReference(BackgroundProperty, isInUse ? "Fill" : "SidebarFill");
     }
 
     public bool TryRun(ModifierKeys modifiers, Key key) => shortcuts.TryRun(modifiers, key, Selection) || modifiers switch

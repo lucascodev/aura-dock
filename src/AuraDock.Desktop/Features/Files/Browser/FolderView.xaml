@@ -52,6 +52,12 @@
         </DataTemplate>
     </UserControl.Resources>
     <DockPanel>
+        <Border x:Name="SideHeader" DockPanel.Dock="Top" Height="34" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Visibility="Collapsed">
+            <DockPanel Margin="16,0,8,0">
+                <Button x:Name="CloseSideButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="10" ToolTip="{languages:Text 'Close this side'}" />
+                <TextBlock x:Name="SideTitle" Text="{Binding Title}" ToolTip="{Binding CurrentPath}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
         <Grid x:Name="ListHeader" DockPanel.Dock="Top" Margin="21,8,21,0" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="34" />
