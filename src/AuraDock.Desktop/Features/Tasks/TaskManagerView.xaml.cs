@@ -86,7 +86,7 @@ public partial class TaskManagerView : UserControl
         var arranged = TaskMonitor.Arrange(groups, query, onlyApps, sort, isDescending);
         for (var i = 0; i < arranged.Count; i++) PlaceRow(arranged[i], i);
         while (rows.Count > arranged.Count) rows.RemoveAt(rows.Count - 1);
-        Summary.Text = $"{arranged.Count} em exibição, {groups.Sum(group => group.ProcessIds.Count)} processos no total";
+        Summary.Text = T($"{arranged.Count} shown, {groups.Sum(group => group.ProcessIds.Count)} processes in total");
         UpdateEndButton();
     }
 
@@ -115,9 +115,9 @@ public partial class TaskManagerView : UserControl
 
     private void ShowColumns()
     {
-        NameColumn.Content = GetHeader("Nome", TaskSort.Name);
+        NameColumn.Content = GetHeader(T("Name"), TaskSort.Name);
         CpuColumn.Content = GetHeader("CPU", TaskSort.Cpu);
-        MemoryColumn.Content = GetHeader("Memória", TaskSort.Memory);
+        MemoryColumn.Content = GetHeader(T("Memory"), TaskSort.Memory);
     }
 
     private string GetHeader(string text, TaskSort column) => sort == column ? $"{text} {(isDescending ? "↓" : "↑")}" : text;
@@ -135,15 +135,15 @@ public partial class TaskManagerView : UserControl
     {
         if (TasksList.SelectedItem is not TaskRowViewModel { Group: { IsProtected: false } group }) return;
         var owner = Window.GetWindow(this)!;
-        var question = $"Encerrar {group.Title}? O que não foi salvo nesse app será perdido.";
-        if (!Confirmation.Ask(owner, question, "Gerenciador de Tarefas", true)) return;
+        var question = T($"End {group.Title}? What was not saved in this app will be lost.");
+        if (!Confirmation.Ask(owner, question, T("Task Manager"), true)) return;
         try
         {
             monitor.End(group);
         }
         catch (UnauthorizedAccessException exception)
         {
-            MessageBox.Show(owner, exception.Message, "Gerenciador de Tarefas");
+            MessageBox.Show(owner, exception.Message, T("Task Manager"));
         }
     }
 }

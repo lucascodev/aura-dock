@@ -15,7 +15,7 @@ internal sealed class InstalledAppsList : DockPanel
     private readonly IconLoader icons;
     private readonly AppearanceTheme appearance = new() { IconStyle = IconStyle.Original };
     private readonly StackPanel rows = new();
-    private readonly TextBox search = new TextBox { Margin = new Thickness(0, 0, 0, 8) }.WithPlaceholder("Buscar apps instalados");
+    private readonly TextBox search = new TextBox { Margin = new Thickness(0, 0, 0, 8) }.WithPlaceholder(T("Search installed apps"));
 
     public InstalledAppsList(DockItemsEditor editor, IconLoader icons)
     {
@@ -39,7 +39,7 @@ internal sealed class InstalledAppsList : DockPanel
     {
         var icon = new Image();
         icons.Load(app.Target, appearance, artwork => icon.Source = artwork.Scaled.Get(icon.Width * VisualTreeHelper.GetDpi(icon).DpiScaleX));
-        var row = DockItemRow.Create(app.Name, icon, DockItemRow.CreateAction("\uE710", $"Adicionar {app.Name} ao dock", () => editor.AddInstalled(app)));
+        var row = DockItemRow.Create(app.Name, icon, DockItemRow.CreateAction("\uE710", T($"Add {app.Name} to the dock"), () => editor.AddInstalled(app)));
         row.Margin = new Thickness(6, 4, 10, 4);
         return row;
     }

@@ -23,7 +23,7 @@ public sealed class FileTransfer : IFileTransfer
 
     public Task CompressAsync(IReadOnlyList<string> paths, string destination) => Task.Run(() =>
     {
-        var name = paths.Count == 1 ? Path.GetFileNameWithoutExtension(paths[0]) : "Arquivos";
+        var name = paths.Count == 1 ? Path.GetFileNameWithoutExtension(paths[0]) : T("Files");
         var target = AvailablePath.Find(destination, name, ".zip");
         using var archive = ZipFile.Open(target, ZipArchiveMode.Create);
         foreach (var path in paths) AddEntry(archive, path);
@@ -39,7 +39,7 @@ public sealed class FileTransfer : IFileTransfer
         }
         catch (InvalidDataException exception)
         {
-            throw new IOException("O arquivo compactado está corrompido ou usa um formato não suportado.", exception);
+            throw new IOException(T("The compressed file is damaged or uses an unsupported format."), exception);
         }
     });
 

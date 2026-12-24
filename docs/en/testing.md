@@ -49,6 +49,7 @@ Before a release, or after changing one of these:
 - [ ] Two screens, and a scale other than 100%
 - [ ] A game or video in full screen hides the dock
 - [ ] Change from macOS to GNOME and back
-- [ ] Open every page of the settings
+- [ ] Open every page of the settings, in both languages
+- [ ] Change the language, and see Aura Dock close and open again
 - [ ] Extract a zip, delete, and restore from the trash
 - [ ] Open PowerShell and WSL in the terminal

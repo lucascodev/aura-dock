@@ -6,5 +6,5 @@ internal sealed class PrintersPage(IPrinters printers, PageContext page) : IPref
 {
     private readonly PrinterRows rows = new(printers, page.OpenWindows, page.Owner);
 
-    public PreferencePage Create() => new("Impressoras", "\uE749", "#8E8E93", rows.Create);
+    public PreferencePage Create() => new(T("Printers"), "\uE749", "#8E8E93", rows.Create);
 }

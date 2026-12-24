@@ -41,6 +41,24 @@ Rode na pasta do projeto. Se o PowerShell bloquear scripts, ponha `powershell -E
 
 Crie uma pasta `config` vazia para separar as configurações de desenvolvimento das que ficam em `%APPDATA%\Aura Dock`.
 
+## Textos da tela
+
+Escreva em inglês e ponha o português em `src\AuraDock.Infrastructure\Languages\pt-BR.json`, com o inglês à esquerda. Os testes falham se faltar ou sobrar um.
+
+| Onde | Como | No dicionário |
+|---|---|---|
+| C# | `T("Close")` | `Close` |
+| C#, com valores | `T($"{count} items")` | `{0} items` |
+| C#, quando o mesmo inglês tem duas traduções | `T("On", "feminine")` | `On\|feminine` |
+| XAML | `{languages:Text 'Close window'}` | `Close window` |
+
+- O texto é escrito ali mesmo, nunca em uma variável, porque os testes leem do código.
+- Uma `const` não pode ter `T`. Use uma propriedade: `static string Title => T("Files")`.
+- O que vai para um arquivo ou para o log não é traduzido. Grave um nome que nunca muda e traduza na hora de mostrar.
+- **Idioma novo.** Crie o dicionário ao lado do `pt-BR.json` e inclua no `LanguageCatalog`.
+
+Os motivos estão no [ADR 0008](adr/0008-texts-in-english-with-dictionaries.md).
+
 ## Página do projeto
 
 Precisa do [Node](https://nodejs.org) 22 ou mais novo, e de nenhum pacote. Rode na pasta `site`:

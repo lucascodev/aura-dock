@@ -34,7 +34,7 @@ internal sealed class WallpaperController : IDisposable
         }
         catch (Exception exception) when (exception is Win32Exception or IOException or UnauthorizedAccessException)
         {
-            log($"Papel de parede, falha ao trocar: {exception.Message}");
+            log($"Wallpaper, failed to change: {exception.Message}");
         }
         finally
         {

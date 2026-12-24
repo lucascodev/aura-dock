@@ -79,7 +79,7 @@ public sealed class AudioDevices : IAudioDevices
 
     private static string ReadName(IMMDevice device)
     {
-        const string unknown = "Dispositivo sem nome";
+        var unknown = T("Unnamed device");
         device.OpenPropertyStore(ReadAccess, out var properties);
         var key = FriendlyName;
         if (properties.GetValue(ref key, out var value) != 0) return unknown;

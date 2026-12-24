@@ -8,30 +8,30 @@ namespace AuraDock.Desktop.Features.Preferences.Display;
 internal sealed class MonitorRows(IMonitors source, ShellTheme theme)
 {
     private static readonly (string Text, MonitorSide Side)[] Sides =
-        [("À esquerda", MonitorSide.Left), ("À direita", MonitorSide.Right), ("Acima", MonitorSide.Above), ("Abaixo", MonitorSide.Below)];
+        [(T("On the left"), MonitorSide.Left), (T("On the right"), MonitorSide.Right), (T("Above"), MonitorSide.Above), (T("Below"), MonitorSide.Below)];
 
     public async Task<IReadOnlyList<PreferenceRow>> ReadAsync(Action refresh)
     {
         var monitors = await Task.Run(source.GetAll);
         var rows = monitors.Where(monitor => monitor.UsesHdr is not null).Select(monitor => (PreferenceRow)SwitchRow.Create(
-            monitors.Count == 1 ? "HDR" : $"HDR em {monitor.Name}",
+            monitors.Count == 1 ? "HDR" : T($"HDR on {monitor.Name}"),
             () => source.GetAll().FirstOrDefault(current => current.Device == monitor.Device)?.UsesHdr == true,
             value => source.SetHdr(monitor.Device, value),
-            "Mais brilho e cores em vídeos e jogos compatíveis.")).ToList();
-        rows.InsertRange(0, monitors.Select(monitor => new ChoiceRow(monitors.Count == 1 ? "Escala da tela" : $"Escala em {monitor.Name}", () => CreateScales(monitor.Device), "Tamanho de textos, janelas e ícones. Sem confirmar em 15 segundos, volta à anterior.")));
+            T("More brightness and color in compatible videos and games."))).ToList();
+        rows.InsertRange(0, monitors.Select(monitor => new ChoiceRow(monitors.Count == 1 ? T("Display scale") : T($"Scale on {monitor.Name}"), () => CreateScales(monitor.Device), T("Size of texts, windows and icons. If not confirmed in 15 seconds, it goes back to the previous one."))));
         if (monitors.Count < 2) return rows;
 
-        rows.Add(new ChoiceRow("Monitor principal", () => monitors.Select(monitor => new ChoiceItem(monitor.Name, monitor.IsPrimary, () => ArrangeAsync(MonitorArrangement.MakePrimary(monitors, monitor.Device), refresh))).ToList(), "O Aura Dock aparece nele."));
+        rows.Add(new ChoiceRow(T("Main monitor"), () => monitors.Select(monitor => new ChoiceItem(monitor.Name, monitor.IsPrimary, () => ArrangeAsync(MonitorArrangement.MakePrimary(monitors, monitor.Device), refresh))).ToList(), T("Aura Dock appears on it.")));
         var primary = monitors.First(monitor => monitor.IsPrimary);
-        rows.AddRange(monitors.Where(monitor => !monitor.IsPrimary).Select(monitor => new ChoiceRow($"Posição de {monitor.Name}", () => Sides.Select(option => new ChoiceItem(
+        rows.AddRange(monitors.Where(monitor => !monitor.IsPrimary).Select(monitor => new ChoiceRow(T($"Position of {monitor.Name}"), () => Sides.Select(option => new ChoiceItem(
             option.Text,
             MonitorArrangement.FindSide(monitor.Bounds, primary.Bounds) == option.Side,
-            () => ArrangeAsync(MonitorArrangement.Move(monitors, monitor.Device, option.Side), refresh))).ToList(), $"Em relação a {primary.Name}.")));
+            () => ArrangeAsync(MonitorArrangement.Move(monitors, monitor.Device, option.Side), refresh))).ToList(), T($"Relative to {primary.Name}."))));
         return rows;
     }
 
     private List<ChoiceItem> CreateScales(string device) => source.GetScale(device) is not { } scale ? [] : scale.Options
-        .Select(percent => new ChoiceItem(percent == scale.Recommended ? $"{percent}% (recomendada)" : $"{percent}%", percent == scale.CurrentPercent, () => ChangeScaleAsync(device, scale.CurrentPercent, percent)))
+        .Select(percent => new ChoiceItem(percent == scale.Recommended ? T($"{percent}% (recommended)") : $"{percent}%", percent == scale.CurrentPercent, () => ChangeScaleAsync(device, scale.CurrentPercent, percent)))
         .ToList();
 
     private async Task ChangeScaleAsync(string device, int current, int wanted)

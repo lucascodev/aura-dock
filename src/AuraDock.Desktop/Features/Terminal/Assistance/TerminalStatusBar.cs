@@ -31,7 +31,7 @@ internal sealed class TerminalStatusBar : DockPanel
         left.Children.Add(git);
         git.Margin = new Thickness(18, 0, 0, 0);
         folder.Cursor = Cursors.Hand;
-        folder.ToolTip = "Abrir em Arquivos";
+        folder.ToolTip = T("Open in Files");
         folder.MouseLeftButtonUp += (_, _) => openFolder();
         Children.Add(left);
     }
@@ -46,7 +46,7 @@ internal sealed class TerminalStatusBar : DockPanel
             return;
         }
         var text = $"⎇ {status.Branch}";
-        if (status.Changes > 0) text += status.Changes == 1 ? "  •  1 mudança" : $"  •  {status.Changes} mudanças";
+        if (status.Changes > 0) text += status.Changes == 1 ? T("  •  1 change") : T($"  •  {status.Changes} changes");
         if (status.Ahead > 0) text += $"  ↑{status.Ahead}";
         if (status.Behind > 0) text += $"  ↓{status.Behind}";
         git.Text = text;
@@ -57,8 +57,8 @@ internal sealed class TerminalStatusBar : DockPanel
         result.Text = record switch
         {
             null => "",
-            { IsRunning: true } => "executando…",
-            { HasFailed: true } => $"✗ código {record.ExitCode}  •  {Format(record.Duration!.Value)}",
+            { IsRunning: true } => T("running…"),
+            { HasFailed: true } => T($"✗ code {record.ExitCode}  •  {Format(record.Duration!.Value)}"),
             _ => $"✓ {Format(record.Duration!.Value)}"
         };
     }

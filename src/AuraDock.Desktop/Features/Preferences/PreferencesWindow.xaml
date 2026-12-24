@@ -1,8 +1,9 @@
 <Window x:Class="AuraDock.Desktop.Features.Preferences.PreferencesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages"
         xmlns:controls="clr-namespace:AuraDock.Desktop.Common.Controls"
-        Title="Configurações"
+        Title="{languages:Text Settings}"
         Width="1000"
         Height="720"
         MinWidth="780"
@@ -73,11 +74,11 @@
         <DockPanel Background="{DynamicResource SidebarFill}">
             <Border x:Name="SidebarHandle" DockPanel.Dock="Top" Height="52" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
-                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="Fechar" />
-                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="Minimizar" />
+                    <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#FF5F57" ToolTip="{languages:Text Close}" />
+                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Background="#FEBC2E" ToolTip="{languages:Text Minimize}" />
                 </StackPanel>
             </Border>
-            <TextBox x:Name="SearchInput" DockPanel.Dock="Top" Style="{StaticResource Field}" Margin="12,0,12,10" ToolTip="Ctrl+F" controls:Placeholder.Text="Buscar" />
+            <TextBox x:Name="SearchInput" DockPanel.Dock="Top" Style="{StaticResource Field}" Margin="12,0,12,10" ToolTip="Ctrl+F" controls:Placeholder.Text="{languages:Text Search}" />
             <ContentControl x:Name="AccountHost" DockPanel.Dock="Top" Focusable="False" />
             <ListBox x:Name="PagesList"
                      ItemContainerStyle="{StaticResource SidebarRow}"

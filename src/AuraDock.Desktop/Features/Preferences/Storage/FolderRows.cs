@@ -11,31 +11,31 @@ internal sealed class FolderRows(IPersonalFolders folders, IFileTransfer transfe
 {
     private static readonly (string Text, PersonalFolder Folder)[] Personal =
     [
-        ("Documentos", PersonalFolder.Documents),
+        (T("Documents"), PersonalFolder.Documents),
         ("Downloads", PersonalFolder.Downloads),
-        ("Imagens", PersonalFolder.Pictures),
-        ("Vídeos", PersonalFolder.Videos),
-        ("Músicas", PersonalFolder.Music),
-        ("Área de trabalho", PersonalFolder.Desktop)
+        (T("Pictures"), PersonalFolder.Pictures),
+        (T("Videos"), PersonalFolder.Videos),
+        (T("Music", "folder"), PersonalFolder.Music),
+        (T("Desktop"), PersonalFolder.Desktop)
     ];
 
     public IReadOnlyList<PreferenceRow> CreatePersonal() =>
     [
-        new HeadingRow("Onde ficam suas pastas"),
-        new LiveRows("Pastas de Documentos, Downloads e outras", refresh => ReadAsync(Personal, refresh))
+        new HeadingRow(T("Where your folders are")),
+        new LiveRows(T("Documents, Downloads and other folders"), refresh => ReadAsync(Personal, refresh))
     ];
 
-    public PreferenceRow CreateCaptures() => new LiveRows("Pasta das gravações", refresh => ReadAsync([("Pasta das gravações", PersonalFolder.Captures)], refresh));
+    public PreferenceRow CreateCaptures() => new LiveRows(T("Recordings folder"), refresh => ReadAsync([(T("Recordings folder"), PersonalFolder.Captures)], refresh));
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadAsync((string Text, PersonalFolder Folder)[] items, Action refresh)
     {
         var paths = await Task.Run(() => items.Select(item => (item.Text, item.Folder, Path: folders.GetPath(item.Folder))).ToList());
-        return paths.Where(item => item.Path.Length > 0).Select(item => (PreferenceRow)new ActionRow(item.Text, "Mudar", () => ChangeAsync(item.Text, item.Folder, item.Path, refresh), item.Path)).ToList();
+        return paths.Where(item => item.Path.Length > 0).Select(item => (PreferenceRow)new ActionRow(item.Text, T("Move"), () => ChangeAsync(item.Text, item.Folder, item.Path, refresh), item.Path)).ToList();
     }
 
     private async Task ChangeAsync(string name, PersonalFolder folder, string current, Action refresh)
     {
-        if (FilePicker.ChooseFolder(owner, $"Nova pasta: {name}", Path.GetDirectoryName(current)) is not { } target) return;
+        if (FilePicker.ChooseFolder(owner, T($"New folder: {name}"), Path.GetDirectoryName(current)) is not { } target) return;
         var others = Enum.GetValues<PersonalFolder>().Where(other => other != folder).Select(folders.GetPath).Where(path => path.Length > 0);
         if (FolderRelocation.FindProblem(current, target, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), others) is { } problem) throw new InvalidOperationException(problem);
 
@@ -43,7 +43,7 @@ internal sealed class FolderRows(IPersonalFolders folders, IFileTransfer transfe
         var answer = MessageBoxResult.No;
         if (content.Count > 0)
         {
-            answer = MessageBox.Show(owner, $"Mover também os {content.Count} itens que estão em {current}?\n\nSim: move tudo para {target}.\nNão: só o que for salvo daqui em diante vai para lá.", name, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+            answer = MessageBox.Show(owner, T($"Also move the {content.Count} items that are in {current}?\n\nYes: moves everything to {target}.\nNo: only what is saved from now on goes there."), name, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
             if (answer == MessageBoxResult.Cancel) return;
         }
         await Task.Run(() => folders.SetPath(folder, target));

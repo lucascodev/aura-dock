@@ -13,12 +13,12 @@ public static class AddressRules
 
     public static string? FindProblem(string address, string mask, string gateway)
     {
-        if (!IsAddress(address)) return "Digite um endereço como 192.168.0.50.";
-        if (!IsAddress(mask) || !IsAddress(gateway)) return "Não foi possível ler a máscara e o roteador da conexão atual.";
-        if (address == gateway) return "Este é o endereço do roteador.";
+        if (!IsAddress(address)) return T("Type an address like 192.168.0.50.");
+        if (!IsAddress(mask) || !IsAddress(gateway)) return T("The mask and the router of the current connection could not be read.");
+        if (address == gateway) return T("This is the address of the router.");
         var (own, network, router) = (ToNumber(address), ToNumber(mask), ToNumber(gateway));
-        if ((own & network) != (router & network)) return $"O endereço precisa ser da mesma rede do roteador ({gateway}).";
-        return (own & ~network) == 0 || (own & ~network) == ~network ? "Este endereço é reservado pela rede." : null;
+        if ((own & network) != (router & network)) return T($"The address must be on the same network as the router ({gateway}).");
+        return (own & ~network) == 0 || (own & ~network) == ~network ? T("This address is reserved by the network.") : null;
     }
 
     public static IReadOnlyList<string> ReadServers(string text) => text.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

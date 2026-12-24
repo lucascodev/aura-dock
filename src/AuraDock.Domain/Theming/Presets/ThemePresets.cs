@@ -14,20 +14,20 @@ public static class ThemePresets
 
     private static IReadOnlyList<ThemePreset> Gnome { get; } =
     [
-        new("GNOME escuro", GnomePresets.CreateDark()),
-        new("GNOME claro", GnomePresets.CreateLight()),
-        new("Dock lateral", GnomePresets.CreateSideDock())
+        new(T("GNOME dark"), GnomePresets.CreateDark()),
+        new(T("GNOME light"), GnomePresets.CreateLight()),
+        new(T("Side dock"), GnomePresets.CreateSideDock())
     ];
 
     private static IReadOnlyList<ThemePreset> Mac { get; } =
     [
-        new("Vidro", new ShellTheme()),
-        new("Clássico", CreateClassic()),
-        new("Minimalista", CreateMinimal()),
-        new("Compacto", CreateCompact()),
-        new("Papel claro", CreatePaper()),
-        new("Fósforo", CreatePhosphor()),
-        new("Bala", CreateCandy())
+        new(T("Glass"), new ShellTheme()),
+        new(T("Classic"), CreateClassic()),
+        new(T("Minimalist"), CreateMinimal()),
+        new(T("Compact"), CreateCompact()),
+        new(T("Light paper"), CreatePaper()),
+        new(T("Phosphor"), CreatePhosphor()),
+        new(T("Candy"), CreateCandy())
     ];
 
     public static ShellTheme Apply(ThemePreset preset, ShellTheme current) => preset.Theme with

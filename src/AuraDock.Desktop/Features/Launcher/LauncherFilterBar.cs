@@ -9,7 +9,7 @@ namespace AuraDock.Desktop.Features.Launcher;
 internal sealed class LauncherFilterBar : DockPanel
 {
     private static readonly (LauncherSort Sort, string Text)[] Sorts =
-        [(LauncherSort.Name, "Nome"), (LauncherSort.MostUsed, "Mais usados"), (LauncherSort.Recent, "Recentes")];
+        [(LauncherSort.Name, T("Name")), (LauncherSort.MostUsed, T("Most used")), (LauncherSort.Recent, T("Recent"))];
 
     private readonly LauncherLibrary library;
     private readonly WrapPanel filters = new();
@@ -32,12 +32,12 @@ internal sealed class LauncherFilterBar : DockPanel
     private void Render()
     {
         filters.Children.Clear();
-        AddFilter("Todos", LauncherFilter.All);
+        AddFilter(T("All"), LauncherFilter.All);
         foreach (var category in library.GetCategories()) AddFilter(GetName(category), new LauncherFilter(LauncherFilterKind.Category, category));
-        AddFilter("Ocultos", new LauncherFilter(LauncherFilterKind.Hidden));
+        AddFilter(T("Hidden"), new LauncherFilter(LauncherFilterKind.Hidden));
 
         sorting.Children.Clear();
-        sorting.Children.Add(new TextBlock { Text = "Ordenar", Opacity = 0.7, Margin = new Thickness(12, 5, 8, 0) });
+        sorting.Children.Add(new TextBlock { Text = T("Sort"), Opacity = 0.7, Margin = new Thickness(12, 5, 8, 0) });
         foreach (var (sort, text) in Sorts)
         {
             sorting.Children.Add(PillButton.Create(text, () => Update(() => library.SetSort(sort)), library.Sort == sort));
@@ -56,13 +56,13 @@ internal sealed class LauncherFilterBar : DockPanel
 
     private static string GetName(AppCategory category) => category switch
     {
-        AppCategory.Development => "Desenvolvimento",
-        AppCategory.Creation => "Criação",
-        AppCategory.Office => "Escritório",
+        AppCategory.Development => T("Development"),
+        AppCategory.Creation => T("Creation"),
+        AppCategory.Office => T("Office"),
         AppCategory.Internet => "Internet",
-        AppCategory.Games => "Jogos",
-        AppCategory.System => "Sistema",
-        AppCategory.Documentation => "Documentação",
-        _ => "Outros"
+        AppCategory.Games => T("Games"),
+        AppCategory.System => T("System"),
+        AppCategory.Documentation => T("Documentation"),
+        _ => T("Others")
     };
 }

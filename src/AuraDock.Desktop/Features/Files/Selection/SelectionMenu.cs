@@ -15,39 +15,39 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         var single = selection.Count == 1 ? selection[0] : null;
         if (single is not null) AddOpening(entries, single);
 
-        entries.Add(new MenuEntry("Recortar", () => commands.Cut(selection), "Ctrl+X"));
-        entries.Add(new MenuEntry("Copiar", () => commands.Copy(selection), "Ctrl+C"));
-        entries.Add(new MenuEntry("Duplicar", () => commands.Duplicate(selection), "Ctrl+D"));
+        entries.Add(new MenuEntry(T("Cut"), () => commands.Cut(selection), "Ctrl+X"));
+        entries.Add(new MenuEntry(T("Copy"), () => commands.Copy(selection), "Ctrl+C"));
+        entries.Add(new MenuEntry(T("Duplicate"), () => commands.Duplicate(selection), "Ctrl+D"));
         if (single is not null)
         {
-            entries.Add(new MenuEntry("Renomear…", () => commands.Rename(single), "F2"));
-            entries.Add(new MenuEntry("Criar atalho", () => commands.CreateShortcut(single)));
+            entries.Add(new MenuEntry(T("Rename…"), () => commands.Rename(single), "F2"));
+            entries.Add(new MenuEntry(T("Create shortcut"), () => commands.CreateShortcut(single)));
         }
-        entries.Add(new MenuEntry(selection.Count == 1 ? "Compactar em ZIP" : $"Compactar {selection.Count} itens em ZIP", () => commands.Compress(selection)));
-        if (single is not null && HasExtension(single, ".zip")) entries.Add(new MenuEntry("Extrair aqui", () => commands.Extract(single)));
+        entries.Add(new MenuEntry(selection.Count == 1 ? T("Compress to ZIP") : T($"Compress {selection.Count} items to ZIP"), () => commands.Compress(selection)));
+        if (single is not null && HasExtension(single, ".zip")) entries.Add(new MenuEntry(T("Extract here"), () => commands.Extract(single)));
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry("Mover para a Lixeira", () => commands.MoveToTrash(selection), "Delete"));
-        entries.Add(new MenuEntry("Excluir definitivamente…", () => commands.DeletePermanently(selection), "Shift+Delete"));
+        entries.Add(new MenuEntry(T("Move to Trash"), () => commands.MoveToTrash(selection), "Delete"));
+        entries.Add(new MenuEntry(T("Delete permanently…"), () => commands.DeletePermanently(selection), "Shift+Delete"));
         entries.Add(MenuEntry.Separator);
 
         if (single is not null) AddTools(entries, single);
-        entries.Add(new MenuEntry("Copiar caminho", () => commands.CopyPaths(selection), "Ctrl+Shift+C"));
+        entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyPaths(selection), "Ctrl+Shift+C"));
         if (single is not null) AddDetails(entries, single);
         return entries;
     }
 
     private void AddOpening(List<MenuEntry> entries, FileItemViewModel item)
     {
-        entries.Add(new MenuEntry("Abrir", () => commands.Open(item), "Enter"));
+        entries.Add(new MenuEntry(T("Open"), () => commands.Open(item), "Enter"));
         if (item.Item.IsFolder)
         {
-            entries.Add(new MenuEntry("Abrir em nova janela", () => commands.OpenWindow(item.Item.FullPath)));
+            entries.Add(new MenuEntry(T("Open in new window"), () => commands.OpenWindow(item.Item.FullPath)));
         }
         else
         {
-            entries.Add(new MenuEntry("Visualização rápida", () => commands.QuickLook(item), "Espaço"));
-            entries.Add(new MenuEntry("Abrir com…", () => commands.OpenWith(item)));
-            if (ExecutableExtensions.Contains(Path.GetExtension(item.Item.Name))) entries.Add(new MenuEntry("Executar como administrador", () => commands.OpenElevated(item)));
+            entries.Add(new MenuEntry(T("Quick look"), () => commands.QuickLook(item), T("Space")));
+            entries.Add(new MenuEntry(T("Open with…"), () => commands.OpenWith(item)));
+            if (ExecutableExtensions.Contains(Path.GetExtension(item.Item.Name))) entries.Add(new MenuEntry(T("Run as administrator"), () => commands.OpenElevated(item)));
         }
         entries.Add(MenuEntry.Separator);
     }
@@ -55,7 +55,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
     private void AddTools(List<MenuEntry> entries, FileItemViewModel item)
     {
         var path = item.Item.FullPath;
-        if (folder.IsShowingSearch) entries.Add(new MenuEntry("Ir para a pasta do item", () => folder.Visit(LocationPath.GetParent(path)!)));
+        if (folder.IsShowingSearch) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
         if (item.Item.IsFolder)
         {
             entries.Add(CreateFavoriteEntry(path));
@@ -63,27 +63,27 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         }
         else if (commands.HasCodeEditor)
         {
-            entries.Add(new MenuEntry("Abrir no VS Code", () => commands.OpenCodeEditor(path, false)));
+            entries.Add(new MenuEntry(T("Open in VS Code"), () => commands.OpenCodeEditor(path, false)));
         }
-        entries.Add(new MenuEntry("Mostrar no Explorador do Windows", () => commands.ShowInExplorer(path)));
+        entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
     }
 
     private void AddDetails(List<MenuEntry> entries, FileItemViewModel item)
     {
         var path = item.Item.FullPath;
-        if (!item.Item.IsFolder) entries.Add(new MenuEntry("Copiar SHA-256", () => commands.CopyHash(item)));
-        entries.Add(new MenuEntry("Informações", () => commands.ShowInformation(path, item), "Alt+Enter"));
-        entries.Add(new MenuEntry("Propriedades do Windows", () => commands.ShowProperties(path)));
+        if (!item.Item.IsFolder) entries.Add(new MenuEntry(T("Copy SHA-256"), () => commands.CopyHash(item)));
+        entries.Add(new MenuEntry(T("Information"), () => commands.ShowInformation(path, item), "Alt+Enter"));
+        entries.Add(new MenuEntry(T("Windows properties"), () => commands.ShowProperties(path)));
     }
 
     public void AddFolderTools(List<MenuEntry> entries, string path)
     {
-        entries.Add(new MenuEntry(LocationPath.IsLinux(path) ? "Abrir no Terminal do Linux" : "Abrir no Terminal", () => commands.OpenTerminal(path)));
-        if (commands.HasCodeEditor) entries.Add(new MenuEntry("Abrir no VS Code", () => commands.OpenCodeEditor(path, true)));
+        entries.Add(new MenuEntry(LocationPath.IsLinux(path) ? T("Open in the Linux terminal") : T("Open in Terminal"), () => commands.OpenTerminal(path)));
+        if (commands.HasCodeEditor) entries.Add(new MenuEntry(T("Open in VS Code"), () => commands.OpenCodeEditor(path, true)));
     }
 
     public MenuEntry CreateFavoriteEntry(string path) =>
-        new(folder.IsFavorite(path) ? "Remover da barra lateral" : "Fixar na barra lateral", () => commands.ToggleFavorite(path));
+        new(folder.IsFavorite(path) ? T("Remove from sidebar") : T("Pin to sidebar"), () => commands.ToggleFavorite(path));
 
     private static bool HasExtension(FileItemViewModel item, string extension) =>
         Path.GetExtension(item.Item.Name).Equals(extension, StringComparison.OrdinalIgnoreCase);

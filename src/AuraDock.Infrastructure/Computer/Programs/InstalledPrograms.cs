@@ -29,7 +29,7 @@ public sealed class InstalledPrograms : IInstalledPrograms
         if (program.IsStoreApp)
         {
             var result = await new PackageManager().RemovePackageAsync(program.Id);
-            if (result.ExtendedErrorCode is { } error) throw new IOException($"O Windows não removeu este app: {error.Message}");
+            if (result.ExtendedErrorCode is { } error) throw new IOException(T($"Windows did not remove this app: {error.Message}"));
             return;
         }
         var (file, arguments) = UninstallCommand.Parse(program.UninstallCommand);

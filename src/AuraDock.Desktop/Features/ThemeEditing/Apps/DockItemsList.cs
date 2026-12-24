@@ -55,13 +55,13 @@ internal sealed class DockItemsList : ListBox
     {
         var entry = editor.Resolve(item);
         var isMissing = entry is null;
-        var text = item.Kind == DockEntryKind.Separator ? "Separador" : isMissing ? $"{item.Name} (não encontrado)" : item.Name;
+        var text = item.Kind == DockEntryKind.Separator ? T("Separator") : isMissing ? T($"{item.Name} (not found)") : item.Name;
         return DockItemRow.Create(
             text,
             DockItemRow.CreateIcon(item, entry, getTheme(), icons),
-            DockItemRow.CreateAction("\uE70E", "Mover para cima", () => MoveItem(index, index - 1)),
-            DockItemRow.CreateAction("\uE70D", "Mover para baixo", () => MoveItem(index, index + 1)),
-            DockItemRow.CreateAction("\uE711", "Remover do dock", () => editor.RemoveAt(index)));
+            DockItemRow.CreateAction("\uE70E", T("Move up"), () => MoveItem(index, index - 1)),
+            DockItemRow.CreateAction("\uE70D", T("Move down"), () => MoveItem(index, index + 1)),
+            DockItemRow.CreateAction("\uE711", T("Remove from dock"), () => editor.RemoveAt(index)));
     }
 
     private bool IsDragging => dragIndex >= 0;

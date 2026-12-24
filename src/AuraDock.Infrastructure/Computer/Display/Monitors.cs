@@ -54,7 +54,7 @@ public sealed class Monitors : IMonitors
 
     public void SetHdr(string device, bool isOn)
     {
-        if (!GetPaths().TryGetValue(device, out var path)) throw new InvalidOperationException("O monitor não foi encontrado.");
+        if (!GetPaths().TryGetValue(device, out var path)) throw new InvalidOperationException(T("The monitor was not found."));
         var state = new DisplayColorState { IsEnabled = isOn ? 1u : 0 };
         state.Request = CreateRequest<DisplayColorState>(DisplayConfig.ColorStateType, path.TargetAdapter, path.TargetId);
         var result = DisplayConfig.DisplayConfigSetDeviceInfo(ref state);
@@ -70,7 +70,7 @@ public sealed class Monitors : IMonitors
 
     public void SetScale(string device, int percent)
     {
-        if (!GetPaths().TryGetValue(device, out var path) || GetScale(device) is not { } scale || !scale.Options.Contains(percent)) throw new InvalidOperationException("O monitor não aceita esta escala.");
+        if (!GetPaths().TryGetValue(device, out var path) || GetScale(device) is not { } scale || !scale.Options.Contains(percent)) throw new InvalidOperationException(T("The monitor does not accept this scale."));
         var state = new DisplayScaleState { Request = CreateRequest<DisplayScaleState>(DisplayConfig.ScaleStateType, path.SourceAdapter, path.SourceId), Step = scale.GetStep(percent) };
         var result = DisplayConfig.DisplayConfigSetDeviceInfo(ref state);
         if (result != 0) throw new Win32Exception(result);
@@ -112,6 +112,6 @@ public sealed class Monitors : IMonitors
 
     private static void Check(bool isAccepted)
     {
-        if (!isAccepted) throw new InvalidOperationException("O Windows recusou esta posição dos monitores.");
+        if (!isAccepted) throw new InvalidOperationException(T("Windows refused this position of the monitors."));
     }
 }

@@ -12,7 +12,7 @@ internal sealed class NoteWidget : DockPanel
     public NoteWidget(string text, double height, PopupBrushes brushes, Action<string> changed)
     {
         Height = height;
-        var title = new TextBlock { Text = "Nota", FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 6) };
+        var title = new TextBlock { Text = T("Note"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 6) };
         var input = new TextBox
         {
             Text = text,
@@ -28,7 +28,7 @@ internal sealed class NoteWidget : DockPanel
             SelectionBrush = brushes.Accent,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
-        var placeholder = new TextBlock { Text = "Escreva uma nota…", Foreground = brushes.Text, Opacity = 0.5, IsHitTestVisible = false };
+        var placeholder = new TextBlock { Text = T("Write a note…"), Foreground = brushes.Text, Opacity = 0.5, IsHitTestVisible = false };
         input.TextChanged += (_, _) =>
         {
             ShowPlaceholder();

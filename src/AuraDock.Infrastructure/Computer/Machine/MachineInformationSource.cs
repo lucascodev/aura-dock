@@ -21,7 +21,7 @@ public sealed class MachineInformationSource : IMachineInformationSource
         PhysicalMemory.Read().Total,
         GraphicsAdapters.GetNames(),
         ReadWindowsName(),
-        $"{Read(WindowsKey, "DisplayVersion")} (compilação {Read(WindowsKey, "CurrentBuild")}.{Read(WindowsKey, "UBR")})",
+        T($"{Read(WindowsKey, "DisplayVersion")} (build {Read(WindowsKey, "CurrentBuild")}.{Read(WindowsKey, "UBR")})"),
         TimeSpan.FromMilliseconds(Environment.TickCount64),
         ReadDrives());
 
@@ -48,7 +48,7 @@ public sealed class MachineInformationSource : IMachineInformationSource
     private static List<StorageDrive> ReadDrives() => DriveInfo.GetDrives()
         .Where(drive => drive is { IsReady: true, DriveType: DriveType.Fixed })
         .Select(drive => new StorageDrive(
-            string.IsNullOrWhiteSpace(drive.VolumeLabel) ? $"Disco {drive.Name.TrimEnd('\\')}" : $"{drive.VolumeLabel} ({drive.Name.TrimEnd('\\')})",
+            string.IsNullOrWhiteSpace(drive.VolumeLabel) ? T($"Disk {drive.Name.TrimEnd('\\')}") : $"{drive.VolumeLabel} ({drive.Name.TrimEnd('\\')})",
             drive.TotalSize,
             drive.AvailableFreeSpace))
         .ToList();

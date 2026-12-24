@@ -4,6 +4,7 @@ using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Popups;
 using AuraDock.Desktop.Features.Panels.Focus;
 using AuraDock.Desktop.Features.Panels.Notifications;
+using AuraDock.Domain.Common.Languages;
 using AuraDock.Domain.Theming.Panels;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Formatting;
@@ -54,8 +55,8 @@ internal static class CalendarPanel
         var brushes = new PopupBrushes(theme);
         var today = DateTime.Today;
         var calendar = new StackPanel { Width = calendarWidth };
-        calendar.Children.Add(new TextBlock { Text = today.ToString("dddd", Cultures.Brazilian), Opacity = 0.7, FontWeight = FontWeights.SemiBold });
-        calendar.Children.Add(new TextBlock { Text = today.ToString("d 'de' MMMM 'de' yyyy", Cultures.Brazilian), FontSize = 20, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 14) });
+        calendar.Children.Add(new TextBlock { Text = today.ToString("dddd", Translator.Culture), Opacity = 0.7, FontWeight = FontWeights.SemiBold });
+        calendar.Children.Add(new TextBlock { Text = today.ToString(T("MMMM d, yyyy"), Translator.Culture), FontSize = 20, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 14) });
         calendar.Children.Add(new Border { Background = brushes.Fill, CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Child = new CalendarView(theme, brushes) });
         if (theme.Panels.ShowFocusTimer) calendar.Children.Add(new FocusView(focus, brushes));
 

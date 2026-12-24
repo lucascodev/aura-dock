@@ -81,7 +81,7 @@ public sealed class BluetoothDevices : IBluetoothDevices
     {
         var device = await FindAsync(item);
         var result = await device.Pairing.UnpairAsync();
-        if (result.Status is not (DeviceUnpairingResultStatus.Unpaired or DeviceUnpairingResultStatus.AlreadyUnpaired)) throw new InvalidOperationException("O aparelho não pôde ser removido.");
+        if (result.Status is not (DeviceUnpairingResultStatus.Unpaired or DeviceUnpairingResultStatus.AlreadyUnpaired)) throw new InvalidOperationException(T("The device could not be removed."));
     }
 
     private static async Task<bool> ChangeLinkAsync(BluetoothItem item, bool isConnected)

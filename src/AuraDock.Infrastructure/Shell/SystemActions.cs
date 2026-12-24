@@ -22,7 +22,7 @@ public sealed class SystemActions : ISystemActions
 
     public void OpenAddress(string address)
     {
-        if (!WebAddress.IsSafe(address)) throw new InvalidOperationException("Só endereços http e https podem ser abertos.");
+        if (!WebAddress.IsSafe(address)) throw new InvalidOperationException(T("Only http and https addresses can be opened."));
         Start(address);
     }
 

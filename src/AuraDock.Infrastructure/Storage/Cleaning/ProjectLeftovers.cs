@@ -35,7 +35,7 @@ public sealed class ProjectLeftovers : IProjectLeftovers
         // The disk may have changed since the search.
         if (!folder.Exists || folder.Parent is not { } project || folder.Attributes.HasFlag(FileAttributes.ReparsePoint) || !LeftoverRules.IsLeftover(folder.Name, ReadNames(project)))
         {
-            throw new InvalidOperationException("Esta pasta mudou desde a busca. Procure de novo.");
+            throw new InvalidOperationException(T("This folder changed since the search. Search again."));
         }
         return Delete(folder);
     });

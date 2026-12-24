@@ -4,15 +4,22 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.2.0] - 2026-12-24
+
+The interface is now also in English.
 
 ### Added
 
+- Interface in English. Aura Dock opens in the language of Windows, and the settings have an option to choose another.
 - Four wallpapers: Aura Day, Aura Night, D20 and Keyboard.
 
 ### Changed
 
 - Eight wallpapers were drawn again: Circuit, Code Rain, Servers, Monitor, Breeze, Dunes, Jade and Silk.
+
+### Fixed
+
+- With Windows in English, the apps menu puts apps of Windows such as Notepad and Control Panel in the right category.
 
 ## [0.1.0] - 2026-12-23
 

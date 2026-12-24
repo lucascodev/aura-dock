@@ -64,14 +64,14 @@ public sealed class WindowHeaders(Action<string> log) : IWindowHeaders
 
     private static string Describe(HeaderCoverage coverage) => coverage switch
     {
-        HeaderCoverage.Full => "header inteiro",
-        HeaderCoverage.Buttons => "só os botões",
-        _ => "só os botões, por cima dos símbolos originais"
+        HeaderCoverage.Full => "whole header",
+        HeaderCoverage.Buttons => "only the buttons",
+        _ => "only the buttons, over the original symbols"
     };
 
     private void ReportUncovered(nint window)
     {
-        if (WindowInspector.IsOnScreen(window)) Report($"{WindowInspector.Describe(window).ProcessName}: sem botões reconhecidos");
+        if (WindowInspector.IsOnScreen(window)) Report($"{WindowInspector.Describe(window).ProcessName}: no buttons recognized");
     }
 
     private void Report(string message)

@@ -10,27 +10,27 @@ internal sealed class MaintenanceRows(ISystemMaintenance maintenance, Action<str
 {
     private string lastPoint = "";
 
-    public PreferenceRow CreateIdentity() => new LiveRows("Nome do computador e ativação", ReadIdentityAsync);
+    public PreferenceRow CreateIdentity() => new LiveRows(T("Computer name and activation"), ReadIdentityAsync);
 
     public PreferenceRow CreateRemoteDesktop() => new SwitchRow(
-        "Área de trabalho remota",
+        T("Remote desktop"),
         () => Task.Run(maintenance.AcceptsRemoteDesktop),
         AcceptRemoteDesktopAsync,
-        "Permite controlar este PC a partir de outro. Exige administrador.");
+        T("Allows this PC to be controlled from another one. Requires administrator."));
 
-    public PreferenceRow CreateClipboard() => new ActionRow("Limpar o histórico da área de transferência", "Limpar", () =>
+    public PreferenceRow CreateClipboard() => new ActionRow(T("Clear the clipboard history"), T("Clear"), () =>
     {
-        if (!maintenance.ClearClipboardHistory()) throw new InvalidOperationException("O histórico não pôde ser limpo. Confira se ele está ligado.");
+        if (!maintenance.ClearClipboardHistory()) throw new InvalidOperationException(T("The history could not be cleared. Check that it is turned on."));
         return Task.CompletedTask;
-    }, "Os itens fixados ficam.");
+    }, T("The pinned items stay."));
 
     public IReadOnlyList<PreferenceRow> CreateRecovery() =>
     [
-        new HeadingRow("Recuperação"),
-        new LiveRows("Criar ponto de restauração", ReadRestoreAsync),
-        new ActionRow("Reiniciar nas opções avançadas", "Reiniciar", () => RestartAsync("Reiniciar agora nas opções avançadas?", maintenance.RestartToRecoveryAsync), "Modo de segurança, reparo e linha de comando. Exige administrador."),
-        new ActionRow("Reiniciar na BIOS", "Reiniciar", () => RestartAsync("Reiniciar agora e abrir a BIOS?", maintenance.RestartToFirmwareAsync), "Exige administrador."),
-        new ActionRow("Restaurar o PC ao estado de fábrica", "Windows ↗", () =>
+        new HeadingRow(T("Recovery")),
+        new LiveRows(T("Create a restore point"), ReadRestoreAsync),
+        new ActionRow(T("Restart in the advanced options"), T("Restart"), () => RestartAsync(T("Restart now in the advanced options?"), maintenance.RestartToRecoveryAsync), T("Safe mode, repair and command line. Requires administrator.")),
+        new ActionRow(T("Restart in the BIOS"), T("Restart"), () => RestartAsync(T("Restart now and open the BIOS?"), maintenance.RestartToFirmwareAsync), T("Requires administrator.")),
+        new ActionRow(T("Reset the PC to its factory state"), "Windows ↗", () =>
         {
             openWindowsPage("recovery");
             return Task.CompletedTask;
@@ -42,16 +42,16 @@ internal sealed class MaintenanceRows(ISystemMaintenance maintenance, Action<str
         var (name, isActivated) = await Task.Run(() => (maintenance.GetName(), maintenance.IsActivated()));
         return
         [
-            new ActionRow(name.Current, "Renomear", () => RenameAsync(name, refresh), name.WaitsForRestart ? $"Vira {name.Pending} quando o PC reiniciar." : "Nome do computador na rede."),
-            new ActionRow("Ativação do Windows", "Windows ↗", () =>
+            new ActionRow(name.Current, T("Rename"), () => RenameAsync(name, refresh), name.WaitsForRestart ? T($"Becomes {name.Pending} when the PC restarts.") : T("Name of the computer on the network.")),
+            new ActionRow(T("Windows activation"), "Windows ↗", () =>
             {
                 openWindowsPage("activation");
                 return Task.CompletedTask;
             }, isActivated switch
             {
-                true => "Ativado",
-                false => "Não ativado",
-                _ => "Não foi possível ler"
+                true => T("Activated"),
+                false => T("Not activated"),
+                _ => T("Could not be read")
             })
         ];
     }
@@ -61,19 +61,19 @@ internal sealed class MaintenanceRows(ISystemMaintenance maintenance, Action<str
         await Task.CompletedTask;
         return
         [
-            new ActionRow("Criar ponto de restauração", "Criar", async () =>
+            new ActionRow(T("Create a restore point"), T("Create"), async () =>
             {
                 await maintenance.CreateRestorePointAsync();
-                lastPoint = "Pedido aceito. Veja o ponto em Voltar a um ponto anterior.";
+                lastPoint = T("Request accepted. See the point in Go back to an earlier point.");
                 refresh();
-            }, lastPoint.Length > 0 ? lastPoint : "O Windows guarda no máximo um por dia feito assim. Exige administrador."),
-            ActionRow.Open("Voltar a um ponto anterior", maintenance.OpenRestorePoints, "Abre a Restauração do Sistema.")
+            }, lastPoint.Length > 0 ? lastPoint : T("Windows keeps at most one a day made this way. Requires administrator.")),
+            ActionRow.Open(T("Go back to an earlier point"), maintenance.OpenRestorePoints, T("Opens System Restore."))
         ];
     }
 
     private async Task RenameAsync(ComputerName name, Action refresh)
     {
-        var prompt = new TextPromptWindow("Renomear o PC", name.WaitsForRestart ? name.Pending : name.Current, theme, "Até 15 letras, números ou hífen") { Owner = owner };
+        var prompt = new TextPromptWindow(T("Rename the PC"), name.WaitsForRestart ? name.Pending : name.Current, theme, T("Up to 15 letters, numbers or hyphens")) { Owner = owner };
         if (prompt.ShowDialog() != true || prompt.Value == name.Current) return;
         await maintenance.RenameAsync(prompt.Value);
         refresh();
@@ -81,13 +81,13 @@ internal sealed class MaintenanceRows(ISystemMaintenance maintenance, Action<str
 
     private async Task AcceptRemoteDesktopAsync(bool isAccepted)
     {
-        const string warning = "Ligar a área de trabalho remota?\n\nQuem tiver o usuário e a senha de um administrador poderá controlar este PC pela rede. Use uma senha forte.";
-        if (isAccepted && !Confirmation.Ask(owner, warning, "Área de trabalho remota", true)) return;
+        var warning = T("Turn on remote desktop?\n\nWhoever has the user name and password of an administrator will be able to control this PC over the network. Use a strong password.");
+        if (isAccepted && !Confirmation.Ask(owner, warning, T("Remote desktop"), true)) return;
         await maintenance.AcceptRemoteDesktopAsync(isAccepted);
     }
 
     private async Task RestartAsync(string question, Func<Task> restart)
     {
-        if (Confirmation.Ask(owner, $"{question}\n\nO que não foi salvo nos apps abertos pode se perder.", "Reiniciar", true)) await restart();
+        if (Confirmation.Ask(owner, T($"{question}\n\nWhat was not saved in the open apps may be lost."), T("Restart"), true)) await restart();
     }
 }

@@ -31,12 +31,12 @@ internal sealed class NotificationsView : DockPanel
         this.icons = icons;
         this.open = open;
         this.openSettings = openSettings;
-        clear = PanelButton.Create("Limpar tudo", brushes, feed.Clear);
+        clear = PanelButton.Create(T("Clear all"), brushes, feed.Clear);
 
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
         SetDock(clear, System.Windows.Controls.Dock.Right);
         header.Children.Add(clear);
-        header.Children.Add(new TextBlock { Text = "Notificações", FontSize = 16, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
+        header.Children.Add(new TextBlock { Text = T("Notifications"), FontSize = 16, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
         SetDock(header, System.Windows.Controls.Dock.Top);
         Children.Add(header);
         Children.Add(new ScrollViewer { Content = content, MaxHeight = maximumHeight, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
@@ -55,7 +55,7 @@ internal sealed class NotificationsView : DockPanel
             ShowAccessMessage();
             return;
         }
-        if (feed.Notifications.Count == 0) content.Children.Add(CreateMessage("Nenhuma notificação nova"));
+        if (feed.Notifications.Count == 0) content.Children.Add(CreateMessage(T("No new notifications")));
         foreach (var group in NotificationGroup.Create(feed.Notifications)) AddGroup(group);
     }
 
@@ -63,11 +63,11 @@ internal sealed class NotificationsView : DockPanel
     {
         content.Children.Add(CreateMessage(feed.Access switch
         {
-            NotificationAccess.Denied => "O Windows não liberou a leitura das notificações. Ative o acesso em Privacidade e segurança > Notificações.",
-            NotificationAccess.Unavailable => "Este Windows não permitiu ler as notificações.",
-            _ => "Carregando notificações…"
+            NotificationAccess.Denied => T("Windows did not allow the notifications to be read. Turn on the access in Privacy and security > Notifications."),
+            NotificationAccess.Unavailable => T("This Windows did not allow the notifications to be read."),
+            _ => T("Loading notifications…")
         }));
-        if (feed.Access == NotificationAccess.Denied) content.Children.Add(PanelButton.Create("Abrir configurações", brushes, openSettings));
+        if (feed.Access == NotificationAccess.Denied) content.Children.Add(PanelButton.Create(T("Open settings"), brushes, openSettings));
     }
 
     private void AddGroup(NotificationGroup group)
@@ -78,7 +78,7 @@ internal sealed class NotificationsView : DockPanel
 
         var remaining = group.Notifications.Count - VisiblePerApp;
         if (remaining <= 0) return;
-        var toggle = PanelButton.Create(isExpanded ? "Mostrar menos" : $"Mais {remaining}", brushes, () =>
+        var toggle = PanelButton.Create(isExpanded ? T("Show less") : T($"{remaining} more"), brushes, () =>
         {
             if (!expanded.Remove(group.AppName)) expanded.Add(group.AppName);
             Render();
@@ -123,7 +123,7 @@ internal sealed class NotificationsView : DockPanel
     private HoverButton CreateDismiss(Action execute)
     {
         var glyph = new TextBlock { Text = "\uE711", FontFamily = GlyphText.Family, FontSize = 10, Margin = new Thickness(6) };
-        return new HoverButton(glyph, Brushes.Transparent, brushes.FillHover, 11, execute) { ToolTip = "Dispensar", VerticalAlignment = VerticalAlignment.Center };
+        return new HoverButton(glyph, Brushes.Transparent, brushes.FillHover, 11, execute) { ToolTip = T("Dismiss"), VerticalAlignment = VerticalAlignment.Center };
     }
 
     private static TextBlock CreateMessage(string text) =>

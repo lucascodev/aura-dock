@@ -27,6 +27,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | F13 | Trocar entre os estilos macOS e GNOME sem fechar, mantendo os ajustes de cada um |
 | F14 | Mudar o visual e desfazer cada mudança |
 | F15 | Procurar versão nova, instalar quando confirmado e abrir de novo |
+| F16 | Mostrar a interface no idioma do Windows, ou em outro que a pessoa escolher |
 
 ## Com que qualidade
 
@@ -41,6 +42,7 @@ Quem usa o Windows 11 e prefere o jeito do macOS ou do GNOME, sem instalar vári
 | Q07 | **Leve.** Trabalho demorado acontece fora da interface, que nunca espera disco ou rede | Revisão e uso |
 | Q08 | **Local.** Datas, horas e números seguem a região escolhida no Windows | `DisplayFormatsTests` |
 | Q09 | **Dividido.** As regras não dependem do Windows, e as telas não o acessam direto | A compilação falha |
+| Q10 | **Traduzido.** Todo texto da tela existe em todos os idiomas | `TranslationTests` |
 
 ## O que ele não faz
 

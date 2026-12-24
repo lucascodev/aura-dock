@@ -4,15 +4,22 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## [0.2.0] - 2026-12-24
+
+A interface agora também está em inglês.
 
 ### Adicionado
 
+- Interface em inglês. O Aura Dock abre no idioma do Windows, e as configurações têm uma opção para escolher outro.
 - Quatro papéis de parede: Aura Day, Aura Night, D20 e Keyboard.
 
 ### Mudado
 
 - Oito papéis de parede foram redesenhados: Circuit, Code Rain, Servers, Monitor, Breeze, Dunes, Jade e Silk.
+
+### Corrigido
+
+- Com o Windows em inglês, o menu de apps põe na categoria certa apps do Windows como o Bloco de Notas e o Painel de Controle.
 
 ## [0.1.0] - 2026-12-23
 

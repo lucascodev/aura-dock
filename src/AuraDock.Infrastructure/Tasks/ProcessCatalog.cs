@@ -52,7 +52,7 @@ public sealed class ProcessCatalog(IWindowCatalog windows, IAppTitleResolver tit
         }
         catch (Win32Exception exception)
         {
-            throw new UnauthorizedAccessException("O Windows não permitiu encerrar este processo. Ele pode estar aberto como administrador.", exception);
+            throw new UnauthorizedAccessException(T("Windows did not allow this process to be ended. It may be running as administrator."), exception);
         }
     }
 

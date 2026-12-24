@@ -11,8 +11,8 @@ internal sealed class LockScreenRows(ILockScreen lockScreen, IWallpaperControl w
 {
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new HeadingRow("Tela de bloqueio"),
-        new LiveRows("Imagem da tela de bloqueio", ReadAsync)
+        new HeadingRow(T("Lock screen")),
+        new LiveRows(T("Lock screen picture"), ReadAsync)
     ];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadAsync(Action refresh)
@@ -20,19 +20,19 @@ internal sealed class LockScreenRows(ILockScreen lockScreen, IWallpaperControl w
         var picture = await Task.Run(lockScreen.GetPicture);
         return
         [
-            new ActionRow("Escolher imagem", "Escolher", () => ChooseAsync(refresh), picture.Length > 0 ? $"Agora: {Path.GetFileName(picture)}" : "Agora: escolhida pelo Windows"),
-            new ActionRow("Usar o papel de parede atual", "Usar", () => SetAsync(wallpaper.CurrentPath, refresh))
+            new ActionRow(T("Choose picture"), T("Choose"), () => ChooseAsync(refresh), picture.Length > 0 ? T($"Now: {Path.GetFileName(picture)}") : T("Now: chosen by Windows")),
+            new ActionRow(T("Use the current wallpaper"), T("Use"), () => SetAsync(wallpaper.CurrentPath, refresh))
         ];
     }
 
     private async Task ChooseAsync(Action refresh)
     {
-        if (FilePicker.ChooseImage(owner, "Imagem da tela de bloqueio") is { } picture) await SetAsync(picture, refresh);
+        if (FilePicker.ChooseImage(owner, T("Lock screen picture")) is { } picture) await SetAsync(picture, refresh);
     }
 
     private async Task SetAsync(string path, Action refresh)
     {
-        if (!File.Exists(path)) throw new InvalidOperationException("O papel de parede atual não é uma imagem que possa ser usada.");
+        if (!File.Exists(path)) throw new InvalidOperationException(T("The current wallpaper is not a picture that can be used."));
         await lockScreen.SetPictureAsync(path);
         refresh();
     }

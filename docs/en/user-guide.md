@@ -2,29 +2,33 @@
 
 [Português](../pt-BR/user-guide.md)
 
-The interface is in Brazilian Portuguese, so the names in **bold** are the ones on the screen.
-
 ## Install and remove
 
 The installer puts Aura Dock in `%LOCALAPPDATA%\Programs\Aura Dock`, only for your account and without asking for administrator. It keeps your settings when it updates.
 
-To update, open **Configurações > Aura Dock** and choose **Procurar**. If there is a new version, **Atualizar** downloads it, closes the dock, installs and opens it again. Turn on **Avisar quando houver versão nova** to be told once a day. If you use the zip, the button opens the page of the download. Running the newer installer yourself also works.
+To update, open **Settings > Aura Dock** and choose **Check**. If there is a new version, **Update** downloads it, closes the dock, installs and opens it again. Turn on **Tell me when there is a new version** to be told once a day. If you use the zip, the button opens the page of the download. Running the newer installer yourself also works.
 
 To remove it, use **Settings > Apps > Installed apps** in Windows. It asks if you also want to delete your settings, and keeps them if you say no. Pictures you added to `wallpapers` stay in the folder.
 
 ## Close it
 
-Right-click the dock and choose **Fechar o dock**. The Windows taskbar comes back by itself. If it does not, run `Stop-Process -Name explorer -Force`.
+Right-click the dock and choose **Close the dock**. The Windows taskbar comes back by itself. If it does not, run `Stop-Process -Name explorer -Force`.
+
+## Language
+
+Aura Dock is in English and in Brazilian Portuguese. It opens in the language of Windows, and in English when it does not have that one. To choose another, open **Settings** > **Aura Dock** > **Language**. It closes and opens again, and what is running in its terminal ends.
+
+Dates, hours and numbers follow the region of Windows, which can be changed in **Settings** > **Date, time and language**.
 
 ## Styles
 
-In **Personalizar tema** > **Estilo do sistema**, or in the menu of the dock, choose between **macOS** and **Linux (GNOME)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, shortcuts and the desktop are shared.
+In **Customize theme** > **System style**, or in the menu of the dock, choose between **macOS** and **Linux (GNOME)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, shortcuts and the desktop are shared.
 
-GNOME has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, the calendar next to the notifications, and the **Atividades** screen, with every open window and the search. It opens with the Windows key, in the top left corner or from the bar. On macOS, turn it on in **Atalhos** > **O que a tecla Windows abre**.
+GNOME has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, the calendar next to the notifications, and the **Activities** screen, with every open window and the search. It opens with the Windows key, in the top left corner or from the bar. On macOS, turn it on in **Shortcuts** > **What the Windows key opens**.
 
 ## Shortcuts
 
-While the dock is open, these shortcuts open its windows instead of the ones of Windows. Each one can be turned off in **Personalizar tema** > **Atalhos**.
+While the dock is open, these shortcuts open its windows instead of the ones of Windows. Each one can be turned off in **Customize theme** > **Shortcuts**.
 
 | Shortcut | Opens |
 |---|---|
@@ -40,11 +44,11 @@ When a program running as administrator is in front, Windows does not let the do
 
 ## App with several windows
 
-Clicking the icon of an app with two or more windows shows all of them, to choose or close. In **Personalizar tema** > **Dock** > **Clique em app com várias janelas**, it can go to the next one at each click instead.
+Clicking the icon of an app with two or more windows shows all of them, to choose or close. In **Customize theme** > **Dock** > **Click on an app with several windows**, it can go to the next one at each click instead.
 
 ## Customize
 
-Right-click the dock and choose **Personalizar tema** or **Editar apps do dock**. Changes appear and are saved at once. **Desfazer** goes back one change at a time.
+Right-click the dock and choose **Customize theme** or **Edit the apps of the dock**. Changes appear and are saved at once. **Undo** goes back one change at a time.
 
 The same can be done in the files. They are in `config\`, or in `%APPDATA%\Aura Dock` when that folder does not exist next to the app, and take effect when saved.
 
@@ -118,13 +122,13 @@ Buttons with **Windows ↗** open the original page, because Microsoft does not 
 
 - **Administrator**: renaming the computer or an account, users, remote desktop, restore point, DNS, fixed address and pausing updates show the request of Windows.
 - **Color filter and night light**: they belong to Aura Dock and end when it closes. If the screen becomes unreadable, close it.
-- **Pointer color**: before removing Aura Dock, change it back to **Branco**, because the pointers are in its folder.
+- **Pointer color**: before removing Aura Dock, change it back to **White**, because the pointers are in its folder.
 - **Cleaning**: only touches known cache folders, never follows links out of them and always asks first. Project folders such as `node_modules` appear only when the file that makes them again is next to them, and are deleted for good. Large and repeated files go to the trash.
 - **Undocumented parts**: choosing the sound device, the power mode, the scale of the screen and the accent color use parts of Windows that Microsoft does not document. They may stop working in a future version.
 
 ## About and help
 
-**Configurações** > **Aura Dock** shows the version. **Copiar informações** copies the versions of Aura Dock and Windows, the screen, the processor and the graphics card, without anything that identifies you, to paste when reporting a problem. **Pasta de configurações** opens the folder with the settings and `auradock.log`.
+**Settings** > **Aura Dock** shows the version. **Copy information** copies the versions of Aura Dock and Windows, the screen, the processor and the graphics card, without anything that identifies you, to paste when reporting a problem. **Settings folder** opens the folder with the settings and `auradock.log`.
 
 ## Known limits
 

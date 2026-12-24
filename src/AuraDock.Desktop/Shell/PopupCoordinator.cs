@@ -59,7 +59,7 @@ internal sealed class PopupCoordinator : IDisposable
         this.launcher = launcher;
         this.glass = glass;
         this.icons = icons;
-        focus.Completed += () => ToastWindow.Show("Foco concluído", "O tempo que você definiu terminou.", Theme);
+        focus.Completed += () => ToastWindow.Show(T("Focus finished"), T("The time you set is over."), Theme);
     }
 
     public event Action<SettingsPage>? SettingsRequested;
@@ -70,7 +70,7 @@ internal sealed class PopupCoordinator : IDisposable
     public void Close() => host.Close();
 
     public void ShowUpdate(AppRelease release, Action open) =>
-        ToastWindow.Show($"Aura Dock {release.Version} disponível", "Clique para ver e atualizar.", Theme, open);
+        ToastWindow.Show(T($"Aura Dock {release.Version} available"), T("Click to see it and update."), Theme, open);
 
     public void Focus() => host.Focus();
 

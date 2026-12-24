@@ -38,7 +38,7 @@ public sealed class AccentColor : IAccentColor
 
     public void Set(string color)
     {
-        var palette = AccentPalette.Create(color) ?? throw new InvalidOperationException("Use uma cor no formato #RRGGBB, como #3FA2F7.");
+        var palette = AccentPalette.Create(color) ?? throw new InvalidOperationException(T("Use a color in the format #RRGGBB, like #3FA2F7."));
         WriteAutomatic(false);
         using (var key = Registry.CurrentUser.CreateSubKey(ShellKey))
         {

@@ -40,9 +40,9 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, theme) { Owner = owner }.Show());
 
-    public void CreateFolder() => ChangeFolder(() => services.Files.CreateFolder(folder.CurrentPath, "Nova pasta"));
+    public void CreateFolder() => ChangeFolder(() => services.Files.CreateFolder(folder.CurrentPath, T("New folder")));
 
-    public void CreateTextFile() => ChangeFolder(() => services.Files.CreateTextFile(folder.CurrentPath, "Novo arquivo"));
+    public void CreateTextFile() => ChangeFolder(() => services.Files.CreateTextFile(folder.CurrentPath, T("New file")));
 
     public void CreateShortcut(FileItemViewModel item) => ChangeFolder(() => services.Files.CreateShortcut(item.Item.FullPath, folder.CurrentPath));
 
@@ -56,7 +56,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public async void CopyHash(FileItemViewModel item)
     {
-        folder.ShowProgress("Calculando SHA-256…");
+        folder.ShowProgress(T("Calculating SHA-256…"));
         await RunAsync(async () => Clipboard.SetText(await services.Tools.ComputeHashAsync(item.Item.FullPath)));
         folder.ShowProgress(null);
     }
@@ -100,15 +100,15 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void Rename(FileItemViewModel item)
     {
         if (!item.CanChange) return;
-        var dialog = new TextPromptWindow("Renomear", item.Name, theme, "Novo nome") { Owner = owner };
+        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
         if (dialog.ShowDialog() == true) Change(() => services.Files.Rename(item.Item.FullPath, dialog.Value + item.HiddenExtension));
     }
 
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
-        WithFiles(items, async paths => await ChangeAsync("Compactando…", () => services.Transfer.CompressAsync(paths, folder.CurrentPath)));
+        WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Transfer.CompressAsync(paths, folder.CurrentPath)));
 
     public async void Extract(FileItemViewModel item) =>
-        await ChangeAsync("Extraindo…", () => services.Transfer.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
+        await ChangeAsync(T("Extracting…"), () => services.Transfer.ExtractAsync(item.Item.FullPath, folder.CurrentPath));
 
     public void ShowInformation(string path, FileItemViewModel? item)
     {
@@ -175,7 +175,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     private void ShowError(Exception exception)
     {
         if (exception is Win32Exception { NativeErrorCode: CancelledByUser }) return;
-        MessageBox.Show(owner, exception.Message, "Arquivos");
+        MessageBox.Show(owner, exception.Message, T("Files"));
     }
 
     private static bool IsExpected(Exception exception) =>

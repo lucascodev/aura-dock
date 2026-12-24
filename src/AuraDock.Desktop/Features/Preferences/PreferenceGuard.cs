@@ -19,10 +19,10 @@ internal static class PreferenceGuard
         catch (Exception exception) when (IsExpected(exception))
         {
             if (exception is Win32Exception { NativeErrorCode: CancelledByUser }) return false;
-            Report?.Invoke($"Configurações: {exception}");
-            var message = $"O Windows não aceitou esta mudança.\n\n{exception.Message}";
-            if (Window.GetWindow(source) is { } owner) MessageBox.Show(owner, message, "Configurações");
-            else MessageBox.Show(message, "Configurações");
+            Report?.Invoke($"Settings: {exception}");
+            var message = T($"Windows did not accept this change.\n\n{exception.Message}");
+            if (Window.GetWindow(source) is { } owner) MessageBox.Show(owner, message, T("Settings"));
+            else MessageBox.Show(message, T("Settings"));
             return false;
         }
     }

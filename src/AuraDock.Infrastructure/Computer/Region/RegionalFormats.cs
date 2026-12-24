@@ -65,7 +65,7 @@ public sealed class RegionalFormats : IRegionalFormats
 
     public async Task SetTimeZoneAsync(string id)
     {
-        if (await SystemProgram.RunAsync(SystemProgram.GetPath("tzutil.exe"), "/s", id) != 0) throw new InvalidOperationException("O fuso horário não pôde ser alterado.");
+        if (await SystemProgram.RunAsync(SystemProgram.GetPath("tzutil.exe"), "/s", id) != 0) throw new InvalidOperationException(T("The time zone could not be changed."));
         TimeZoneInfo.ClearCachedData();
         Changed?.Invoke();
     }

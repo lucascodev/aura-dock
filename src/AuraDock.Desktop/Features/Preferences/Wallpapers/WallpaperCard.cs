@@ -45,7 +45,7 @@ internal sealed class WallpaperCard : StackPanel
 
     private static TextBlock CreateRemove(Action remove)
     {
-        var button = new TextBlock { Text = "\uE74D", FontFamily = GlyphText.Family, FontSize = 12, Opacity = 0.7, Margin = new Thickness(8, 1, 0, 0), ToolTip = "Tirar da galeria" };
+        var button = new TextBlock { Text = "\uE74D", FontFamily = GlyphText.Family, FontSize = 12, Opacity = 0.7, Margin = new Thickness(8, 1, 0, 0), ToolTip = T("Take out of the gallery") };
         DockPanel.SetDock(button, System.Windows.Controls.Dock.Right);
         button.MouseLeftButtonUp += (_, arguments) =>
         {

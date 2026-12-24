@@ -4,20 +4,20 @@ namespace AuraDock.Domain.DesktopArea.Grid;
 
 public static class DesktopStacks
 {
-    private const string OtherFiles = "Outros";
+    private static string OtherFiles => T("Others");
 
     private static readonly (string Name, string[] Extensions)[] Kinds =
     [
         ("Apps", [".lnk", ".url", ".exe", ".msi", ".appref-ms"]),
-        ("Imagens", [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".heic", ".tif", ".tiff", ".svg", ".ico", ".psd"]),
+        (T("Pictures"), [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".heic", ".tif", ".tiff", ".svg", ".ico", ".psd"]),
         ("PDFs", [".pdf"]),
-        ("Documentos", [".doc", ".docx", ".odt", ".rtf", ".txt", ".md"]),
-        ("Planilhas", [".xls", ".xlsx", ".ods", ".csv"]),
-        ("Apresentações", [".ppt", ".pptx", ".odp"]),
-        ("Vídeos", [".mp4", ".mkv", ".mov", ".avi", ".webm", ".wmv"]),
-        ("Músicas", [".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"]),
-        ("Compactados", [".zip", ".rar", ".7z", ".tar", ".gz", ".iso"]),
-        ("Código", [".cs", ".js", ".ts", ".tsx", ".jsx", ".json", ".html", ".css", ".py", ".ps1", ".sh", ".sql", ".xml", ".yml", ".yaml", ".lua"])
+        (T("Documents"), [".doc", ".docx", ".odt", ".rtf", ".txt", ".md"]),
+        (T("Spreadsheets"), [".xls", ".xlsx", ".ods", ".csv"]),
+        (T("Presentations"), [".ppt", ".pptx", ".odp"]),
+        (T("Videos"), [".mp4", ".mkv", ".mov", ".avi", ".webm", ".wmv"]),
+        (T("Music", "folder"), [".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"]),
+        (T("Archives"), [".zip", ".rar", ".7z", ".tar", ".gz", ".iso"]),
+        (T("Code"), [".cs", ".js", ".ts", ".tsx", ".jsx", ".json", ".html", ".css", ".py", ".ps1", ".sh", ".sql", ".xml", ".yml", ".yaml", ".lua"])
     ];
 
     public static IReadOnlyList<DesktopGroup> Create(IReadOnlyList<FileItem> items)

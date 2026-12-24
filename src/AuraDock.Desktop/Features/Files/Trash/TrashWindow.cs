@@ -6,7 +6,7 @@ namespace AuraDock.Desktop.Features.Files.Trash;
 
 internal sealed class TrashWindow : GlassWindow
 {
-    public TrashWindow(ITrash trash, ShellTheme theme) : base("Lixeira", theme, true)
+    public TrashWindow(ITrash trash, ShellTheme theme) : base(T("Trash"), theme, true)
     {
         Width = 820;
         Height = 520;

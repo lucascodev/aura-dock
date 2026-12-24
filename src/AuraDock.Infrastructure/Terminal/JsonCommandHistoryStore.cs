@@ -22,7 +22,7 @@ public sealed class JsonCommandHistoryStore(ConfigurationFolder folder) : IComma
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
-            folder.Log($"terminal-history.json ignorado: {exception.Message}");
+            folder.Log($"terminal-history.json ignored: {exception.Message}");
             return [];
         }
     }
@@ -44,7 +44,7 @@ public sealed class JsonCommandHistoryStore(ConfigurationFolder folder) : IComma
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
-                    folder.Log($"terminal-history.json não foi salvo: {exception.Message}");
+                    folder.Log($"terminal-history.json was not saved: {exception.Message}");
                 }
             }
         });

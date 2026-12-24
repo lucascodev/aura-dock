@@ -49,7 +49,7 @@ public sealed class SystemUpdates : ISystemUpdates
 
     private static dynamic CreateSearcher()
     {
-        var type = Type.GetTypeFromProgID("Microsoft.Update.Session") ?? throw new InvalidOperationException("O Windows Update não está disponível.");
+        var type = Type.GetTypeFromProgID("Microsoft.Update.Session") ?? throw new InvalidOperationException(T("Windows Update is not available."));
         dynamic session = Activator.CreateInstance(type)!;
         return session.CreateUpdateSearcher();
     }

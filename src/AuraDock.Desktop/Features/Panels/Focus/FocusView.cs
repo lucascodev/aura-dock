@@ -24,7 +24,7 @@ internal sealed class FocusView : DockPanel
     private void Render()
     {
         Children.Clear();
-        var toggle = PanelButton.Create(session.IsRunning ? "Parar" : "Foco", brushes, session.Toggle, session.IsRunning);
+        var toggle = PanelButton.Create(session.IsRunning ? T("Stop") : T("Focus"), brushes, session.Toggle, session.IsRunning);
         SetDock(toggle, System.Windows.Controls.Dock.Right);
         Children.Add(toggle);
 
@@ -34,7 +34,7 @@ internal sealed class FocusView : DockPanel
             return;
         }
         Children.Add(PanelButton.Create("−", brushes, () => session.Adjust(-1)));
-        Children.Add(CreateText($"{session.Minutes} minutos"));
+        Children.Add(CreateText(T($"{session.Minutes} minutes")));
         Children.Add(PanelButton.Create("+", brushes, () => session.Adjust(1)));
     }
 

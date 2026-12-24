@@ -8,7 +8,7 @@ internal sealed class NetworkPage(ConnectionServices services, PageContext page)
     private readonly AdapterRows adapters = new(services.Adapters, page.Theme, page.Owner);
     private readonly ConnectionRows connections = new(services, page.OpenWindows, page.Theme, page.Owner);
 
-    public PreferencePage Create() => new("Rede e Bluetooth", "\uE774", "#30B0C7", CreateRows);
+    public PreferencePage Create() => new(T("Network and Bluetooth"), "\uE774", "#30B0C7", CreateRows);
 
     private IReadOnlyList<PreferenceRow> CreateRows()
     {
@@ -21,21 +21,21 @@ internal sealed class NetworkPage(ConnectionServices services, PageContext page)
         {
             rows.AddRange(
             [
-                new HeadingRow("Conexão atual"),
-                new InformationRow("Adaptador", details.Adapter),
-                new InformationRow("Endereço IP", details.Address),
-                new InformationRow("Roteador", details.Gateway),
+                new HeadingRow(T("Current connection")),
+                new InformationRow(T("Adapter"), details.Adapter),
+                new InformationRow(T("IP address"), details.Address),
+                new InformationRow(T("Router"), details.Gateway),
                 new InformationRow("DNS", details.Dns),
-                new InformationRow("Endereço físico (MAC)", details.PhysicalAddress),
-                new InformationRow("Velocidade do link", $"{details.BitsPerSecond / 1_000_000:N0} Mb/s")
+                new InformationRow(T("Physical address (MAC)"), details.PhysicalAddress),
+                new InformationRow(T("Link speed"), $"{details.BitsPerSecond / 1_000_000:N0} Mb/s")
             ]);
         }
         rows.AddRange(adapters.Create());
         rows.AddRange(connections.Create());
         rows.AddRange(
         [
-            new HeadingRow("Mais opções"),
-            page.Link("Compartilhamento e descoberta de rede", "network-advancedsettings")
+            new HeadingRow(T("More options")),
+            page.Link(T("Network sharing and discovery"), "network-advancedsettings")
         ]);
         return rows;
     }

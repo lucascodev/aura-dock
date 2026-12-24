@@ -58,7 +58,7 @@ public sealed class PointerColor(ConfigurationFolder folder) : IPointerColor
     private string Create(string color)
     {
         var digits = color.Trim().TrimStart('#').ToUpperInvariant();
-        if (digits.Length != 6 || !int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value)) throw new InvalidOperationException("Use uma cor no formato #RRGGBB, como #3FA2F7.");
+        if (digits.Length != 6 || !int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value)) throw new InvalidOperationException(T("Use a color in the format #RRGGBB, like #3FA2F7."));
         var target = Path.Combine(folder.PointersFolder, digits);
         Directory.CreateDirectory(target);
         var originals = Environment.ExpandEnvironmentVariables(OriginalFolder);
@@ -70,6 +70,6 @@ public sealed class PointerColor(ConfigurationFolder folder) : IPointerColor
             File.WriteAllBytes(Path.Combine(target, file), content);
             painted++;
         }
-        return painted > 0 ? target : throw new InvalidOperationException("Os ponteiros do Windows não puderam ser lidos.");
+        return painted > 0 ? target : throw new InvalidOperationException(T("The Windows pointers could not be read."));
     }
 }

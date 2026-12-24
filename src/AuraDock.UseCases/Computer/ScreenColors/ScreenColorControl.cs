@@ -20,7 +20,7 @@ public sealed class ScreenColorControl(IScreenColorEffect effect, IScreenColorSe
             settings = change(settings);
             repository.Save(settings);
         }
-        if (!Update()) throw new InvalidOperationException("As cores da tela não puderam ser mudadas.");
+        if (!Update()) throw new InvalidOperationException(T("The colors of the screen could not be changed."));
     }
 
     // A refused change is only tried again when something else changes.

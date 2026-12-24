@@ -8,11 +8,11 @@ namespace AuraDock.Desktop.Features.Preferences.Typography;
 
 internal sealed class FontsView : DockPanel
 {
-    private const string DefaultSample = "O rato roeu a roupa do rei de Roma. 0123456789 {} => !=";
+    private static string DefaultSample => T("The quick brown fox jumps over the lazy dog. 0123456789 {} => !=");
 
     private readonly IReadOnlyList<string> names;
-    private readonly TextBox search = new TextBox { MinWidth = 180 }.WithPlaceholder("Buscar fonte");
-    private readonly TextBox sample = new TextBox { Text = DefaultSample, Margin = new Thickness(0, 0, 0, 10) }.WithPlaceholder("Digite um texto de exemplo");
+    private readonly TextBox search = new TextBox { MinWidth = 180 }.WithPlaceholder(T("Search font"));
+    private readonly TextBox sample = new TextBox { Text = DefaultSample, Margin = new Thickness(0, 0, 0, 10) }.WithPlaceholder(T("Type a sample text"));
     private readonly TextBlock status = new() { FontSize = 12, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 0) };
     private readonly ListBox list = new() { Background = Brushes.Transparent, BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
 
@@ -42,7 +42,7 @@ internal sealed class FontsView : DockPanel
     {
         var visible = names.Where(name => name.Contains(search.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
         list.ItemsSource = visible;
-        status.Text = visible.Count == 1 ? "1 fonte" : $"{visible.Count} fontes";
+        status.Text = visible.Count == 1 ? T("1 font") : T($"{visible.Count} fonts");
     }
 
     private DataTemplate CreateTemplate()

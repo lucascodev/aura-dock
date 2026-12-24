@@ -10,13 +10,13 @@ public static class OwnApps
     public static IReadOnlyList<InstalledApp> All { get; } =
     [
         Create(OwnApp.Terminal, "Terminal"),
-        Create(OwnApp.TaskManager, "Gerenciador de Tarefas"),
-        Create(OwnApp.Files, "Arquivos"),
-        Create(OwnApp.Settings, "Configurações"),
-        Create(OwnApp.DockSettings, "Ajustes do Aura Dock"),
-        Create(OwnApp.Wallpapers, "Papéis de parede"),
-        Create(OwnApp.Trash, "Lixeira"),
-        Create(OwnApp.About, "Sobre este PC")
+        Create(OwnApp.TaskManager, T("Task Manager")),
+        Create(OwnApp.Files, T("Files")),
+        Create(OwnApp.Settings, T("Settings")),
+        Create(OwnApp.DockSettings, T("Aura Dock Preferences")),
+        Create(OwnApp.Wallpapers, T("Wallpapers")),
+        Create(OwnApp.Trash, T("Trash")),
+        Create(OwnApp.About, T("About this PC"))
     ];
 
     public static OwnApp? Find(string target) =>

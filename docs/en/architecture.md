@@ -36,6 +36,7 @@ flowchart TD
 | `Theming`, `Icons`, `Shortcuts` | Theme, styles, treatment of icons and keyboard |
 | `Computer/*` | What can be adjusted in Windows: display, sound, network, power, accounts |
 | `AppUpdates` | New versions of Aura Dock itself |
+| `Languages` | Language of the interface: which ones exist, the choice and the dictionaries |
 | `Common` | What serves more than one context |
 
 `Infrastructure/Native` has the declarations of Windows functions, one file per library.
@@ -64,6 +65,7 @@ The page knows only the interface. `PreferencesModule`, in `Desktop/Composition`
 | To | Use |
 |---|---|
 | Read and write JSON in the settings folder | `JsonStore` |
+| Show a text in the language in use | `T("…")`, of `Translator` |
 | Read and write the registry | `UserRegistry`, `MachineRegistry` |
 | Tell Windows that something changed | `SettingsBroadcast` |
 | Run a program of Windows or ask for administrator | `SystemProgram`, `Elevation` |
@@ -79,5 +81,6 @@ The page knows only the interface. `PreferencesModule`, in `Desktop/Composition`
 
 ## What still needs work
 
+- `Translator` is a global access, like the current culture of .NET. See [ADR 0008](adr/0008-texts-in-english-with-dictionaries.md).
 - `TerminalPane`, `ShellController` and `FilesViewModel` do too much and should be divided.
 - `WindowPlatform` is a global access. It was accepted because windows are created in many places. See [ADR 0003](adr/0003-organized-by-context.md).

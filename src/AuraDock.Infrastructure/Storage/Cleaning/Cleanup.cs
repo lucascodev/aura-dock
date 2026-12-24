@@ -18,21 +18,21 @@ public sealed class Cleanup(ITrash trash, IReadOnlyList<CleanupTarget> targets, 
         var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         return
         [
-            new("temp", "Arquivos temporários", "Sobras sem uso há 7 dias. Pastas que parecem projetos ficam", Path.GetTempPath(), TimeSpan.FromDays(7), false),
-            new("crashes", "Relatórios de falhas", "Registros de apps que travaram", Path.Combine(local, "CrashDumps"), TimeSpan.Zero, true),
-            new("reports", "Relatórios de erros do Windows", "Já enviados ou descartados", Path.Combine(local, @"Microsoft\Windows\WER"), TimeSpan.Zero, true),
-            new("internet", "Cache de internet do Windows", "Usado por apps antigos", Path.Combine(local, @"Microsoft\Windows\INetCache"), TimeSpan.Zero, true),
-            new("shaders", "Cache de vídeo (DirectX)", "Jogos recriam na próxima abertura, que pode ser mais lenta", Path.Combine(local, "D3DSCache"), TimeSpan.Zero, false),
-            new("npm", "Cache do npm", "Os pacotes serão baixados de novo quando precisar", Path.Combine(local, "npm-cache"), TimeSpan.Zero, false),
-            new("nuget", "Cache do NuGet", "Só o cache de downloads. Os pacotes instalados ficam", Path.Combine(local, @"NuGet\v3-cache"), TimeSpan.Zero, false),
-            new("pip", "Cache do pip", "Os pacotes serão baixados de novo quando precisar", Path.Combine(local, @"pip\Cache"), TimeSpan.Zero, false),
-            new("yarn", "Cache do Yarn", "Os pacotes serão baixados de novo quando precisar", Path.Combine(local, @"Yarn\Cache"), TimeSpan.Zero, false),
-            new("chrome", "Cache do Chrome", "Senhas, histórico e logins ficam. Feche o navegador antes", Path.Combine(local, @"Google\Chrome\User Data\Default\Cache"), TimeSpan.Zero, false),
-            new("edge", "Cache do Edge", "Senhas, histórico e logins ficam. Feche o navegador antes", Path.Combine(local, @"Microsoft\Edge\User Data\Default\Cache"), TimeSpan.Zero, false),
-            new("code", "Cache do VS Code", "Configurações e extensões ficam. Feche o editor antes", Path.Combine(roaming, @"Code\Cache"), TimeSpan.Zero, false),
-            new("codepackages", "Instaladores de extensões do VS Code", "Já instaladas, ficam guardadas à toa", Path.Combine(roaming, @"Code\CachedExtensionVSIXs"), TimeSpan.Zero, false),
-            new("discord", "Cache do Discord", "Imagens e vídeos já vistos. Feche o app antes", Path.Combine(roaming, @"discord\Cache"), TimeSpan.Zero, false),
-            new("nvidia", "Cache de vídeo (NVIDIA)", "Jogos recriam na próxima abertura, que pode ser mais lenta", Path.Combine(local, @"NVIDIA\DXCache"), TimeSpan.Zero, false)
+            new("temp", T("Temporary files"), T("Leftovers not used for 7 days. Folders that look like projects are kept"), Path.GetTempPath(), TimeSpan.FromDays(7), false),
+            new("crashes", T("Crash reports"), T("Records of apps that stopped working"), Path.Combine(local, "CrashDumps"), TimeSpan.Zero, true),
+            new("reports", T("Windows error reports"), T("Already sent or discarded"), Path.Combine(local, @"Microsoft\Windows\WER"), TimeSpan.Zero, true),
+            new("internet", T("Windows internet cache"), T("Used by old apps"), Path.Combine(local, @"Microsoft\Windows\INetCache"), TimeSpan.Zero, true),
+            new("shaders", T("Video cache (DirectX)"), T("Games create it again when they open, which may be slower the first time"), Path.Combine(local, "D3DSCache"), TimeSpan.Zero, false),
+            new("npm", T("npm cache"), T("The packages will be downloaded again when needed"), Path.Combine(local, "npm-cache"), TimeSpan.Zero, false),
+            new("nuget", T("NuGet cache"), T("Only the download cache. The installed packages are kept"), Path.Combine(local, @"NuGet\v3-cache"), TimeSpan.Zero, false),
+            new("pip", T("pip cache"), T("The packages will be downloaded again when needed"), Path.Combine(local, @"pip\Cache"), TimeSpan.Zero, false),
+            new("yarn", T("Yarn cache"), T("The packages will be downloaded again when needed"), Path.Combine(local, @"Yarn\Cache"), TimeSpan.Zero, false),
+            new("chrome", T("Chrome cache"), T("Passwords, history and logins are kept. Close the browser first"), Path.Combine(local, @"Google\Chrome\User Data\Default\Cache"), TimeSpan.Zero, false),
+            new("edge", T("Edge cache"), T("Passwords, history and logins are kept. Close the browser first"), Path.Combine(local, @"Microsoft\Edge\User Data\Default\Cache"), TimeSpan.Zero, false),
+            new("code", T("VS Code cache"), T("Settings and extensions are kept. Close the editor first"), Path.Combine(roaming, @"Code\Cache"), TimeSpan.Zero, false),
+            new("codepackages", T("VS Code extension installers"), T("Already installed, kept for nothing"), Path.Combine(roaming, @"Code\CachedExtensionVSIXs"), TimeSpan.Zero, false),
+            new("discord", T("Discord cache"), T("Pictures and videos already seen. Close the app first"), Path.Combine(roaming, @"discord\Cache"), TimeSpan.Zero, false),
+            new("nvidia", T("Video cache (NVIDIA)"), T("Games create it again when they open, which may be slower the first time"), Path.Combine(local, @"NVIDIA\DXCache"), TimeSpan.Zero, false)
         ];
     }
 
@@ -44,7 +44,7 @@ public sealed class Cleanup(ITrash trash, IReadOnlyList<CleanupTarget> targets, 
             .ToList();
         var summary = trash.GetSummary();
         // Things in the bin may still be wanted, so emptying it is always a choice.
-        if (!summary.IsEmpty) items.Insert(0, new CleanupItem(TrashId, "Lixeira", "Apaga de vez o que está lá", summary.Bytes, false));
+        if (!summary.IsEmpty) items.Insert(0, new CleanupItem(TrashId, T("Trash"), T("Deletes for good what is there"), summary.Bytes, false));
         return (IReadOnlyList<CleanupItem>)items;
     });
 

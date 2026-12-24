@@ -28,10 +28,10 @@ internal sealed class TypoBar : Border
     {
         Correction = correction;
         content.Children.Clear();
-        content.Children.Add(new TextBlock { Text = "Você quis dizer", Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+        content.Children.Add(new TextBlock { Text = T("Did you mean"), Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
         var button = PillButton.Create(correction, accept, true);
         button.Margin = new Thickness(0);
-        button.ToolTip = "Ctrl + Espaço";
+        button.ToolTip = T("Ctrl + Space");
         button.Focusable = false;
         content.Children.Add(button);
         Visibility = Visibility.Visible;

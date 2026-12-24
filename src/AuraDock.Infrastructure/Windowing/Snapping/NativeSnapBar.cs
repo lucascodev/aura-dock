@@ -48,7 +48,7 @@ public sealed class NativeSnapBar(ConfigurationFolder folder) : INativeSnapBar
     // It is not saved in Windows, so it lasts at most until the user signs out.
     private void SetDocking(bool isOn)
     {
-        if (!User32.SystemParametersInfoW(SetDockMoving, 0, isOn ? 1 : 0, 0)) folder.Log("Encaixe do Windows: o sistema recusou a mudança");
+        if (!User32.SystemParametersInfoW(SetDockMoving, 0, isOn ? 1 : 0, 0)) folder.Log("Windows snapping: the system refused the change");
     }
 
     private static bool IsDockingWanted()
@@ -67,7 +67,7 @@ public sealed class NativeSnapBar(ConfigurationFolder folder) : INativeSnapBar
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            folder.Log($"Barra de encaixe do Windows: {exception.Message}");
+            folder.Log($"Windows snap bar: {exception.Message}");
         }
     }
 }

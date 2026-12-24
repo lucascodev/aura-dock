@@ -43,7 +43,7 @@ internal sealed class WindowPicker : Window
         this.thumbnails = thumbnails;
         this.previews = previews;
         brushes = new PopupBrushes(theme);
-        Title = "Janelas";
+        Title = T("Windows");
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;

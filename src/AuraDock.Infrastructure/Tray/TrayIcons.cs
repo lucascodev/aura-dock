@@ -67,13 +67,13 @@ public sealed class TrayIcons(Action<string> log) : ITrayIcons
         var definition = new WindowClass { Length = Marshal.SizeOf<WindowClass>(), Procedure = Marshal.GetFunctionPointerForDelegate(procedure), Instance = module, ClassName = NativeTrayWindow.ClassName };
         if (User32.RegisterClassExW(ref definition) == 0)
         {
-            log($"Bandeja, falha ao registrar a janela: {Marshal.GetLastPInvokeError()}");
+            log($"Tray, failed to register the window: {Marshal.GetLastPInvokeError()}");
             return;
         }
         window = User32.CreateWindowExW(TopmostStyle | ToolWindowStyle, NativeTrayWindow.ClassName, "", PopupStyle, 0, 0, 0, 0, 0, 0, module, 0);
         if (window == 0)
         {
-            log($"Bandeja, falha ao criar a janela: {Marshal.GetLastPInvokeError()}");
+            log($"Tray, failed to create the window: {Marshal.GetLastPInvokeError()}");
             return;
         }
 

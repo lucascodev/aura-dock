@@ -8,12 +8,12 @@ namespace AuraDock.Desktop.Features.Preferences.Games;
 internal sealed class GraphicsRows(IGraphicsOptions graphics, Window owner)
 {
     private static readonly (string Text, GraphicsChoice Choice)[] Choices =
-        [("O Windows decide", GraphicsChoice.Automatic), ("Economia", GraphicsChoice.PowerSaving), ("Desempenho", GraphicsChoice.Performance)];
+        [(T("Windows decides"), GraphicsChoice.Automatic), (T("Power saving"), GraphicsChoice.PowerSaving), (T("Performance"), GraphicsChoice.Performance)];
 
     public IReadOnlyList<PreferenceRow> Create() =>
     [
-        new HeadingRow("Placa de vídeo por app"),
-        new LiveRows("Placa de vídeo por app", ReadAsync)
+        new HeadingRow(T("Graphics card for each app")),
+        new LiveRows(T("Graphics card for each app"), ReadAsync)
     ];
 
     private async Task<IReadOnlyList<PreferenceRow>> ReadAsync(Action refresh)
@@ -23,13 +23,13 @@ internal sealed class GraphicsRows(IGraphicsOptions graphics, Window owner)
         foreach (var app in apps)
         {
             rows.Add(new ChoiceRow(app.Name, () => CreateChoices(app.Path), app.Path));
-            rows.Add(new ActionRow($"Tirar {app.Name} da lista", "Tirar", async () =>
+            rows.Add(new ActionRow(T($"Take {app.Name} off the list"), T("Take off"), async () =>
             {
                 await Task.Run(() => graphics.RemoveApp(app.Path));
                 refresh();
             }));
         }
-        rows.Add(new ActionRow("Adicionar app", "Escolher", () => AddAsync(refresh), "Só muda algo em PCs com mais de uma placa de vídeo. Vale depois de reabrir o app."));
+        rows.Add(new ActionRow(T("Add app"), T("Choose"), () => AddAsync(refresh), T("Only changes something on PCs with more than one graphics card. Takes effect after reopening the app.")));
         return rows;
     }
 
@@ -41,7 +41,7 @@ internal sealed class GraphicsRows(IGraphicsOptions graphics, Window owner)
 
     private async Task AddAsync(Action refresh)
     {
-        if (FilePicker.ChooseProgram(owner, "Escolher programa") is not { } program) return;
+        if (FilePicker.ChooseProgram(owner, T("Choose program")) is not { } program) return;
         await Task.Run(() => graphics.SetApp(program, GraphicsChoice.Performance));
         refresh();
     }

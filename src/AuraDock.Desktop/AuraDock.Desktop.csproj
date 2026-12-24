@@ -10,6 +10,9 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="AuraDock.Domain.Common.Languages.Translator" Static="true" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AuraDock.Infrastructure\AuraDock.Infrastructure.csproj" />
   </ItemGroup>
   <!-- The screens talk to the system only through the contracts of UseCases. -->

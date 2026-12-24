@@ -14,7 +14,7 @@ export const install = ({ t, linkIn }) => html`
     <ul>
       <li>${t('It needs Windows 11, 64-bit.')}</li>
       <li>${t('The installer is not signed yet, so Windows may warn you. Choose More info, then Run anyway.')}</li>
-      <li>${t('The interface is in Brazilian Portuguese for now. This page shows it in English.')}</li>
+      <li>${t('The interface is in English and in Brazilian Portuguese.')}</li>
       <li>${t('The dock and the bar appear on the main screen only.')}</li>
       <li>${linkIn(t('It is a first version. If something goes wrong, [tell us].'), links.issues)}</li>
     </ul>

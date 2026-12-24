@@ -107,10 +107,10 @@ public sealed class WindowsAccounts(AccountPhoto photo) : IAccounts
     private static void Check(string name)
     {
         if (AccountName.FindProblem(name) is { } problem) throw new InvalidOperationException(problem);
-        if (name.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Esta é a conta em uso.");
+        if (name.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException(T("This is the account in use."));
     }
 
-    private static Task RunAsAdministratorAsync(string arguments) => Elevation.RunAsync("net.exe", arguments, "O Windows não aceitou a mudança nesta conta.");
+    private static Task RunAsAdministratorAsync(string arguments) => Elevation.RunAsync("net.exe", arguments, T("Windows did not accept the change to this account."));
 
     private static async Task<bool> HasPinAsync()
     {

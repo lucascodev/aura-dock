@@ -32,7 +32,7 @@ public partial class TrashView : UserControl
         ItemsList.ItemsSource = items.Select(item => new TrashRow(item, item.IsFolder ? folderIcon : fileIcon)).ToList();
         EmptyMessage.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         var summary = trash.GetSummary();
-        Summary.Text = summary.IsEmpty ? "" : $"{(items.Count == 1 ? "1 item" : $"{items.Count} itens")}, {FileSizeFormatter.Format(summary.Bytes)}";
+        Summary.Text = summary.IsEmpty ? "" : $"{(items.Count == 1 ? T("1 item") : T($"{items.Count} items"))}, {FileSizeFormatter.Format(summary.Bytes)}";
         UpdateButtons();
     }
 
@@ -50,8 +50,8 @@ public partial class TrashView : UserControl
 
     private void EmptyTrash()
     {
-        const string question = "Apagar para sempre todos os itens da Lixeira? Não dá para desfazer.";
-        if (!Confirmation.Ask(Window.GetWindow(this), question, "Lixeira", true)) return;
+        var question = T("Delete every item in the Trash forever? This cannot be undone.");
+        if (!Confirmation.Ask(Window.GetWindow(this), question, T("Trash"), true)) return;
         trash.Empty();
         Render();
     }

@@ -56,7 +56,7 @@ internal sealed class LauncherView : DockPanel
 
     private void AddSearch()
     {
-        var search = new SearchBox(brushes);
+        var search = new SearchBox(brushes, T("Search apps"));
         Follow(search);
         Loaded += (_, _) => search.FocusInput();
         AddTop(search);
@@ -86,7 +86,7 @@ internal sealed class LauncherView : DockPanel
         content.Children.Clear();
         results.Clear();
         foreach (var group in library.GetGroups(filterBar.Filter, query, Columns)) AddGroup(group);
-        if (results.Count == 0) content.Children.Add(new TextBlock { Text = "Nenhum app aqui", Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) });
+        if (results.Count == 0) content.Children.Add(new TextBlock { Text = T("No apps here"), Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) });
         filterBar.Visibility = query.Trim().Length > 0 ? Visibility.Collapsed : Visibility.Visible;
         scroller.ScrollToTop();
         Select(query.Trim().Length > 0 && results.Count > 0 ? 0 : -1);
@@ -113,16 +113,16 @@ internal sealed class LauncherView : DockPanel
 
     private IEnumerable<MenuEntry> GetMenu(InstalledApp app)
     {
-        yield return new MenuEntry("Abrir", () => actions.Open(app));
+        yield return new MenuEntry(T("Open"), () => actions.Open(app));
         var isOwn = OwnApps.Find(app.Target) is not null;
-        if (!isOwn) yield return new MenuEntry("Abrir como administrador", () => actions.OpenAsAdministrator(app));
+        if (!isOwn) yield return new MenuEntry(T("Open as administrator"), () => actions.OpenAsAdministrator(app));
         yield return MenuEntry.Separator;
-        if (actions.CanPin(app)) yield return new MenuEntry("Adicionar ao dock", () => actions.PinToDock(app));
-        yield return new MenuEntry(library.IsFavorite(app) ? "Remover dos favoritos" : "Adicionar aos favoritos", () => Change(() => library.ToggleFavorite(app)));
-        yield return new MenuEntry(library.IsHidden(app) ? "Mostrar no menu inicial" : "Ocultar do menu inicial", () => Change(() => library.ToggleHidden(app)));
+        if (actions.CanPin(app)) yield return new MenuEntry(T("Add to dock"), () => actions.PinToDock(app));
+        yield return new MenuEntry(library.IsFavorite(app) ? T("Remove from favorites") : T("Add to favorites"), () => Change(() => library.ToggleFavorite(app)));
+        yield return new MenuEntry(library.IsHidden(app) ? T("Show in the start menu") : T("Hide from the start menu"), () => Change(() => library.ToggleHidden(app)));
         if (isOwn) yield break;
         yield return MenuEntry.Separator;
-        yield return new MenuEntry("Desinstalar…", actions.OpenUninstall);
+        yield return new MenuEntry(T("Uninstall…"), actions.OpenUninstall);
     }
 
     private void Change(Action change)

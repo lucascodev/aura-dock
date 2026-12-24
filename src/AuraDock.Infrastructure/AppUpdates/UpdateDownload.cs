@@ -12,7 +12,7 @@ public sealed class UpdateDownload(HttpClient client, string folder)
     // The file comes open, so that nothing can change it between the check and the use.
     public async Task<FileStream> GetAsync(ReleaseFile file)
     {
-        if (!file.IsTrusted) throw new UpdateFailedException("O arquivo da versão nova não veio do endereço esperado.");
+        if (!file.IsTrusted) throw new UpdateFailedException(T("The file of the new version did not come from the expected address."));
         using var limit = new CancellationTokenSource(Timeout);
         try
         {
@@ -22,7 +22,7 @@ public sealed class UpdateDownload(HttpClient client, string folder)
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
-            throw new UpdateFailedException("Não foi possível baixar a versão nova. Verifique a internet e tente de novo.", exception);
+            throw new UpdateFailedException(T("The new version could not be downloaded. Check the internet and try again."), exception);
         }
     }
 
@@ -64,6 +64,6 @@ public sealed class UpdateDownload(HttpClient client, string folder)
         }
         await stream.DisposeAsync().ConfigureAwait(false);
         File.Delete(path);
-        throw new UpdateFailedException("O arquivo baixado não confere com o publicado e foi apagado. Tente de novo.");
+        throw new UpdateFailedException(T("The downloaded file does not match the published one and was deleted. Try again."));
     }
 }

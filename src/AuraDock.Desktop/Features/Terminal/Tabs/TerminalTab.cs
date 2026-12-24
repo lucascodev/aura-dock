@@ -109,7 +109,7 @@ internal sealed class TerminalTab : Grid
             Background = Brushes.Transparent,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(6, 0, 0, 0),
-            ToolTip = "Fechar aba (Ctrl+Shift+W)",
+            ToolTip = T("Close tab (Ctrl+Shift+W)"),
             Child = new TextBlock { Text = "\uE711", FontFamily = GlyphText.Family, FontSize = 9, Opacity = 0.8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
         button.MouseEnter += (_, _) => button.SetResourceReference(Border.BackgroundProperty, "Fill");

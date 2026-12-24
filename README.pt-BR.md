@@ -14,6 +14,16 @@
 
 Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e configurações para o Windows 11, no estilo do macOS ou do Linux® (GNOME). Feito em C# e WPF, sem pacotes de terceiros.
 
+> A interface e os documentos estão em português do Brasil e em inglês. O Aura Dock abre no idioma do Windows, e você pode escolher o outro nas configurações.
+
+![Aura Dock abrindo o terminal, buscando apps, trocando o papel de parede e mudando do estilo macOS para o GNOME](assets/demo/aura-dock-pt-BR.gif)
+
+O mesmo passeio no estilo GNOME, também no Windows:
+
+![Aura Dock no estilo GNOME, abrindo o terminal, os apps, os ajustes rápidos e os papéis de parede](assets/demo/aura-dock-gnome-pt-BR.gif)
+
+*Gravado na [demonstração do navegador](https://lucascodev.github.io/aura-dock/pt-BR/), onde você pode testar antes de instalar.*
+
 ## O que tem
 
 - **Dock e barra superior** com menus dos apps, ícones da bandeja, ajustes rápidos, calendário e notificações
@@ -24,6 +34,16 @@ Dock, barra superior, menus, painéis, gerenciador de arquivos, terminal e confi
 - **Dois estilos**, macOS e GNOME, que podem ser misturados e trocados na hora
 
 Tudo volta ao normal quando ele fecha. Ele não troca nem altera arquivos do Windows.
+
+## Por que o Aura Dock
+
+Testei muitos plugins e temas para deixar o Windows do jeito que eu queria. Sempre havia algum problema, e pouco dava para ajustar. Então criei o meu.
+
+- **Um app no lugar de vários.** O dock, a barra superior, o gerenciador de arquivos, o terminal e as configurações têm o mesmo visual e o mesmo tema.
+- **Dois estilos.** Troque entre macOS e GNOME na hora, e cada um lembra os próprios ajustes.
+- **Reversível.** Ao fechar, a barra de tarefas, os ícones e os cabeçalhos do Windows voltam. Nenhum arquivo do sistema é alterado.
+- **Privado.** Sem telemetria. Ele só usa a internet para procurar uma versão nova, quando você pede ou liga o aviso diário.
+- **Leve.** Cerca de 0,3% de CPU e 270 MB de memória, medidos em um minuto de uso normal no meu desktop.
 
 ## Instalar
 
@@ -56,6 +76,18 @@ Para fechar essa versão por comando, rode `.\app\AuraDock.exe --quit`.
 | [Marca](docs/pt-BR/brand.md) | Quem vai usar o símbolo, o nome ou as cores |
 | [Avisos](NOTICE.pt-BR.md) | Marcas, inspiração e licenças |
 | [Mudanças](CHANGELOG.pt-BR.md) | O que há de novo em cada versão |
+
+## Próximos passos
+
+O que vem a seguir, sem datas. A ordem pode mudar conforme o que as pessoas pedirem.
+
+- [ ] Dock e barra superior em todas as telas
+- [ ] Instalador assinado
+- [ ] Instalar e atualizar pelo winget
+- [ ] Mais idiomas
+- [ ] Renomear vários arquivos de uma vez
+
+Faltou algo? [Mande uma ideia](https://github.com/lucascodev/aura-dock/issues/new/choose).
 
 ## Apoie o projeto
 
