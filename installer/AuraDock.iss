@@ -33,8 +33,8 @@ OutputDir={#OutputFolder}
 OutputBaseFilename=AuraDock-{#AppVersion}-win-x64-setup
 
 [Languages]
-Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "ptBR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"; LicenseFile: "terms.en.txt"
+Name: "ptBR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; LicenseFile: "terms.pt-BR.txt"
 
 [CustomMessages]
 en.StillOpen=Aura Dock is still open. Close it (right-click the dock, Fechar o dock) and try again.

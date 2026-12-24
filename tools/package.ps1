@@ -39,7 +39,8 @@ $wallpapers = Join-Path $folder 'wallpapers'
 New-Item $wallpapers -ItemType Directory -Force | Out-Null
 # Only the pictures of the project. The ones each person added stay in a folder inside this one.
 Get-ChildItem (Join-Path $root 'wallpapers') -File | Copy-Item -Destination $wallpapers
-Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'README.md'), (Join-Path $root 'README.pt-BR.md') $folder
+Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'NOTICE.md'), (Join-Path $root 'NOTICE.pt-BR.md'), (Join-Path $root 'README.md'), (Join-Path $root 'README.pt-BR.md') $folder
+if (-not $FrameworkDependent) { & (Join-Path $PSScriptRoot 'copy-licenses.ps1') -PackageFolder $folder }
 
 Compress-Archive -Path $folder -DestinationPath $archive
 Write-Hash $archive
