@@ -1,0 +1,286 @@
+.win.settings {
+  --l: 36%;
+  --t: 9%;
+  --w: min(820px,58%);
+  --h: min(600px,calc(100% - 170px));
+}
+
+.settings .place[aria-current] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.chip .g {
+  width: 15px;
+  height: 15px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 4px;
+}
+
+.account>span {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(var(--rgb)/.16);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.account b {
+  display: block;
+  line-height: 1.25;
+}
+
+.account small {
+  font-size: 12px!important;
+  opacity: .65;
+}
+
+.settings .field {
+  margin: 0 12px 10px;
+  flex: none;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 24px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--rgb)/.25) transparent;
+}
+
+.page>* {
+  max-width: 680px;
+}
+
+.page h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 14px 2px 8px;
+}
+
+.page h4:first-child {
+  margin-top: 0;
+}
+
+.card {
+  border-radius: 10px;
+  background: rgb(var(--rgb)/.055);
+  margin-bottom: 12px;
+}
+
+.row {
+  margin: 0 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgb(var(--rgb)/.12);
+}
+
+.row:last-child {
+  border: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.row small {
+  display: block;
+  font-size: 12px!important;
+  opacity: .65;
+  margin-top: 2px;
+}
+
+.row output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row .value {
+  opacity: .7;
+  text-align: right;
+}
+
+.row input[type=range] {
+  width: 100%;
+  display: block;
+  height: 22px;
+  margin: 4px 0 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.switchbox {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: rgb(var(--rgb)/.2);
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.switchbox::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left .14s;
+}
+
+.switchbox:checked {
+  background: var(--accent);
+}
+
+.switchbox:checked::after {
+  left: 21px;
+}
+
+.walls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+  gap: 12px;
+}
+
+.walls img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 200/84;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(var(--rgb)/.14);
+}
+
+.walls span {
+  display: block;
+  font-size: 12px;
+  text-align: left;
+  margin-top: 6px;
+  opacity: .8;
+}
+
+.walls [aria-pressed=true] img {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+[data-style=gnome] .settings {
+  background: #222226;
+}
+
+[data-style=gnome] .light .settings {
+  background: #fafafb;
+}
+
+[data-style=gnome] .settings .side {
+  background: #2e2e32;
+}
+
+[data-style=gnome] .light .settings .side {
+  background: #ebebed;
+}
+
+[data-style=gnome] .settings .where {
+  text-align: center;
+  margin-left: 60px;
+  margin-right: 60px;
+}
+
+[data-style=gnome] .chip {
+  background: none;
+  color: inherit;
+}
+
+[data-style=gnome] .chip .g {
+  width: 18px;
+  height: 18px;
+}
+
+[data-style=gnome] .settings .place[aria-current] {
+  background: rgb(var(--rgb)/.1);
+  color: inherit;
+}
+
+[data-style=gnome] .row {
+  margin: 0;
+  padding-inline: 16px;
+}
+
+[data-style=gnome] .card {
+  border-radius: 12px;
+  background: rgb(255 255 255/.08);
+}
+
+[data-style=gnome] .light .card {
+  background: #fff;
+}
+
+@container (max-width: 960px) {
+  .win.settings {
+    --l: 24%;
+    --w: 73%;
+  }
+}
+
+@container (max-width: 620px) {
+  .win.settings {
+    --l: 4%;
+    --t: 26px;
+    --w: 92%;
+  }
+
+  .account {
+    display: none!important;
+  }
+
+  .settings .toolbar {
+    height: 42px;
+  }
+
+  .settings .where {
+    margin: 0 4px;
+  }
+
+  .page {
+    padding: 0 12px 12px;
+  }
+
+  .walls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  [data-style=gnome] .settings .where {
+    margin: 0 4px;
+  }
+}

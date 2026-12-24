@@ -1,0 +1,145 @@
+.win.tasks {
+  --l: 24%;
+  --t: 10%;
+  --w: min(860px,68%);
+  --h: min(560px,calc(100% - 180px));
+}
+
+.graphs {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+  padding: 0 16px 10px;
+}
+
+.graph {
+  border-radius: 12px;
+  background: rgb(var(--rgb)/.1);
+  padding: 10px 13px 11px;
+  min-width: 0;
+}
+
+.graph>* {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.graph b {
+  font-size: 13px!important;
+  font-weight: 600;
+}
+
+.graph strong {
+  font-size: 17px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph small {
+  font-size: 12px!important;
+  opacity: .65;
+}
+
+.graph svg {
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+}
+
+.graph polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.graph polygon {
+  fill: var(--accent);
+  opacity: .22;
+}
+
+.cols,
+.task {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 74px 84px;
+  align-items: center;
+}
+
+.cols {
+  padding: 4px 28px;
+  opacity: .75;
+}
+
+.cols span+span {
+  text-align: right;
+}
+
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--rgb)/.25) transparent;
+}
+
+.task {
+  grid-template-columns: 32px minmax(0,1fr) 74px 84px;
+  width: 100%;
+  padding: 6px 12px 6px 8px;
+  border-radius: 9px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk .task .art {
+  width: 22px;
+  height: 22px;
+}
+
+.task .art~.only-gnome {
+  grid-column: 1;
+}
+
+.task span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task span+span {
+  text-align: right;
+}
+
+.task:hover {
+  background: rgb(var(--rgb)/.08);
+}
+
+.task[aria-pressed=true] {
+  background: var(--select);
+}
+
+@container (max-width: 960px) {
+  .win.tasks {
+    --l: 5%;
+    --w: 88%;
+  }
+}
+
+@container (max-width: 620px) {
+  .win.tasks {
+    --l: 3%;
+    --w: 94%;
+  }
+
+  .graphs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .graph[data-graph=gpu],
+  .graph[data-graph=net] {
+    display: none;
+  }
+}

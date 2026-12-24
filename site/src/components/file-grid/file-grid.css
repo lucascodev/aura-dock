@@ -1,0 +1,95 @@
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--rgb)/.25) transparent;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(108px,1fr));
+  grid-auto-rows: min-content;
+  align-items: start;
+  gap: 4px;
+  padding: 10px;
+}
+
+.it {
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 9px;
+  min-width: 0;
+  display: block;
+}
+
+.it i {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 4px;
+  max-width: 100%;
+}
+
+.it img {
+  max-width: 72px;
+  height: 48px;
+  width: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgb(0 0 0/.4);
+}
+
+.it b {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.it small {
+  display: block;
+  font-size: 11px!important;
+  opacity: .6;
+}
+
+.it:hover {
+  background: rgb(var(--rgb)/.08);
+}
+
+.it.picked {
+  background: var(--select);
+}
+
+.as-list .grid {
+  grid-template-columns: minmax(0,1fr);
+  gap: 0;
+}
+
+.as-list .it {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) 90px;
+  align-items: center;
+  text-align: left;
+  padding: 4px 8px;
+}
+
+.as-list .it i {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.as-list .it img {
+  width: 24px;
+  height: 18px;
+}
+
+.as-list .it small {
+  text-align: right;
+}
+
+@container (max-width: 620px) {
+  .grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}

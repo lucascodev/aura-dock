@@ -1,0 +1,198 @@
+.win.terminal {
+  --l: 34%;
+  --t: 24%;
+  --w: min(760px,58%);
+  --h: min(400px,calc(100% - 230px));
+}
+
+.terminal {
+  background: none;
+  color: #e6e6ec;
+  --rgb: 255 255 255;
+}
+
+.terminal .lights {
+  height: 44px;
+}
+
+.tabs {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: end;
+  padding: 0 14px 0 88px;
+  background: rgb(13 13 16/.94);
+}
+
+.tab {
+  position: relative;
+  height: 36px;
+  width: min(210px,38%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  opacity: .7;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tab b {
+  font-weight: 400;
+}
+
+.tab small {
+  font-size: 12px!important;
+  opacity: .6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab[aria-pressed=true] {
+  opacity: 1;
+  background: #15151b;
+  border-radius: 9px 9px 0 0;
+  overflow: visible;
+}
+
+.tab[aria-pressed=true]::before,
+.tab[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+}
+
+.tab[aria-pressed=true]::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0,transparent 7.5px,#15151b 8px);
+}
+
+.tab[aria-pressed=true]::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0,transparent 7.5px,#15151b 8px);
+}
+
+.shell {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font: 700 10px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;
+  flex: none;
+}
+
+.tabs .deco {
+  height: 36px;
+  gap: 14px;
+  padding-left: 16px;
+  opacity: .8;
+}
+
+.tabs .deco .g {
+  width: 16px;
+  height: 16px;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: rgb(21 21 27/.94);
+  padding: 10px 14px;
+  font: 14px/1.45 "Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+
+.screen p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.screen i {
+  font-style: normal;
+}
+
+.screen .g {
+  color: #5bd68a;
+  display: inline;
+}
+
+.screen .y {
+  color: #f5c55b;
+}
+
+.screen .r {
+  color: #ff6b6b;
+}
+
+.screen .b {
+  color: #6ca8ff;
+}
+
+.screen .ghost {
+  color: #6c6c7a;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 17px;
+  background: #e4572e;
+  vertical-align: -3px;
+}
+
+.status {
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  font-size: 12px;
+  background: linear-gradient(rgb(255 255 255/.05) 0 0),rgb(21 21 27/.94);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.status .g {
+  width: 14px;
+  height: 14px;
+  opacity: .7;
+}
+
+.status span {
+  opacity: .7;
+}
+
+.status span+span {
+  margin-left: 10px;
+}
+
+[data-style=gnome] .tabs {
+  padding: 0 110px 0 14px;
+}
+
+@container (max-width: 960px) {
+  .win.terminal {
+    --l: 12%;
+    --w: 80%;
+  }
+}
+
+@container (max-width: 620px) {
+  .win.terminal {
+    --l: 4%;
+    --w: 92%;
+  }
+
+  .tab small {
+    display: none;
+  }
+
+  .screen {
+    font-size: 12.5px;
+  }
+}

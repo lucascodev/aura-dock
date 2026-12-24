@@ -1,0 +1,136 @@
+.install {
+  background: var(--ground);
+  color: #fff;
+  padding: clamp(56px,7vw,104px) var(--edge);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
+  gap: 40px clamp(28px,5vw,80px);
+  align-items: start;
+  transition: background .3s;
+}
+
+.install h2+p {
+  margin: 22px 0;
+  max-width: 32em;
+}
+
+.install li {
+  font-size: 16.5px;
+  padding-left: 20px;
+  position: relative;
+  margin-top: 8px;
+}
+
+.install li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit);
+}
+
+.install .get {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 26px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #16161a;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.install .get:hover {
+  background: rgb(255 255 255/.88);
+}
+
+.source h3 {
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+
+.source p {
+  margin: 12px 0 20px;
+  max-width: 34em;
+}
+
+.shellbox {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #15151b;
+  box-shadow: 0 0 0 1px rgb(255 255 255/.18),0 30px 60px -20px rgb(0 0 0/.7);
+  margin-top: 8px;
+}
+
+.shelltop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  background: #0d0d10;
+  font-size: 15px;
+}
+
+.shelltop i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.shelltop i+i {
+  background: #febc2e;
+}
+
+.shelltop i+i+i {
+  background: #28c840;
+}
+
+.shelltop span {
+  margin-left: 12px;
+}
+
+.shelltop button {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: rgb(255 255 255/.14);
+  font-weight: 700;
+}
+
+.shelltop button:hover {
+  background: rgb(255 255 255/.24);
+}
+
+.shellbox pre span {
+  display: inline-block;
+}
+
+.shellbox pre {
+  padding: 20px 22px 26px;
+  font: 16px/1.75 "Cascadia Mono",Consolas,ui-monospace,monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .install {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .shellbox pre {
+    font-size: 14.5px;
+    padding: 18px;
+  }
+}

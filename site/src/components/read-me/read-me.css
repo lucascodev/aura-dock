@@ -1,0 +1,150 @@
+.win.readme {
+  --l: 5%;
+  --t: 9%;
+  --w: min(600px,46%);
+  --h: auto;
+  z-index: 10;
+}
+
+.win.readme {
+  background: #fff;
+  color: #1c1c20;
+  --rgb: 30 30 34;
+  backdrop-filter: none;
+}
+
+.win.readme .strip {
+  font-size: 14px;
+}
+
+.win.readme .strip b {
+  font-weight: 700;
+}
+
+.letter {
+  padding: clamp(6px,1.6vw,22px) clamp(24px,3.2vw,46px) clamp(26px,3vw,40px);
+  overflow: auto;
+  font-family: Cantarell,"Segoe UI",sans-serif;
+}
+
+.letter h1 {
+  font-size: clamp(42px,5.2vw,76px);
+  line-height: .98;
+  letter-spacing: -.035em;
+}
+
+.desk .letter p {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 22px 0 24px;
+  max-width: 29em;
+}
+
+.letter .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  font-size: 17px;
+}
+
+.letter .actions a {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+
+.go {
+  background: var(--ground);
+  color: #fff;
+  text-decoration: none;
+  padding: 0 22px;
+  border-radius: 10px;
+}
+
+.go:hover {
+  background: #1c1c20;
+}
+
+.try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #dcdce0;
+  font-size: 15px;
+  color: #4a4a52;
+}
+
+.switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e6e6ea;
+  color: #1c1c20;
+}
+
+.switch button {
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.switch button[aria-pressed=true] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0/.25);
+}
+
+[data-style=off] .readme .strip {
+  height: 36px;
+  place-items: center start;
+  padding-left: 16px;
+}
+
+[data-style=off] .win:not(.readme) {
+  display: none!important;
+}
+
+[data-style=off] .win.readme {
+  border-radius: 8px;
+}
+
+@container (max-width: 960px) {
+  .win.readme {
+    --l: 4%;
+    --t: 5%;
+    --w: min(560px,78%);
+  }
+}
+
+@container (max-width: 620px) {
+  .win.readme {
+    --l: 3%;
+    --t: 14px;
+    --w: 94%;
+  }
+
+  .desk .letter p {
+    font-size: 17px;
+    margin: 16px 0 18px;
+  }
+
+  .try {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  .switch {
+    width: 100%;
+  }
+
+  .switch button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+}
