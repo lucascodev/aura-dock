@@ -41,7 +41,7 @@ Everything goes back to normal when it closes. It does not replace or change fil
 2. Open it and choose the language of the installer. It does not ask for administrator, and .NET comes with it.
 3. If Windows shows a blue warning, choose **More info** > **Run anyway**. It appears because the program is not signed yet. [Releases](docs/en/releasing.md#signature) explains how to confirm that the file was built from this code.
 
-To close it, right-click the dock and choose **Fechar o dock**. How to update and remove it is in the [User guide](docs/en/user-guide.md#install-and-remove), and what is new in each version is in [Changes](CHANGELOG.md).
+To close it, right-click the dock and choose **Close the dock**. How to update and remove it is in the [User guide](docs/en/user-guide.md#install-and-remove), and what is new in each version is in [Changes](CHANGELOG.md).
 
 ## Build it yourself
 
