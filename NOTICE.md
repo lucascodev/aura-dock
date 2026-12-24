@@ -8,6 +8,8 @@ Aura Dock is an independent project. It is not made, sponsored or approved by Ap
 
 The macOS and GNOME styles are inspired by the way those systems organize the dock, the bar and the windows. The code, the drawings and the icons of Aura Dock were made for it. It does not include logos, icons, fonts, sounds, pictures or code of those systems.
 
+The wallpapers were made for Aura Dock and are under the same [MIT license](LICENSE).
+
 The icons of the apps you open come from the apps installed on your computer, and belong to whoever made them.
 
 ## Trademarks
