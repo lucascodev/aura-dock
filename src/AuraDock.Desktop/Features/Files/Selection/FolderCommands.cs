@@ -7,6 +7,7 @@ using AuraDock.Desktop.Features.Files.Browser;
 using AuraDock.Desktop.Features.Files.Previews;
 using AuraDock.Desktop.Features.Files.Renaming;
 using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Files.Changes;
 
@@ -108,6 +109,8 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void DeletePermanently(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await TransferAsync(() => services.Transfer.DeletePermanentlyAsync(paths)));
+
+    public void ToggleTag(IReadOnlyList<FileItemViewModel> items, TagColor tag) => WithFiles(items, paths => services.Tags.Toggle(paths, tag));
 
     public ChangeKind? LastChange => services.History.Last;
 

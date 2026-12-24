@@ -11,10 +11,11 @@ using AuraDock.Domain.Theming.Icons;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.DesktopArea;
 using AuraDock.UseCases.Files.Browsing;
+using AuraDock.UseCases.Files.Tags;
 
 namespace AuraDock.Desktop.Features.DesktopArea;
 
-internal sealed class DesktopViewModel(ReadDesktop readDesktop, IFileSystem files, IDesktopLayoutRepository layouts, IconLoader icons, FilesActions actions) : IFolderHost
+internal sealed class DesktopViewModel(ReadDesktop readDesktop, IFileSystem files, IDesktopLayoutRepository layouts, FileTags tags, IconLoader icons, FilesActions actions) : IFolderHost
 {
     private const double LabelLines = 2;
     private const double LineHeight = 1.4;
@@ -70,6 +71,11 @@ internal sealed class DesktopViewModel(ReadDesktop readDesktop, IFileSystem file
         hasLoaded = true;
         items = updated;
         Render();
+    }
+
+    public void UpdateTags()
+    {
+        foreach (var file in Entries.SelectMany(entry => entry.Files)) file.Tags = tags.Get(file.Item.FullPath);
     }
 
     public void ToggleStack(DesktopEntryViewModel stack)
@@ -128,7 +134,7 @@ internal sealed class DesktopViewModel(ReadDesktop readDesktop, IFileSystem file
 
     private FileItemViewModel CreateFile(FileItem item)
     {
-        var viewModel = new FileItemViewModel(item, Settings.IconSize) { Icon = item.IsFolder ? FolderIcon : null };
+        var viewModel = new FileItemViewModel(item, Settings.IconSize) { Icon = item.IsFolder ? FolderIcon : null, Tags = tags.Get(item.FullPath) };
         if (!item.IsFolder) icons.Load(item.FullPath, fileIconAppearance, artwork => viewModel.Icon = artwork.Image);
         return viewModel;
     }

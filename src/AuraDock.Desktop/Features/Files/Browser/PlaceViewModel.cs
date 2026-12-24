@@ -1,4 +1,7 @@
+using System.Windows.Media;
+using AuraDock.Desktop.Features.Files.Tags;
 using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files.Tags;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
@@ -7,6 +10,9 @@ internal sealed class PlaceViewModel(Place place)
     public Place Place { get; } = place;
     public string Name => Place.Name;
     public string Section => PlaceSections.GetTitle(Place.Kind);
+
+    // The other places have an icon, in the color of the folders.
+    public Brush? TagBrush => TagLocation.Find(Place.Path) is { } tag ? TagPalette.GetBrush(tag) : null;
 
     public string Glyph => Place.Kind switch
     {
@@ -24,6 +30,7 @@ internal sealed class PlaceViewModel(Place place)
         PlaceKind.Network => "\uE968",
         PlaceKind.NetworkDrive => "\uE8CE",
         PlaceKind.Linux => "\uE756",
+        PlaceKind.Tag => "",
         _ => "\uE8B7"
     };
 }

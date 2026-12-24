@@ -23,6 +23,13 @@ public sealed class LocationPathTests
     [Fact]
     public void ConvertsFoldersOfLinux() => Assert.Equal(("Ubuntu", "/home/me"), LocationPath.ToLinux(@"\\wsl.localhost\Ubuntu\home\me"));
 
+    [Theory]
+    [InlineData(@"C:\a", @"C:\", true)]
+    [InlineData(@"C:\A\b", @"C:\a", true)]
+    [InlineData(@"C:\a", @"C:\a\", true)]
+    [InlineData(@"C:\ab", @"C:\a", false)]
+    public void KnowsWhatIsInsideAFolder(string path, string folder, bool isInside) => Assert.Equal(isInside, LocationPath.IsInside(path, folder));
+
     [Fact]
     public void FilesGoIntoAShareButNotIntoAServer()
     {

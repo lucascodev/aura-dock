@@ -11,6 +11,7 @@ using AuraDock.Domain.Theming.Icons;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Text;
 using AuraDock.UseCases.Files.Browsing;
+using AuraDock.UseCases.Files.Tags;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
@@ -23,6 +24,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private readonly BrowseFolder browse;
     private readonly SearchFolder search;
     private readonly IconLoader icons;
+    private readonly FileTags tags;
     private readonly FolderHistory history;
     private readonly FilesTheme theme;
     private readonly AppearanceTheme fileIconAppearance = new() { IconStyle = IconStyle.Original };
@@ -43,11 +45,12 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private int renderVersion;
     private int folderVersion;
 
-    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, IconLoader icons, FilesTheme theme, double zoom, string? start)
+    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, FileTags tags, IconLoader icons, FilesTheme theme, double zoom, string? start)
     {
         this.files = files;
         this.browse = browse;
         this.search = search;
+        this.tags = tags;
         this.icons = icons;
         this.theme = theme;
         this.zoom = zoom;
@@ -58,6 +61,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         serverIcon = GlyphArtwork.Create("\uE977", theme.FolderColor);
         driveIcon = GlyphArtwork.Create("\uEDA2", theme.FolderColor);
         linuxIcon = GlyphArtwork.Create("\uE756", theme.FolderColor);
+        tags.Changed += OnTagsChanged;
         RefreshPlaces();
         Load();
     }
@@ -218,6 +222,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     // Nothing that is still being read or searched will be shown.
     public void Close()
     {
+        tags.Changed -= OnTagsChanged;
         CancelSearch();
         folderVersion++;
         renderVersion++;
@@ -255,6 +260,13 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
             return new FolderContent([], T("This folder could not be searched."));
         }
     }
+
+    private void OnTagsChanged() => dispatcher.BeginInvoke(() =>
+    {
+        foreach (var item in Items) item.Tags = tags.Get(item.Item.FullPath);
+        RefreshPlaces();
+        if (LocationPath.IsTag(CurrentPath)) Refresh();
+    });
 
     private void LeaveSearch()
     {
@@ -352,6 +364,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     {
         var viewModel = new FileItemViewModel(item, theme.IconSize, zoom)
         {
+            Tags = tags.Get(item.FullPath),
             Icon = item.Kind switch
             {
                 ItemKind.Folder => FolderIcon,

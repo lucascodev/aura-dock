@@ -50,6 +50,7 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="11" Height="11" Margin="2,0,-13,0" Fill="{Binding TagBrush}" />
                             <TextBlock Text="{Binding Glyph}"
                                        Width="26"
                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"

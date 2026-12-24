@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Media;
 using AuraDock.Domain.Files.Places;
+using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Files;
 using AuraDock.UseCases.Common.Formatting;
 
@@ -12,6 +13,7 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     private const double NormalRowIconSize = 24;
 
     private ImageSource? icon;
+    private IReadOnlyList<TagColor> tags = [];
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -38,6 +40,16 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Modified)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Size)));
+    }
+
+    public IReadOnlyList<TagColor> Tags
+    {
+        get => tags;
+        set
+        {
+            tags = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Tags)));
+        }
     }
 
     public ImageSource? Icon

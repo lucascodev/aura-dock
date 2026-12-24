@@ -42,7 +42,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             selectionMenu.AddFolderTools(entries, path);
             entries.Add(new MenuEntry(T("Open in Terminal as administrator"), () => commands.OpenTerminal(path, true)));
         }
-        entries.Add(new MenuEntry(T("Open in Windows Explorer"), () => commands.ShowInExplorer(path)));
+        if (!LocationPath.IsTag(path)) entries.Add(new MenuEntry(T("Open in Windows Explorer"), () => commands.ShowInExplorer(path)));
         return entries;
     }
 
@@ -66,7 +66,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
         entries.Add(new MenuEntry(T("Refresh"), viewModel.Load, "F5"));
-        entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
+        if (!LocationPath.IsTag(path)) entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (viewModel.AcceptsFiles)
         {
             entries.Add(MenuEntry.Separator);
@@ -84,7 +84,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             new(T("Open in new window"), () => commands.OpenWindow(path))
         };
         if (LocationPath.AcceptsFiles(path)) selectionMenu.AddFolderTools(entries, path);
-        entries.Add(MenuEntry.Separator);
+        if (kind != PlaceKind.Tag) entries.Add(MenuEntry.Separator);
         if (!LocationPath.IsVirtual(path))
         {
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
@@ -97,7 +97,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"));
             entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
-        entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
+        if (kind != PlaceKind.Tag) entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (LocationPath.AcceptsFiles(path)) entries.Add(new MenuEntry(T("Properties"), () => commands.ShowProperties(path)));
         return entries;
     }

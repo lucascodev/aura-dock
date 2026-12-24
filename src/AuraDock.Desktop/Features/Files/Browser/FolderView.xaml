@@ -1,7 +1,8 @@
 <UserControl x:Class="AuraDock.Desktop.Features.Files.Browser.FolderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages">
+             xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages"
+             xmlns:tags="clr-namespace:AuraDock.Desktop.Features.Files.Tags">
     <UserControl.Resources>
         <ItemsPanelTemplate x:Key="GridPanel">
             <WrapPanel />
@@ -20,6 +21,7 @@
                            TextAlignment="Center"
                            TextWrapping="Wrap"
                            TextTrimming="CharacterEllipsis" />
+                <tags:TagDots Tags="{Binding Tags}" HorizontalAlignment="Center" Margin="0,3,0,0" />
                 <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.65" TextAlignment="Center" TextWrapping="Wrap">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -39,6 +41,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition Width="90" />
                 </Grid.ColumnDefinitions>
@@ -46,8 +49,9 @@
                 <TextBlock Grid.Column="1" ToolTip="{Binding Item.FullPath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                     <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="   " /><Run Text="{Binding Detail, Mode=OneWay}" FontSize="12" />
                 </TextBlock>
-                <TextBlock Grid.Column="2" Text="{Binding Modified}" VerticalAlignment="Center" Opacity="0.7" />
-                <TextBlock Grid.Column="3" Text="{Binding Size}" VerticalAlignment="Center" TextAlignment="Right" Opacity="0.7" />
+                <tags:TagDots Grid.Column="2" Tags="{Binding Tags}" VerticalAlignment="Center" Margin="10,0,14,0" />
+                <TextBlock Grid.Column="3" Text="{Binding Modified}" VerticalAlignment="Center" Opacity="0.7" />
+                <TextBlock Grid.Column="4" Text="{Binding Size}" VerticalAlignment="Center" TextAlignment="Right" Opacity="0.7" />
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
