@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AuraDock.Domain/AuraDock.Domain.csproj" />
+    <Project Path="src/AuraDock.UseCases/AuraDock.UseCases.csproj" />
+    <Project Path="src/AuraDock.Infrastructure/AuraDock.Infrastructure.csproj" />
+    <Project Path="src/AuraDock.Desktop/AuraDock.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AuraDock.Testing/AuraDock.Testing.csproj" />
+    <Project Path="tests/AuraDock.Tests/AuraDock.Tests.csproj" />
+    <Project Path="tests/AuraDock.Infrastructure.Tests/AuraDock.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
