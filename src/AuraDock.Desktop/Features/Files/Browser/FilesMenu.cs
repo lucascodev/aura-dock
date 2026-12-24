@@ -18,7 +18,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, Action selectAll, Action invertSelection)
+    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
     {
         var path = viewModel.CurrentPath;
         List<MenuEntry> entries =
@@ -33,8 +33,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             new(T("Map network drive…"), commands.MapDrive),
             MenuEntry.Separator,
             new(T("Show hidden files"), () => viewModel.ShowsHidden = !viewModel.ShowsHidden, viewModel.ShowsHidden ? T("Active") : "Ctrl+H"),
-            new(T("Select all"), selectAll, "Ctrl+A"),
-            new(T("Invert selection"), invertSelection),
+            .. selecting,
             MenuEntry.Separator
         ];
         if (viewModel.AcceptsFiles)

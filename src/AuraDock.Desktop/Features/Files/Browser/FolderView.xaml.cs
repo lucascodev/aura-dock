@@ -63,7 +63,7 @@ public partial class FolderView : UserControl
     internal FilesMenu Menu { get; }
     internal IReadOnlyList<FileItemViewModel> Selection => ItemSelection.Get(ActiveList);
 
-    private ListBox ActiveList => shownLayout == FolderLayout.Columns && columns.List is { } list ? list : ItemsList;
+    private ItemsListBox ActiveList => shownLayout == FolderLayout.Columns && columns.List is { } list ? list : ItemsList;
 
     public void FocusItems()
     {
@@ -74,6 +74,22 @@ public partial class FolderView : UserControl
     public void SelectAll() => ActiveList.SelectAll();
 
     public void InvertSelection() => ItemSelection.Invert(ActiveList);
+
+    public void SelectByPattern()
+    {
+        var list = ActiveList;
+        if (Commands.AskPattern(list.Items.Cast<FileItemViewModel>().Select(item => item.Item.Name).ToList()) is not { } pattern) return;
+        ItemSelection.Set(list, item => pattern.Matches(item.Item.Name));
+        FocusItems();
+        if (Selection is [var first, ..]) list.ScrollIntoView(first);
+    }
+
+    internal IReadOnlyList<MenuEntry> CreateSelectionEntries() =>
+    [
+        new(T("Select all"), SelectAll, "Ctrl+A"),
+        new(T("Select by pattern…"), SelectByPattern, "Ctrl+S"),
+        new(T("Invert selection"), InvertSelection, "Ctrl+Shift+I")
+    ];
 
     public void SetLayout(FolderLayout layout)
     {
@@ -96,6 +112,7 @@ public partial class FolderView : UserControl
         ModifierKeys.None => RunKey(key),
         ModifierKeys.Control => RunControlKey(key),
         ModifierKeys.Alt => RunAltKey(key),
+        ModifierKeys.Control | ModifierKeys.Shift => RunControlShiftKey(key),
         _ => false
     };
 
@@ -115,11 +132,19 @@ public partial class FolderView : UserControl
     {
         switch (key)
         {
+            case Key.S: SelectByPattern(); return true;
             case Key.K: Commands.ConnectToServer(); return true;
             case Key.N: Commands.OpenWindow(ViewModel.CurrentPath); return true;
             case Key.H: ViewModel.ShowsHidden = !ViewModel.ShowsHidden; return true;
             default: return false;
         }
+    }
+
+    private bool RunControlShiftKey(Key key)
+    {
+        if (key != Key.I) return false;
+        InvertSelection();
+        return true;
     }
 
     private bool RunAltKey(Key key)

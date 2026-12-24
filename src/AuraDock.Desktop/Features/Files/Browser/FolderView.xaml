@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraDock.Desktop.Features.Files.Browser.FolderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:browser="clr-namespace:AuraDock.Desktop.Features.Files.Browser"
              xmlns:languages="clr-namespace:AuraDock.Desktop.Common.Languages"
              xmlns:previews="clr-namespace:AuraDock.Desktop.Features.Files.Previews"
              xmlns:tags="clr-namespace:AuraDock.Desktop.Features.Files.Tags">
@@ -120,7 +121,7 @@
             </Grid.RowDefinitions>
             <ContentControl x:Name="ColumnsArea" Grid.RowSpan="2" Focusable="False" Visibility="Collapsed" />
             <ContentControl x:Name="PreviewArea" Grid.Column="1" Focusable="False" Visibility="Collapsed" />
-            <ListBox x:Name="ItemsList"
+            <browser:ItemsListBox x:Name="ItemsList"
                      Grid.Row="1"
                      Grid.Column="1"
                      SelectionMode="Extended"
@@ -136,10 +137,10 @@
                      Padding="12"
                      VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.GroupStyle>
+                <browser:ItemsListBox.GroupStyle>
                     <GroupStyle HeaderTemplate="{StaticResource GroupTitle}" />
-                </ListBox.GroupStyle>
-            </ListBox>
+                </browser:ItemsListBox.GroupStyle>
+            </browser:ItemsListBox>
             <StackPanel Grid.Column="1" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Message}" Opacity="0.65" MaxWidth="460" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
                 <Button x:Name="SignInButton" Style="{StaticResource Pill}" Content="{languages:Text 'Sign in with another account'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="{Binding NeedsSignIn, Converter={StaticResource VisibleWhenTrue}}" />

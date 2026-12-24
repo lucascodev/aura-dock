@@ -16,7 +16,7 @@ internal sealed class FolderColumn : Border
     public FolderColumn(FolderList folder, DataTemplate item, Style container, GroupStyle groups)
     {
         Folder = folder;
-        Items = new ListBox
+        Items = new ItemsListBox
         {
             SelectionMode = SelectionMode.Extended,
             AllowDrop = true,
@@ -48,7 +48,7 @@ internal sealed class FolderColumn : Border
     public event Action? Lost;
 
     public FolderList Folder { get; }
-    public ListBox Items { get; }
+    public ItemsListBox Items { get; }
 
     // The folder of the next column stays selected in this one.
     public void ShowOpened(string? path)

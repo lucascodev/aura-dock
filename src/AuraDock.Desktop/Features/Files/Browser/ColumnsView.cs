@@ -41,7 +41,7 @@ internal sealed class ColumnsView : ScrollViewer
     public event Action<IReadOnlyList<FileItemViewModel>, MouseEventArgs>? MenuRequested;
 
     // The one that the person used last.
-    public ListBox? List => active?.Items;
+    public ItemsListBox? List => active?.Items;
 
     public void Show(IReadOnlyList<FolderList> folders)
     {

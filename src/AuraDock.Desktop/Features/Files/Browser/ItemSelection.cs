@@ -12,10 +12,12 @@ internal static class ItemSelection
         return list.Items.Cast<FileItemViewModel>().Where(selected.Contains).ToList();
     }
 
-    public static void Invert(ListBox list)
+    public static void Invert(ItemsListBox list)
     {
         var selected = Get(list).ToHashSet();
-        list.UnselectAll();
-        foreach (var item in list.Items.Cast<FileItemViewModel>().Where(item => !selected.Contains(item)).ToList()) list.SelectedItems.Add(item);
+        Set(list, item => !selected.Contains(item));
     }
+
+    public static void Set(ItemsListBox list, Func<FileItemViewModel, bool> isWanted) =>
+        list.SelectOnly(list.Items.Cast<FileItemViewModel>().Where(isWanted).ToList());
 }
