@@ -1,6 +1,6 @@
 # Aura Dock
 
-![Aura Dock. O Windows do seu jeito.](brand/png/banner-pt-BR.png)
+![Aura Dock. O Windows do seu jeito.](assets/brand/png/banner-pt-BR.png)
 
 [![Versão](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucascodev%2Faura-dock%2Fmain%2FDirectory.Build.props&query=%2F%2FVersion&style=flat-square&color=2563EB&label=vers%C3%A3o)](CHANGELOG.pt-BR.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/lucascodev/aura-dock/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/lucascodev/aura-dock/actions/workflows/ci.yml)

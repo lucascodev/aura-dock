@@ -33,7 +33,7 @@ Run them in the folder of the project. If PowerShell blocks scripts, put `powers
 | `docs` | Documents in `en` and `pt-BR` | Yes |
 | `tools` | Scripts | Yes |
 | `installer` | Script of the installer | Yes |
-| `brand` | Symbol, logo, icon and banners | Yes |
+| `assets/brand` | Symbol, logo, icon and banners | Yes |
 | `wallpapers` | Wallpapers of the project | Yes |
 | `app`, `dist` | What the scripts build | No |
 | `config` | Your settings, history and log | No, it is personal |

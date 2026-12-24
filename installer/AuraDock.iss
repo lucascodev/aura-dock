@@ -23,7 +23,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 ; The code below closes the dock through its own exit, which gives the Windows taskbar back.
 CloseApplications=no
-SetupIconFile=..\brand\aura-dock.ico
+SetupIconFile=..\assets\brand\aura-dock.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 WizardStyle=modern

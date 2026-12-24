@@ -33,7 +33,7 @@ Rode na pasta do projeto. Se o PowerShell bloquear scripts, ponha `powershell -E
 | `docs` | Documentos em `en` e `pt-BR` | Sim |
 | `tools` | Scripts | Sim |
 | `installer` | Script do instalador | Sim |
-| `brand` | Símbolo, logo, ícone e banners | Sim |
+| `assets/brand` | Símbolo, logo, ícone e banners | Sim |
 | `wallpapers` | Papéis de parede do projeto | Sim |
 | `app`, `dist` | O que os scripts compilam | Não |
 | `config` | Suas configurações, histórico e registro | Não, é pessoal |
