@@ -21,7 +21,8 @@ Rode na pasta do projeto. Se o PowerShell bloquear scripts, ponha `powershell -E
 | `.\tools\test.ps1 -Filter Snap` | Roda os testes com esse texto no nome |
 | `.\tools\check-docs.ps1` | Confere os links, e se todo documento existe nos dois idiomas |
 | `.\tools\check-windows.ps1` | Grava a ordem das janelas abertas em `config\janelas.txt`, para investigar uma janela no lugar errado |
-| `.\tools\package.ps1` | Cria o zip de uma versão em `dist\` |
+| `.\tools\package.ps1` | Cria o zip e o instalador de uma versão em `dist\`. O instalador precisa do [Inno Setup 6](https://jrsoftware.org/isdl.php), e `-SkipInstaller` deixa ele de fora |
+| `.\tools\test-installer.ps1` | Instala, atualiza e remove o Aura Dock de verdade. É para o CI |
 
 ## Pastas
 
@@ -31,6 +32,7 @@ Rode na pasta do projeto. Se o PowerShell bloquear scripts, ponha `powershell -E
 | `tests` | Testes e o executor deles | Sim |
 | `docs` | Documentos em `en` e `pt-BR` | Sim |
 | `tools` | Scripts | Sim |
+| `installer` | Script do instalador | Sim |
 | `brand` | Símbolo, logo, ícone e banners | Sim |
 | `wallpapers` | Papéis de parede do projeto | Sim |
 | `app`, `dist` | O que os scripts compilam | Não |

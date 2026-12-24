@@ -2,6 +2,12 @@
 
 [English](../en/user-guide.md)
 
+## Instalar e remover
+
+O instalador põe o Aura Dock em `%LOCALAPPDATA%\Programs\Aura Dock`, só para a sua conta e sem pedir administrador. Para atualizar, rode o instalador mais novo: ele fecha o dock sozinho e mantém suas configurações.
+
+Para remover, use **Configurações > Aplicativos > Aplicativos instalados** no Windows. Ele pergunta se você quer apagar também as configurações, e mantém se você disser que não. As imagens que você pôs em `wallpapers` ficam na pasta.
+
 ## Fechar
 
 Botão direito no dock > **Fechar o dock**. A barra do Windows volta sozinha. Se não voltar, rode `Stop-Process -Name explorer -Force`.

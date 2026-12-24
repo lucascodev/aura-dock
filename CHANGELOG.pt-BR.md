@@ -17,6 +17,7 @@ Primeira versão pública, prevista como 0.1.0.
 - Animação de minimizar, encaixe, ajuste de janelas vizinhas e a visão das janelas abertas.
 - Área de trabalho com widgets, papéis de parede, gerenciador de arquivos, lixeira, terminal e gerenciador de tarefas.
 - Configurações do computador, de tela e som a armazenamento e contas.
+- Instalador para uma conta só, sem administrador, que fecha o dock antes de atualizar ou remover.
 - Página Sobre, com a versão e um botão que copia o que ajuda a relatar um problema.
 
 ### Segurança

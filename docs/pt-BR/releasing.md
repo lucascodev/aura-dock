@@ -27,16 +27,36 @@ Enquanto a maior for 0, uma versão menor pode mudar configurações.
    git push origin v0.1.0
    ```
 
-6. O workflow `Release` testa, empacota e cria um **rascunho** no GitHub, com o zip e o SHA-256 dele.
-7. Baixe o zip em outro PC, abra, e publique o rascunho.
+6. O workflow `Release` testa, empacota e cria um **rascunho** no GitHub, com o instalador, o zip e o SHA-256 de cada um.
+7. Baixe o instalador em outro PC, instale, abra o dock e publique o rascunho. Depois disso, os arquivos não podem mudar.
+8. Envie a versão nova para o [winget](#winget).
+
+## winget
+
+O Windows instala a partir do [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), e cada versão é um pull request lá. Com a versão publicada:
+
+```powershell
+winget install Microsoft.WingetCreate
+wingetcreate new https://github.com/lucascodev/aura-dock/releases/download/v0.1.0/AuraDock-0.1.0-win-x64-setup.exe
+```
+
+Use `lucascodev.AuraDock` como identificador e aceite o envio no fim. Nas próximas versões:
+
+```powershell
+wingetcreate update lucascodev.AuraDock --version 0.2.0 --urls <endereço do instalador> --submit
+```
+
+Os arquivos passam por antivírus, e uma pessoa pode revisar. Nunca mude o `AppId` do `installer/AuraDock.iss`, porque é por ele que uma versão instalada é reconhecida.
 
 ## Assinatura
 
-O programa ainda não é assinado, então o SmartScreen avisa quem baixa. Até lá, qualquer pessoa pode confirmar que um zip foi compilado a partir deste código pelo GitHub:
+O programa ainda não é assinado, então o SmartScreen avisa quem baixa. Até lá, qualquer pessoa pode confirmar que um arquivo foi compilado a partir deste código pelo GitHub:
 
 ```powershell
-gh attestation verify AuraDock-0.1.0-win-x64.zip --repo lucascodev/aura-dock
+gh attestation verify AuraDock-0.1.0-win-x64-setup.exe --repo lucascodev/aura-dock
 ```
+
+A [SignPath Foundation](https://signpath.org) assina projetos de código aberto de graça, mas só os que já têm uma versão lançada. O pedido vem depois da primeira versão e precisa de uma página com a política de assinatura. O editor que o Windows mostra será a SignPath Foundation. O aviso do SmartScreen some conforme os arquivos assinados ganham reputação, não logo depois de assinar.
 
 ## Voltar atrás
 
