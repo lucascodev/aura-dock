@@ -4,7 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## [0.4.0] - 2026-12-24
+
+O gerenciador de arquivos ganha o que as pessoas conhecem dos do macOS, do GNOME e do KDE. Tudo funciona nos três estilos.
 
 ### Adicionado
 
