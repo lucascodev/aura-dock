@@ -237,6 +237,7 @@ public partial class FilesWindow : Window, IThemedWindow
         PlacesList.PreviewMouseDown += OnPlacePressed;
         PlacesList.PreviewMouseRightButtonDown += (_, arguments) => arguments.Handled = true;
         PlacesList.PreviewMouseRightButtonUp += OnPlaceRightClicked;
+        _ = new PlacesDrop(PlacesList, () => Folder.Commands);
         PreviewKeyDown += OnKeyDown;
         FolderArea.PreviewMouseWheel += OnWheel;
     }
