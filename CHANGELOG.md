@@ -4,6 +4,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+
+- When the style or the colors change, the windows of Aura Dock that are open follow at once: the files, the terminal, the settings, the Task Manager and the others. Before, they had to be closed and opened again.
+
 ## [0.4.1] - 2026-12-25
 
 ### Fixed
