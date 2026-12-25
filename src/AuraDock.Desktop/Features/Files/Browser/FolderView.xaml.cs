@@ -33,7 +33,7 @@ public partial class FolderView : UserControl
         shortcuts = new ItemShortcuts(commands);
         InitializeComponent();
         DataContext = viewModel;
-        groupStyle = ItemsList.GroupStyle[0];
+        groupStyle = (GroupStyle)FindResource("GroupTitles");
         PreviewArea.Content = preview = new LargePreview(tools);
         ColumnsArea.Content = columns = new ColumnsView(viewModel, commands, CreateColumn);
 
@@ -50,6 +50,7 @@ public partial class FolderView : UserControl
         columns.MenuRequested += ShowMenu;
         Body.SizeChanged += (_, _) => columns.MaxWidth = Math.Max(FolderColumn.ColumnWidth, Body.ActualWidth - SpaceAfterColumns);
         viewModel.PropertyChanged += (_, _) => UpdateLayoutOfFolder();
+        UpdateGroupTitles();
     }
 
     // The person closed this side of the window.
@@ -167,6 +168,7 @@ public partial class FolderView : UserControl
             shownLayout = layout;
             ApplyLayout();
         }
+        UpdateGroupTitles();
         if (layout == FolderLayout.Columns) columns.Show(ViewModel.Columns);
         // The gallery always shows one of the files.
         if (layout == FolderLayout.Gallery && ItemsList is { SelectedItem: null, Items.Count: > 0 }) ItemsList.SelectedIndex = 0;
@@ -198,10 +200,17 @@ public partial class FolderView : UserControl
         };
         ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
         ScrollViewer.SetVerticalScrollBarVisibility(ItemsList, isGallery ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
-        // Without a style for them, the list does not show the titles of the groups, which have no place in one line.
-        ItemsList.GroupStyle.Clear();
-        if (!isGallery) ItemsList.GroupStyle.Add(groupStyle);
         if (!isColumns) columns.Clear();
+    }
+
+    // With a style for the groups, WPF stacks the items in one column even when there are no groups.
+    // The titles also have no place in the single line of the gallery.
+    private void UpdateGroupTitles()
+    {
+        var showsTitles = ViewModel.Grouping != FileGrouping.None && shownLayout != FolderLayout.Gallery;
+        if (showsTitles == ItemsList.GroupStyle.Count > 0) return;
+        if (showsTitles) ItemsList.GroupStyle.Add(groupStyle);
+        else ItemsList.GroupStyle.Clear();
     }
 
     private FolderColumn CreateColumn(FolderList folder) => new(folder, (DataTemplate)FindResource("ColumnItem"), (Style)FindResource("RowContainer"), groupStyle);
