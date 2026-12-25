@@ -66,6 +66,13 @@ internal sealed class FilesPanels
         if (informationSlot.IsOpen) information.Show(Folder.Selection, Folder.ViewModel);
     }
 
+    // The icons have the color of the theme.
+    public void RedrawInformation()
+    {
+        information.Clear();
+        UpdateInformation();
+    }
+
     public void Close()
     {
         Save();

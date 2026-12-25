@@ -12,6 +12,7 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
 {
     private const double NormalRowIconSize = 24;
 
+    private double normalSize = normalIconSize;
     private ImageSource? icon;
     private IReadOnlyList<TagColor> tags = [];
 
@@ -31,9 +32,16 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     public double RowIconSize { get; private set; } = FolderZoom.GetIconSize(NormalRowIconSize, zoom);
     public double CellWidth => IconSize + 44;
 
+    // The size in the theme, before the zoom.
+    public void SetIconSize(double normal, double zoomValue)
+    {
+        normalSize = normal;
+        SetZoom(zoomValue);
+    }
+
     public void SetZoom(double value)
     {
-        IconSize = FolderZoom.GetIconSize(normalIconSize, value);
+        IconSize = FolderZoom.GetIconSize(normalSize, value);
         RowIconSize = FolderZoom.GetIconSize(NormalRowIconSize, value);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }

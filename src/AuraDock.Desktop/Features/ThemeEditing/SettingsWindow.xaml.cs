@@ -20,6 +20,8 @@ public partial class SettingsWindow : Window
     private readonly DockItemsEditor dockItems;
     private readonly DockIconFactory icons;
     private readonly IconLoader loader;
+    private readonly SidebarButtons buttons;
+    private ShellTheme shown;
 
     internal SettingsWindow(ThemeEditor theme, DockItemsEditor dockItems, DockIconFactory icons, IconLoader loader)
     {
@@ -28,7 +30,9 @@ public partial class SettingsWindow : Window
         this.icons = icons;
         this.loader = loader;
         InitializeComponent();
-        ApplyPalette();
+        buttons = new SidebarButtons(this, SidebarHandle, Toolbar);
+        shown = theme.Theme;
+        ApplyLook();
         SectionsList.ItemsSource = SettingsCatalog.Sections.Append(AppsSection).ToList();
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Theme.Files.Mode == ColorMode.Dark);
@@ -43,7 +47,6 @@ public partial class SettingsWindow : Window
         theme.Changed += OnThemeChanged;
         theme.Replaced += ShowSection;
         dockItems.Changed += UpdateButtons;
-        WindowControls.MoveFromSidebar(this, theme.Theme, SidebarHandle, Toolbar);
         Closed += (_, _) => theme.Flush();
     }
 
@@ -79,7 +82,11 @@ public partial class SettingsWindow : Window
 
     private void OnThemeChanged()
     {
-        ApplyPalette();
+        if (!WindowLook.IsSame(shown, theme.Theme))
+        {
+            shown = theme.Theme;
+            ApplyLook();
+        }
         UpdateButtons();
     }
 
@@ -89,10 +96,10 @@ public partial class SettingsWindow : Window
         ResetButton.Visibility = IsShowingApps ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void ApplyPalette()
+    private void ApplyLook()
     {
-        WindowPalette.Apply(Resources, theme.Theme);
-        FontFamily = new FontFamily(theme.Theme.Appearance.FontFamily);
+        WindowLook.Apply(this, shown);
+        buttons.Apply(shown);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs arguments)
