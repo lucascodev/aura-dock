@@ -1,3 +1,4 @@
+using System.Globalization;
 using AuraDock.UseCases.Files.Browsing;
 using AuraDock.UseCases.Files.Renaming;
 using AuraDock.UseCases.Files.Transfer;
@@ -11,6 +12,9 @@ public sealed class ChangeFiles(IFileSystem files, IFileTransfer transfer, ITras
     public void CreateFolder(string parent, string name) => AddNew(files.CreateFolder(parent, name));
 
     public void CreateTextFile(string parent, string name) => AddNew(files.CreateTextFile(parent, name));
+
+    public void CreateImage(string parent, byte[] png, DateTime now) =>
+        AddNew(files.CreateImage(parent, T($"Image {now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture)}"), png));
 
     public void CreateFromTemplate(string template, string parent) => AddNew(files.CreateFromTemplate(template, parent));
 

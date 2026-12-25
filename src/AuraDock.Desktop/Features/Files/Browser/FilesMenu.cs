@@ -56,7 +56,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"));
             entries.Add(new MenuEntry(T("New text file"), commands.CreateTextFile));
             entries.Add(TemplateMenu.CreateEntry(showTemplates));
-            if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
+            PasteEntry.Add(entries, commands);
             UndoEntry.Add(entries, commands);
             entries.Add(MenuEntry.Separator);
             entries.Add(selectionMenu.CreateFavoriteEntry(path));

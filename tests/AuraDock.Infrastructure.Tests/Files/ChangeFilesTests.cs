@@ -112,6 +112,21 @@ public sealed class ChangeFilesTests : IDisposable
     }
 
     [Fact]
+    public async Task APastedImageNeverReplacesAnotherAndCanBeUndone()
+    {
+        var now = new DateTime(2026, 12, 25, 9, 5, 3);
+
+        changes.CreateImage(GetPath("to"), [1], now);
+        changes.CreateImage(GetPath("to"), [2], now);
+        Assert.Equal(1, Assert.Single(File.ReadAllBytes(GetPath("to/Image 2026-12-25 09.05.03.png"))));
+        Assert.Equal(2, Assert.Single(File.ReadAllBytes(GetPath("to/Image 2026-12-25 09.05.03 2.png"))));
+
+        await history.UndoAsync();
+
+        Assert.Equal(GetPath("to/Image 2026-12-25 09.05.03.png"), Assert.Single(Directory.GetFiles(GetPath("to"))));
+    }
+
+    [Fact]
     public async Task ItemsGoToANewFolderAndUndoingLeavesNoTrace()
     {
         if (!OperatingSystem.IsWindows()) return;

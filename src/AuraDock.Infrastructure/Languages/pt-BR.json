@@ -1474,5 +1474,7 @@
   "New folder with selection…": "Nova pasta com a seleção…",
   "Undo new folder with selection": "Desfazer nova pasta com a seleção",
   "{0} free": "{0} livres",
-  "Reopen the closed tab": "Reabrir a aba fechada"
+  "Reopen the closed tab": "Reabrir a aba fechada",
+  "Image {0}": "Imagem {0}",
+  "Paste the image as a file": "Colar a imagem como arquivo"
 }
