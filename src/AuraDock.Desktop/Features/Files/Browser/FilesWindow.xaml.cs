@@ -28,6 +28,7 @@ public partial class FilesWindow : Window, IThemedWindow
     private readonly FilesZoom zoom;
     private readonly FilesPanels panels;
     private readonly SidebarButtons buttons;
+    private readonly FolderFooter footer;
     private ShellTheme theme;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
@@ -48,9 +49,11 @@ public partial class FilesWindow : Window, IThemedWindow
         tabs = new TabGroup<FilesTab>(strip);
         tabs.Selected += ShowTab;
         panels = CreatePanels(createTerminal);
+        footer = new FolderFooter(SelectionText, SpaceText, services.DiskSpace);
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
-        Activated += (_, _) => Panes.RefreshIfFast();
+        Activated += (_, _) => RefreshIfFast();
+        services.History.Changed += OnFilesChanged;
         Closing += OnClosing;
         RegionalDisplay.Changed += UpdateFormats;
         Closed += OnClosed;
@@ -95,7 +98,7 @@ public partial class FilesWindow : Window, IThemedWindow
         panes.SelectionChanged += () =>
         {
             if (tab != tabs.Current) return;
-            UpdateSelectionText();
+            footer.ShowSelection(Folder.Selection);
             panels.UpdateInformation();
         };
         FolderArea.Children.Add(panes);
@@ -167,17 +170,19 @@ public partial class FilesWindow : Window, IThemedWindow
         }
         UpdatePlaces();
         Title = ViewModel.Title;
-        UpdateSelectionText();
+        footer.ShowSelection(Folder.Selection);
+        footer.ShowSpace(ViewModel.CurrentPath);
         panels.Update();
     }
 
-    // The size of a folder is not known without reading all of it, which the information does when the person asks.
-    private void UpdateSelectionText()
+    private void RefreshIfFast()
     {
-        var items = Folder.Selection.Select(item => item.Item).ToList();
-        var count = items.Count == 1 ? T("1 selected") : T($"{items.Count} selected");
-        SelectionText.Text = items.Count == 0 ? "" : items.Any(item => item.IsFolder) ? count : $"{count}, {FileSizeFormatter.Format(items.Sum(item => item.Size))}";
+        Panes.RefreshIfFast();
+        footer.ShowSpace(ViewModel.CurrentPath);
     }
+
+    // Copying to a subfolder takes space without changing what this folder shows.
+    private void OnFilesChanged() => Dispatcher.BeginInvoke(() => footer.ShowSpace(ViewModel.CurrentPath));
 
     private Button CreateAddButton()
     {
@@ -204,6 +209,8 @@ public partial class FilesWindow : Window, IThemedWindow
     private void OnClosed(object? sender, EventArgs arguments)
     {
         RegionalDisplay.Changed -= UpdateFormats;
+        services.History.Changed -= OnFilesChanged;
+        footer.Close();
         zoom.SaveNow();
         panels.Close();
         foreach (var tab in tabs.Tabs) tab.Close();
