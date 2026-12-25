@@ -4,7 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.5.0] - 2026-12-25
+
+O gerenciador de arquivos mostra quanto cada coisa ocupa e poupa passos no que se faz todo dia. Tudo funciona nos três estilos.
 
 ### Adicionado
 
