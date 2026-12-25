@@ -47,6 +47,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         return entries;
     }
 
+    public IReadOnlyList<MenuEntry> CreateSizeEntries()
+    {
+        if (viewModel.IsMeasuringFolders) return [new MenuEntry(T("Stop calculating the folders"), viewModel.StopMeasuringFolders)];
+        return viewModel.HasFolders ? [new MenuEntry(T("Calculate the size of the folders"), viewModel.MeasureFolders)] : [];
+    }
+
     private List<MenuEntry> CreateForFolder(Action showTemplates)
     {
         var path = viewModel.CurrentPath;
@@ -67,11 +73,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"));
             entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
-        entries.Add(new MenuEntry(T("Refresh"), viewModel.Load, "F5"));
+        entries.Add(new MenuEntry(T("Refresh"), viewModel.Reload, "F5"));
         if (!LocationPath.IsTag(path)) entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (viewModel.AcceptsFiles)
         {
             entries.Add(MenuEntry.Separator);
+            entries.AddRange(CreateSizeEntries());
             entries.Add(new MenuEntry(T("Folder information"), () => commands.ShowInformation(path, null)));
         }
         return entries;

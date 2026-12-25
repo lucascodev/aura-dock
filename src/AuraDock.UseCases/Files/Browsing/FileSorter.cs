@@ -7,13 +7,13 @@ public static class FileSorter
 {
     private static readonly StringComparer NameOrder = StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
 
-    public static IReadOnlyList<FileItem> Sort(IEnumerable<FileItem> items, FileSort sort, bool isReversed = false)
+    public static IReadOnlyList<FileItem> Sort(IEnumerable<FileItem> items, FileSort sort, bool isReversed = false, Func<FileItem, long?>? getFolderSize = null)
     {
         var byName = items.OrderBy(item => item.Name, NameOrder);
         IEnumerable<FileItem> sorted = sort switch
         {
             FileSort.Modified => byName.OrderByDescending(item => item.ModifiedAt),
-            FileSort.Size => byName.OrderByDescending(item => item.Size),
+            FileSort.Size => byName.OrderByDescending(item => getFolderSize?.Invoke(item) ?? item.Size),
             FileSort.Type => byName.OrderBy(item => item.IsFolder ? "" : Path.GetExtension(item.Name), StringComparer.OrdinalIgnoreCase),
             _ => byName
         };

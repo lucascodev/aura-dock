@@ -1476,5 +1476,8 @@
   "{0} free": "{0} livres",
   "Reopen the closed tab": "Reabrir a aba fechada",
   "Image {0}": "Imagem {0}",
-  "Paste the image as a file": "Colar a imagem como arquivo"
+  "Paste the image as a file": "Colar a imagem como arquivo",
+  "Calculate the size of the folders": "Calcular o tamanho das pastas",
+  "Stop calculating the folders": "Parar de calcular as pastas",
+  "Calculating the folders… {0} of {1}": "Calculando as pastas… {0} de {1}"
 }

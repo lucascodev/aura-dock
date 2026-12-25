@@ -133,7 +133,7 @@ public partial class FolderView : UserControl
         switch (key)
         {
             case Key.Back: ViewModel.GoBack(); return true;
-            case Key.F5: ViewModel.Load(); return true;
+            case Key.F5: ViewModel.Reload(); return true;
             case Key.Right when shownLayout == FolderLayout.Columns: columns.GoRight(); return true;
             case Key.Left when shownLayout == FolderLayout.Columns: columns.GoLeft(); return true;
             default: return false;

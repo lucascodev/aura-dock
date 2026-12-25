@@ -35,16 +35,7 @@ public sealed class MeasureSelection(IFileTools tools)
     private async Task<FolderSize?> TryMeasureAsync(FileItem item, CancellationToken cancellation)
     {
         if (!item.IsFolder) return new FolderSize(item.Size, 1, 0);
-        try
-        {
-            var content = await tools.MeasureAsync(item.FullPath, cancellation);
-            return content with { Folders = content.Folders + 1 };
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // One folder that is gone or closed to the person does not hide the size of the others.
-            return null;
-        }
+        return await tools.TryMeasureAsync(item, cancellation) is { } content ? content with { Folders = content.Folders + 1 } : null;
     }
 
     // A search can show a folder and what is inside it, which would count twice.

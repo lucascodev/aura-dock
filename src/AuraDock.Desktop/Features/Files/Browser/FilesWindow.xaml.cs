@@ -309,6 +309,7 @@ public partial class FilesWindow : Window, IThemedWindow
         var entries = options.Select(option => new MenuEntry(option.Text, () => Folder.ChooseOrder(option.Sort, ViewModel.IsReversed), ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
         entries.Add(new MenuEntry(T("Reverse order"), () => Folder.ChooseOrder(ViewModel.Sort, !ViewModel.IsReversed), ViewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.AddRange(Folder.Menu.CreateSizeEntries());
         entries.Add(MenuEntry.Separator);
         entries.AddRange(CreateGroupEntries());
         ShowMenuBelow(SortButton, entries);
