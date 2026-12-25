@@ -65,6 +65,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
 - [ ] Nos arquivos, copiar, mover, criar uma pasta e excluir, e desfazer cada um com `Ctrl+Z`
 - [ ] Abrir pastas em abas com `Ctrl+T` e o botão do meio, e arrastar um arquivo para outra aba
+- [ ] Abrir os arquivos em ícones, sem grupos, depois agrupar e tirar os grupos: os itens preenchem cada linha a partir da esquerda
 - [ ] Mudar a visualização com `Ctrl+1` a `Ctrl+4`, fechar a janela e abrir de novo: a visualização e os grupos são os mesmos
 - [ ] Nas colunas, andar pelas pastas com o mouse e com as setas, arrastar um arquivo de uma coluna para outra, e excluir a pasta que está aberta
 - [ ] Na galeria, rolar com a roda e selecionar uma imagem, um texto e um arquivo que está só no OneDrive

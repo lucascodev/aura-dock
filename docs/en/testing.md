@@ -65,6 +65,7 @@ Before a release, or after changing one of these:
 - [ ] Extract a zip, delete, and restore from the trash
 - [ ] In the files, copy, move, create a folder and delete, and undo each one with `Ctrl+Z`
 - [ ] Open folders in tabs with `Ctrl+T` and the middle button, and drag a file to another tab
+- [ ] Open the files in icons, without groups, then group and remove the groups: the items fill each line from the left
 - [ ] Change the view with `Ctrl+1` to `Ctrl+4`, close the window and open it again: the view and the groups are the same
 - [ ] In columns, go through folders with the mouse and with the arrows, drag a file from one column to another, and delete the folder that is open
 - [ ] In the gallery, turn the wheel and select an image, a text and a file that is only in OneDrive
