@@ -10,13 +10,17 @@ internal sealed class TabGroup<T>(TabStrip strip) where T : TabHeader
     public IReadOnlyList<T> Tabs => tabs;
     public T? Current { get; private set; }
 
-    public void Add(T tab)
+    public void Add(T tab) => Insert(tab, tabs.Count);
+
+    public void Insert(T tab, int index)
     {
-        tabs.Add(tab);
+        tabs.Insert(Math.Min(index, tabs.Count), tab);
         tab.Pressed += () => Select(tab);
         tab.Dragged += position => Move(tab, strip.GetIndexAt(position));
         Refresh();
     }
+
+    public int IndexOf(T tab) => tabs.IndexOf(tab);
 
     public void Select(T tab)
     {

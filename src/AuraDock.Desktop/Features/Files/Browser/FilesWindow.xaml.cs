@@ -25,6 +25,7 @@ public partial class FilesWindow : Window, IThemedWindow
     private readonly FilesActions actions;
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
+    private readonly ClosedTabs closedTabs = new();
     private readonly FilesZoom zoom;
     private readonly FilesPanels panels;
     private readonly SidebarButtons buttons;
@@ -86,7 +87,9 @@ public partial class FilesWindow : Window, IThemedWindow
         foreach (var folder in Folders) folder.SetFavorites(favorites);
     }
 
-    private FilesTab AddTab(string? path)
+    private FilesTab AddTab(string? path) => AddTab(path, tabs.Tabs.Count);
+
+    private FilesTab AddTab(string? path, int index)
     {
         var panes = new FolderPanes(CreateView, path) { Visibility = Visibility.Collapsed };
         var tab = new FilesTab(panes);
@@ -102,7 +105,7 @@ public partial class FilesWindow : Window, IThemedWindow
             panels.UpdateInformation();
         };
         FolderArea.Children.Add(panes);
-        tabs.Add(tab);
+        tabs.Insert(tab, index);
         UpdateTabBar();
         return tab;
     }
@@ -144,10 +147,26 @@ public partial class FilesWindow : Window, IThemedWindow
             Close();
             return;
         }
+        closedTabs.Add(tabs.IndexOf(tab), tab.Panes);
         tabs.Remove(tab);
         FolderArea.Children.Remove(tab.Panes);
         tab.Close();
         UpdateTabBar();
+    }
+
+    private void ReopenTab()
+    {
+        if (closedTabs.Take() is not { } closed) return;
+        var tab = AddTab(closed.Sides[0].Path, closed.Index);
+        tab.Panes.Restore(closed);
+        tabs.Select(tab);
+    }
+
+    private List<MenuEntry> CreateTabEntries()
+    {
+        var entries = new List<MenuEntry> { new(T("New tab"), AddTabInFront, "Ctrl+T") };
+        if (closedTabs.HasAny) entries.Add(new MenuEntry(T("Reopen the closed tab"), ReopenTab, "Ctrl+Shift+T"));
+        return entries;
     }
 
     // With one tab there is nothing to choose, and the window stays as it always was.
@@ -307,7 +326,7 @@ public partial class FilesWindow : Window, IThemedWindow
         services.FolderView.Save(services.FolderView.Load() with { Grouping = grouping });
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.CreateSelectionEntries()));
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(CreateTabEntries(), panels.CreateEntries(), ShowAddress, Folder.CreateSelectionEntries()));
 
     private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 
@@ -435,6 +454,7 @@ public partial class FilesWindow : Window, IThemedWindow
         switch (key, modifiers)
         {
             case (Key.T, ModifierKeys.Control): AddTabInFront(); return true;
+            case (Key.T, both): ReopenTab(); return true;
             case (Key.W, ModifierKeys.Control): CloseTab(tabs.Current!); return true;
             case (Key.W, both): Close(); return true;
             case (Key.Tab or Key.PageDown, ModifierKeys.Control): tabs.SelectNext(1); return true;

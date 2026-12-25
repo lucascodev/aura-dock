@@ -20,12 +20,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
+    public IReadOnlyList<MenuEntry> CreateTools(IReadOnlyList<MenuEntry> tabs, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
     {
         var path = viewModel.CurrentPath;
         List<MenuEntry> entries =
         [
-            new(T("New tab"), addTab, "Ctrl+T"),
+            .. tabs,
             new(T("New window"), () => commands.OpenWindow(path), "Ctrl+N"),
             new(T("Go to a path…"), editAddress, "Ctrl+L"),
             MenuEntry.Separator,
