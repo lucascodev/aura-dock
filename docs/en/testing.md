@@ -77,6 +77,10 @@ Before a release, or after changing one of these:
 - [ ] Select several folders and files, here and on the desktop, and see their size with `Alt+Enter`
 - [ ] Open several items with `Enter`, and put them in a new folder with `Ctrl+Alt+N`, here and on the desktop, and undo
 - [ ] Drag several files to a folder of the sidebar and to another drive, and see the free space change
+- [ ] Calculate the size of the folders in a large folder, stop in the middle, and go in and out of a folder
+- [ ] Take a screenshot and paste it in a folder and on the desktop, and undo
+- [ ] Close two tabs, one of them with two folders, and open them again with `Ctrl+Shift+T`
+- [ ] Sort by date, close the window, and see the same order in a new one
 - [ ] Show the information with `F11` and select an image, a text, a folder and a file that is only in OneDrive
 - [ ] Show the terminal with `F4`, change the folder on the screen and with `cd`, and close the window with a command running
 - [ ] Change the size of the icons with `Ctrl` and the wheel, close the window and open it again: the size is the same

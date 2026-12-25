@@ -155,6 +155,7 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+N` | Nova janela |
 | `Ctrl+T` | Nova aba |
 | `Ctrl+W` | Fechar a aba, ou a janela quando for a última |
+| `Ctrl+Shift+T` | Abrir de novo a última aba fechada |
 | `Ctrl+Shift+W` | Fechar a janela com todas as abas |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
 | Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
@@ -176,6 +177,7 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
 | `F2` | Renomear o que está selecionado, um item ou vários |
+| `Ctrl+V` | Colar o que foi copiado. Uma imagem que não está em um arquivo vira um arquivo PNG |
 | `Ctrl+Z` | Desfazer a última mudança nos arquivos |
 
 Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um instante sobre ela para abrir a aba e escolher uma pasta lá dentro.
@@ -188,11 +190,17 @@ Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão
 
 ### Visualizações e grupos
 
-O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. As duas escolhas ficam guardadas para a próxima vez.
+O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. Essas escolhas, e a ordenação, ficam guardadas para a próxima vez.
 
 - **Ícones** e **Lista.**
 - **Colunas.** Cada pasta abre ao lado da pasta em que ela está, e um arquivo mostra a prévia dele. `→` entra na pasta, e `←` volta para a coluna anterior. Um clique no espaço vazio de uma coluna vai para a pasta dela. O resultado de uma busca aparece como lista.
 - **Galeria.** Uma prévia grande, com os outros arquivos em uma linha embaixo. Aqui os grupos só mudam a ordem, sem títulos. Arquivos que estão só na nuvem ficam sem prévia, para não serem baixados.
+
+### Tamanho das pastas
+
+No botão **Ordenar**, ou no menu do espaço vazio, escolha **Calcular o tamanho das pastas**. Os tamanhos aparecem conforme ficam prontos e, no fim, as pastas ficam da maior para a menor.
+
+Pastas grandes demoram um pouco, porque tudo dentro delas é lido. Por isso o cálculo só acontece quando você pede. O mesmo menu interrompe o cálculo, e ir para outra pasta também. Quando algo muda dentro de uma pasta, o tamanho dela pode sumir ou ficar desatualizado: calcule de novo, ou aperte `F5` para limpar os tamanhos.
 
 ### Etiquetas coloridas
 

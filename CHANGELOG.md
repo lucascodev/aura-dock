@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **New folder with selection…** (`Ctrl+Alt+N`) creates a folder and moves the selected items to it. `Ctrl+Z` undoes both at once.
 - Files can be dropped on the places of the sidebar: folders, drives and favorites.
 - The bottom of the file manager shows the free space of the drive.
+- **Calculate the size of the folders**, in the button **Sort** or in the menu of the folder: each folder shows how much it takes, from the largest to the smallest.
+- `Ctrl+V` saves a copied image or a screenshot as a PNG file, in the file manager and on the desktop.
+- `Ctrl+Shift+T` opens again the tabs that were closed, in the same place and with the same folders.
+- The file manager remembers how the files were sorted.
 
 ### Fixed
 
