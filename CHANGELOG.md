@@ -11,6 +11,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Information** for several items at once in the menu of the files and of the desktop, or with `Alt+Enter`: the total size, what is inside the folders and which items take the most.
 - The bottom of the file manager shows how many items are selected, and the size when they are files.
 - With several folders selected, the information panel also calculates their size.
+- **Open** and `Enter` open everything that is selected. In the file manager, each folder opens in a new tab.
+- **New folder with selection…** (`Ctrl+Alt+N`) creates a folder and moves the selected items to it. `Ctrl+Z` undoes both at once.
+- Files can be dropped on the places of the sidebar: folders, drives and favorites.
+- The bottom of the file manager shows the free space of the drive.
+
+### Fixed
+
+- In the file manager, dragging one of several selected items takes all of them. Before, the others lost the selection and stayed behind.
 
 ## [0.4.2] - 2026-12-25
 

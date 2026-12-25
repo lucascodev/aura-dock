@@ -11,6 +11,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Informações** de vários itens de uma vez no menu dos arquivos e da área de trabalho, ou com `Alt+Enter`: o tamanho total, o que há dentro das pastas e quais itens ocupam mais.
 - O rodapé do gerenciador de arquivos mostra quantos itens estão selecionados, e o tamanho quando são arquivos.
 - Com várias pastas selecionadas, o painel de informações também calcula o tamanho delas.
+- **Abrir** e `Enter` abrem tudo o que está selecionado. No gerenciador de arquivos, cada pasta abre em uma nova aba.
+- **Nova pasta com a seleção…** (`Ctrl+Alt+N`) cria uma pasta e move os itens selecionados para ela. `Ctrl+Z` desfaz as duas coisas de uma vez.
+- Dá para soltar arquivos nos locais da barra lateral: pastas, discos e favoritos.
+- O rodapé do gerenciador de arquivos mostra o espaço livre do disco.
+
+### Corrigido
+
+- No gerenciador de arquivos, arrastar um entre vários itens selecionados leva todos. Antes, os outros perdiam a seleção e ficavam para trás.
 
 ## [0.4.2] - 2026-12-25
 
