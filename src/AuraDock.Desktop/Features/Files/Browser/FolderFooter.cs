@@ -17,7 +17,7 @@ internal sealed class FolderFooter(TextBlock selection, TextBlock space, IDiskSp
     public void ShowSelection(IReadOnlyList<FileItemViewModel> items)
     {
         var count = items.Count == 1 ? T("1 selected") : T($"{items.Count} selected");
-        selection.Text = items.Count == 0 ? "" : items.Any(item => item.Item.IsFolder) ? count : $"{count}, {FileSizeFormatter.Format(items.Sum(item => item.Item.Size))}";
+        selection.Text = items.Count == 0 ? "" : items.Any(item => item.Bytes is null) ? count : $"{count}, {FileSizeFormatter.Format(items.Sum(item => item.Bytes ?? 0))}";
     }
 
     public void ShowSpace(string folder)

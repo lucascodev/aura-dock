@@ -11,6 +11,7 @@ using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Text;
 using AuraDock.UseCases.Files.Browsing;
+using AuraDock.UseCases.Files.Details;
 using AuraDock.UseCases.Files.Tags;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
@@ -26,6 +27,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private readonly FolderHistory history;
     private readonly IconLoader icons;
     private readonly FolderColumns columns;
+    private readonly FolderSizes sizes;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private IReadOnlyList<string> favorites;
     private FileItemFactory factory;
@@ -33,20 +35,19 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private CancellationTokenSource? searching;
     private string? progress;
     private string query = "";
-    private FileSort sort = FileSort.Name;
     private FileGrouping grouping;
-    private bool isReversed;
     private bool showsHidden;
     private bool isLoading;
     private bool usesColumns;
     private double zoom;
     private int folderVersion;
 
-    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, FileTags tags, IconLoader icons, FilesTheme theme, double zoom, string? start)
+    public FilesViewModel(IFileSystem files, BrowseFolder browse, SearchFolder search, MeasureFolders measure, FileTags tags, IconLoader icons, FilesTheme theme, double zoom, string? start)
     {
         this.files = files;
         this.browse = browse;
         this.search = search;
+        sizes = new FolderSizes(measure);
         this.tags = tags;
         this.icons = icons;
         this.zoom = zoom;
@@ -82,6 +83,8 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     public string Message { get; private set; } = "";
     public string Summary { get; private set; } = "";
     public bool IsShowingSearch { get; private set; }
+    public bool HasFolders => list.Content.Items.Any(IsMeasurable);
+    public bool IsMeasuringFolders => sizes.IsMeasuring;
 
     private IEnumerable<FileItemViewModel> ShownItems => columns.Lists.Append(list).Distinct().SelectMany(shown => shown.Items);
     private string FolderName => CurrentPlace?.Name ?? LocationPath.GetName(CurrentPath);
@@ -98,15 +101,8 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
     }
 
-    public FileSort Sort
-    {
-        get => sort;
-        set
-        {
-            sort = value;
-            RenderAll();
-        }
-    }
+    public FileSort Sort { get; private set; }
+    public bool IsReversed { get; private set; }
 
     public FileGrouping Grouping
     {
@@ -116,16 +112,6 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
             if (value == grouping) return;
             grouping = value;
             foreach (var shown in columns.Lists.Append(list).Distinct()) shown.SetGrouping(value);
-            RenderAll();
-        }
-    }
-
-    public bool IsReversed
-    {
-        get => isReversed;
-        set
-        {
-            isReversed = value;
             RenderAll();
         }
     }
@@ -155,11 +141,31 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
     }
 
-    public void SortBy(FileSort selected)
+    public void SetOrder(FileSort sort, bool isReversed)
     {
-        isReversed = sort == selected && !isReversed;
-        Sort = selected;
+        Sort = sort;
+        IsReversed = isReversed;
+        RenderAll();
     }
+
+    // From the largest to the smallest. Only when the person asks, because it reads everything inside the folders.
+    public async void MeasureFolders()
+    {
+        var version = folderVersion;
+        var folders = Arrange(list).Select(entry => entry.Item).Where(IsMeasurable).ToList();
+        await sizes.MeasureAsync(folders, ShowFolderSize, ShowProgress);
+        // The person went to another folder.
+        if (version != folderVersion) return;
+        progress = null;
+        Sort = FileSort.Size;
+        IsReversed = false;
+        foreach (var parent in columns.Parents) Update(parent);
+        Update(list);
+        Announce();
+    }
+
+    // What was already calculated stays.
+    public void StopMeasuringFolders() => sizes.Stop();
 
     public void OpenItem(FileItemViewModel item)
     {
@@ -191,7 +197,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         history.Visit(parent.Path);
         query = "";
         Trail = CreateTrail();
-        CancelSearch();
+        CancelWork();
         folderVersion++;
         isLoading = false;
         list = parent;
@@ -261,14 +267,24 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         if (await RefreshParentsAsync(version)) return;
         var updated = await browse.ExecuteAsync(CurrentPath, showsHidden);
         if (version != folderVersion || IsShowingSearch || IsSame(updated, list.Content)) return;
+        sizes.Forget(CurrentPath);
         list.Content = updated;
         Update(list);
+        ShowKnownSizes();
         Announce();
+    }
+
+    // The person wants everything read again.
+    public void Reload()
+    {
+        sizes.Clear();
+        ShowKnownSizes();
+        Load();
     }
 
     public void Load()
     {
-        CancelSearch();
+        CancelWork();
         LoadFolder(++folderVersion);
     }
 
@@ -276,7 +292,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     public void Close()
     {
         tags.Changed -= OnTagsChanged;
-        CancelSearch();
+        CancelWork();
         folderVersion++;
         list.Stop();
         columns.Clear();
@@ -290,7 +306,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     {
         var text = query.Trim();
         if (text.Length == 0) return;
-        CancelSearch();
+        CancelWork();
         var cancellation = searching = new CancellationTokenSource();
         var version = ++folderVersion;
         IsShowingSearch = true;
@@ -319,6 +335,15 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
     }
 
+    private static bool IsMeasurable(FileItem item) => item is { IsFolder: true, IsLocation: false };
+
+    private void ShowFolderSize(FileItem folder, long bytes) => list.Items.FirstOrDefault(shown => LocationPath.Same(shown.Item.FullPath, folder.FullPath))?.SetFolderBytes(bytes);
+
+    private void ShowKnownSizes()
+    {
+        foreach (var item in ShownItems.Where(item => item.Item.IsFolder)) item.SetFolderBytes(sizes.Get(item.Item));
+    }
+
     private void OnTagsChanged() => dispatcher.BeginInvoke(() =>
     {
         foreach (var item in ShownItems) item.Tags = tags.Get(item.Item.FullPath);
@@ -332,11 +357,12 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         Load();
     }
 
-    private void CancelSearch()
+    private void CancelWork()
     {
         searching?.Cancel();
         searching = null;
         IsShowingSearch = false;
+        sizes.Stop();
         progress = null;
     }
 
@@ -487,14 +513,19 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
 
     private void Update(FolderList target) => target.Update(Arrange(target), CreateItem);
 
-    private FileItemViewModel CreateItem(FileItem item, string group) => factory.Create(item, group, zoom);
+    private FileItemViewModel CreateItem(FileItem item, string group)
+    {
+        var created = factory.Create(item, group, zoom);
+        if (item.IsFolder) created.SetFolderBytes(sizes.Get(item));
+        return created;
+    }
 
     private IReadOnlyList<(FileItem Item, string Group)> Arrange(FolderList target)
     {
         var text = target == list ? query.Trim() : "";
         target.IsFiltered = text.Length > 0;
         var matching = target.Content.Items.Where(item => text.Length == 0 || TextMatch.Contains(item.Name, text));
-        return FileGrouper.Arrange(FileSorter.Sort(matching, sort, isReversed), grouping, DateTime.Now);
+        return FileGrouper.Arrange(FileSorter.Sort(matching, Sort, IsReversed, sizes.Get), grouping, DateTime.Now);
     }
 
     private void Notify(string? property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));

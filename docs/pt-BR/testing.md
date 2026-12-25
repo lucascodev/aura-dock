@@ -77,6 +77,10 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Selecionar várias pastas e arquivos, aqui e na área de trabalho, e ver o tamanho com `Alt+Enter`
 - [ ] Abrir vários itens com `Enter`, e colocá-los em uma nova pasta com `Ctrl+Alt+N`, aqui e na área de trabalho, e desfazer
 - [ ] Arrastar vários arquivos para uma pasta da barra lateral e para outro disco, e ver o espaço livre mudar
+- [ ] Calcular o tamanho das pastas em uma pasta grande, interromper no meio, e entrar e sair de uma pasta
+- [ ] Fazer uma captura de tela e colar em uma pasta e na área de trabalho, e desfazer
+- [ ] Fechar duas abas, uma delas com duas pastas, e abrir de novo com `Ctrl+Shift+T`
+- [ ] Ordenar por data, fechar a janela, e ver a mesma ordem em uma nova
 - [ ] Mostrar as informações com `F11` e selecionar uma imagem, um texto, uma pasta e um arquivo que está só no OneDrive
 - [ ] Mostrar o terminal com `F4`, mudar a pasta na tela e com `cd`, e fechar a janela com um comando rodando
 - [ ] Mudar o tamanho dos ícones com `Ctrl` e a roda, fechar a janela e abrir de novo: o tamanho é o mesmo

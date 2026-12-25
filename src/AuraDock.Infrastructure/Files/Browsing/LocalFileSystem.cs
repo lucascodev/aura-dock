@@ -91,6 +91,13 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         return path;
     }
 
+    public string CreateImage(string parent, string baseName, byte[] png)
+    {
+        var path = AvailablePath.Find(parent, baseName, ".png");
+        File.WriteAllBytes(path, png);
+        return path;
+    }
+
     public string CreateFromTemplate(string template, string parent)
     {
         var path = AvailablePath.Find(parent, Path.GetFileNameWithoutExtension(template), Path.GetExtension(template));

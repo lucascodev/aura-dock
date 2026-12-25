@@ -105,7 +105,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         if (!folder.AcceptsFiles) return;
         await TransferAsync(() =>
         {
-            if (!FileClipboard.HasFiles) return Task.CompletedTask;
+            if (!FileClipboard.HasFiles) return PasteImageAsync();
             var (paths, isCut) = FileClipboard.Get();
             if (!isCut) return services.Changes.CopyAsync(paths, folder.CurrentPath);
             // Before moving, because until the end the person may copy something else.
@@ -200,6 +200,13 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     {
         if (item.Item.IsFolder && HasTabs) OpenTab(item.Item.FullPath);
         else Open(item);
+    }
+
+    private async Task PasteImageAsync()
+    {
+        if (!ClipboardImage.IsAvailable) return;
+        var destination = folder.CurrentPath;
+        if (await ClipboardImage.ReadPngAsync() is { } png) await Task.Run(() => services.Changes.CreateImage(destination, png, DateTime.Now));
     }
 
     // Drives, computers and shares can be selected, but must never be moved or deleted.

@@ -155,6 +155,7 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+N` | New window |
 | `Ctrl+T` | New tab |
 | `Ctrl+W` | Close the tab, or the window when it is the last one |
+| `Ctrl+Shift+T` | Open the last closed tab again |
 | `Ctrl+Shift+W` | Close the window with all of its tabs |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Next and previous tab |
 | Middle button on a folder | Open the folder in a new tab |
@@ -176,6 +177,7 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
 | `F2` | Rename what is selected, one item or several |
+| `Ctrl+V` | Paste what was copied. An image that is not in a file becomes a PNG file |
 | `Ctrl+Z` | Undo the last change to the files |
 
 To move files to the folder of another tab, drag them to the tab. Hold them over it for a moment to open the tab and choose a folder inside it.
@@ -188,11 +190,17 @@ No file is replaced: with a name that is repeated or already exists, the button 
 
 ### Views and groups
 
-The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. Both choices are kept for the next time.
+The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. These choices, and the order, are kept for the next time.
 
 - **Icons** and **List.**
 - **Columns.** Each folder opens beside the one it is in, and a file shows its preview. `→` enters the folder, and `←` goes back to the previous column. A click on the empty space of a column goes to its folder. The results of a search appear as a list.
 - **Gallery.** A large preview, with the other files in a line below it. The groups only change the order here, without titles. Files that are only online have no preview, so that they are not downloaded.
+
+### Size of the folders
+
+In the button **Sort**, or in the menu of the empty space, choose **Calculate the size of the folders**. The sizes appear as they are ready, and in the end the folders go from the largest to the smallest.
+
+Large folders take a while, because everything inside them is read. That is why it only happens when you ask. The same menu stops it, and so does going to another folder. When something changes inside a folder, its size may disappear or be out of date: calculate again, or press `F5` to clear the sizes.
 
 ### Color tags
 

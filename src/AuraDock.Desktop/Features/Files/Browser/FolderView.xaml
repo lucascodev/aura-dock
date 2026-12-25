@@ -25,6 +25,7 @@
             <DockPanel ToolTip="{Binding Name}">
                 <Image Source="{Binding Icon}" Width="{Binding RowIconSize}" Height="{Binding RowIconSize}" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock x:Name="Arrow" DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Opacity="0.55" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Hidden" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding FolderSize}" FontSize="12" Opacity="0.65" Margin="6,0,0,0" VerticalAlignment="Center" />
                 <tags:TagDots DockPanel.Dock="Right" Tags="{Binding Tags}" Margin="6,0,0,0" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
@@ -46,7 +47,7 @@
                            TextWrapping="Wrap"
                            TextTrimming="CharacterEllipsis" />
                 <tags:TagDots Tags="{Binding Tags}" HorizontalAlignment="Center" Margin="0,3,0,0" />
-                <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.65" TextAlignment="Center" TextWrapping="Wrap">
+                <TextBlock Text="{Binding Note}" FontSize="11" Opacity="0.65" TextAlignment="Center" TextWrapping="Wrap">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>

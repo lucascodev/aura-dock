@@ -15,6 +15,7 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     private double normalSize = normalIconSize;
     private ImageSource? icon;
     private IReadOnlyList<TagColor> tags = [];
+    private long? folderBytes;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -26,8 +27,12 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     // The title above it, when the folder shows groups.
     public string Group { get; init; } = "";
     public string Detail => Item.Detail;
+    // Nothing for a folder that was not calculated.
+    public long? Bytes => Item.IsFolder ? folderBytes : Item.Size;
+    public string FolderSize => folderBytes is { } bytes ? FileSizeFormatter.Format(bytes) : "";
+    public string Note => Detail.Length > 0 ? Detail : FolderSize;
     public string Modified => Item.ModifiedAt == default ? "" : RegionalDisplay.Current.FormatMoment(Item.ModifiedAt);
-    public string Size => Item.IsFolder ? "" : FileSizeFormatter.Format(Item.Size);
+    public string Size => Item.IsFolder ? FolderSize : FileSizeFormatter.Format(Item.Size);
     public double IconSize { get; private set; } = FolderZoom.GetIconSize(normalIconSize, zoom);
     public double RowIconSize { get; private set; } = FolderZoom.GetIconSize(NormalRowIconSize, zoom);
     public double CellWidth => IconSize + 44;
@@ -43,6 +48,13 @@ internal sealed class FileItemViewModel(FileItem item, double normalIconSize, do
     {
         IconSize = FolderZoom.GetIconSize(normalSize, value);
         RowIconSize = FolderZoom.GetIconSize(NormalRowIconSize, value);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+
+    public void SetFolderBytes(long? bytes)
+    {
+        if (bytes == folderBytes) return;
+        folderBytes = bytes;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
 

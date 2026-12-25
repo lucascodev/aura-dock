@@ -15,6 +15,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Nova pasta com a seleção…** (`Ctrl+Alt+N`) cria uma pasta e move os itens selecionados para ela. `Ctrl+Z` desfaz as duas coisas de uma vez.
 - Dá para soltar arquivos nos locais da barra lateral: pastas, discos e favoritos.
 - O rodapé do gerenciador de arquivos mostra o espaço livre do disco.
+- **Calcular o tamanho das pastas**, no botão **Ordenar** ou no menu da pasta: cada pasta mostra quanto ocupa, da maior para a menor.
+- `Ctrl+V` salva uma imagem copiada ou uma captura de tela como arquivo PNG, no gerenciador de arquivos e na área de trabalho.
+- `Ctrl+Shift+T` abre de novo as abas que foram fechadas, no mesmo lugar e com as mesmas pastas.
+- O gerenciador de arquivos lembra a ordenação escolhida.
 
 ### Corrigido
 

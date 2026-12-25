@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AuraDock.UseCases.Files.Browsing;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
@@ -31,7 +32,15 @@ internal sealed class FolderPanes : Grid
     public void ToggleSplit()
     {
         if (IsSplit) CloseSide(Active);
-        else Split();
+        else Split(Active.ViewModel.CurrentPath, Active.Layout);
+    }
+
+    // A tab that was closed, as it was.
+    public void Restore(ClosedTab closed)
+    {
+        Active.SetLayout(closed.Sides[0].Layout);
+        foreach (var side in closed.Sides.Skip(1)) Split(side.Path, side.Layout);
+        Activate(views[closed.Active]);
     }
 
     public void FocusOther()
@@ -51,10 +60,10 @@ internal sealed class FolderPanes : Grid
         foreach (var view in views) view.ViewModel.Close();
     }
 
-    private void Split()
+    private void Split(string path, FolderLayout layout)
     {
-        var view = Add(Active.ViewModel.CurrentPath);
-        view.SetLayout(Active.Layout);
+        var view = Add(path);
+        view.SetLayout(layout);
         Arrange();
         Activate(view);
     }
