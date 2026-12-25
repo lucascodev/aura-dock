@@ -37,7 +37,9 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         entries.Add(MenuEntry.Separator);
         if (single is not null) AddTools(entries, single);
         entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyPaths(selection), "Ctrl+Shift+C"));
-        if (single is not null) AddDetails(entries, single);
+        if (single is { Item.IsFolder: false }) entries.Add(new MenuEntry(T("Copy SHA-256"), () => commands.CopyHash(single)));
+        entries.Add(new MenuEntry(T("Information"), () => commands.ShowInformation(selection), "Alt+Enter"));
+        if (single is not null) entries.Add(new MenuEntry(T("Windows properties"), () => commands.ShowProperties(single.Item.FullPath)));
         return entries;
     }
 
@@ -72,14 +74,6 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
             entries.Add(new MenuEntry(T("Open in VS Code"), () => commands.OpenCodeEditor(path, false)));
         }
         entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
-    }
-
-    private void AddDetails(List<MenuEntry> entries, FileItemViewModel item)
-    {
-        var path = item.Item.FullPath;
-        if (!item.Item.IsFolder) entries.Add(new MenuEntry(T("Copy SHA-256"), () => commands.CopyHash(item)));
-        entries.Add(new MenuEntry(T("Information"), () => commands.ShowInformation(path, item), "Alt+Enter"));
-        entries.Add(new MenuEntry(T("Windows properties"), () => commands.ShowProperties(path)));
     }
 
     public void AddFolderTools(List<MenuEntry> entries, string path)

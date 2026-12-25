@@ -1461,5 +1461,9 @@
   "No groups": "Sem grupos",
   "Group by type": "Agrupar por tipo",
   "Group by date": "Agrupar por data",
-  "Group by size": "Agrupar por tamanho"
+  "Group by size": "Agrupar por tamanho",
+  "Calculating… {0}": "Calculando… {0}",
+  "Largest": "Maiores",
+  "Several folders": "Várias pastas",
+  "Could not be read: {0}": "Não foi possível ler: {0}"
 }

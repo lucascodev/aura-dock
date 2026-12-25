@@ -83,7 +83,9 @@ internal sealed class InformationPanel : ScrollViewer
         var files = items.Where(item => !item.IsFolder).ToList();
         var folders = items.Count - files.Count;
         if (files.Count > 0) AddRow(T("Files"), $"{files.Count} ({FileSizeFormatter.Format(files.Sum(file => file.Size))})");
-        if (folders > 0) AddRow(T("Folders"), $"{folders}");
+        if (folders == 0) return;
+        AddRow(T("Folders"), $"{folders}");
+        AddCalculatedSize(async cancelled => SelectionSizeText.Format(await new MeasureSelection(tools).ExecuteAsync(items, null, cancelled)));
     }
 
     private async Task ReadAsync(string path, FileItemViewModel? item, ContentControl? preview, CancellationToken cancelled)
@@ -92,7 +94,7 @@ internal sealed class InformationPanel : ScrollViewer
         var details = await Task.Run(() => tools.GetDetails(path), cancelled);
         cancelled.ThrowIfCancellationRequested();
         AddRow(T("Type"), details.Kind);
-        if (details.IsFolder) AddFolderSize(path);
+        if (details.IsFolder) AddCalculatedSize(token => MeasureFolderAsync(path, token));
         else if (item is not null) AddRow(T("Size"), item.Size);
         AddRow(T("Modified on"), RegionalDisplay.Current.FormatMoment(details.ModifiedAt));
         AddRow(T("Created on"), RegionalDisplay.Current.FormatMoment(details.CreatedAt));
@@ -111,23 +113,28 @@ internal sealed class InformationPanel : ScrollViewer
     }
 
     // Measuring a large folder uses the disk a lot, so it waits until someone asks.
-    private void AddFolderSize(string path)
+    private void AddCalculatedSize(Func<CancellationToken, Task<string>> measure)
     {
         var button = new Button { Style = (Style)FindResource("TextButton"), Content = T("Calculate"), HorizontalAlignment = HorizontalAlignment.Left, FontSize = 13 };
         button.SetResourceReference(ForegroundProperty, "Accent");
         var value = new ContentControl { Content = button, Focusable = false };
         var cancelled = reading.Cancellation;
-        button.Click += async (_, _) => await MeasureAsync(path, value, cancelled);
+        button.Click += async (_, _) => await CalculateAsync(measure, value, cancelled);
         AddRow(T("Size"), value);
     }
 
-    private async Task MeasureAsync(string path, ContentControl value, CancellationToken cancelled)
+    private async Task<string> MeasureFolderAsync(string path, CancellationToken cancelled)
+    {
+        var measured = await tools.MeasureAsync(path, cancelled);
+        return T($"{FileSizeFormatter.Format(measured.Bytes)} ({measured.Files:N0} files, {measured.Folders:N0} folders)");
+    }
+
+    private static async Task CalculateAsync(Func<CancellationToken, Task<string>> measure, ContentControl value, CancellationToken cancelled)
     {
         value.Content = CreateValue(T("Calculating…"));
         try
         {
-            var measured = await tools.MeasureAsync(path, cancelled);
-            value.Content = CreateValue(T($"{FileSizeFormatter.Format(measured.Bytes)} ({measured.Files:N0} files, {measured.Folders:N0} folders)"));
+            value.Content = CreateValue(await measure(cancelled));
         }
         catch (OperationCanceledException)
         {

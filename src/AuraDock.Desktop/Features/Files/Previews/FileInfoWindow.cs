@@ -18,15 +18,13 @@ internal sealed class FileInfoWindow : GlassWindow
         Width = 420;
         SizeToContent = SizeToContent.Height;
         var details = tools.GetDetails(path);
-        var body = new StackPanel { Margin = new Thickness(28, 0, 28, 26) };
-        body.Children.Add(new Image { Source = icon, Width = 84, Height = 84, Margin = new Thickness(0, 0, 0, 10) });
-        body.Children.Add(new TextBlock { Text = details.Name, FontSize = 17, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 16) });
-        AddRow(body, T("Type"), CreateText(details.Kind));
-        AddRow(body, T("Size"), size);
-        AddRow(body, T("Location"), CreateText(details.Folder));
-        AddRow(body, T("Created on"), CreateText(RegionalDisplay.Current.FormatMoment(details.CreatedAt)));
-        AddRow(body, T("Modified on"), CreateText(RegionalDisplay.Current.FormatMoment(details.ModifiedAt)));
-        if (details.IsReadOnly) AddRow(body, T("Access"), CreateText(T("Read only")));
+        var body = new InformationRows(icon, details.Name);
+        body.Add(T("Type"), details.Kind);
+        body.Add(T("Size"), size);
+        body.Add(T("Location"), details.Folder);
+        body.Add(T("Created on"), RegionalDisplay.Current.FormatMoment(details.CreatedAt));
+        body.Add(T("Modified on"), RegionalDisplay.Current.FormatMoment(details.ModifiedAt));
+        if (details.IsReadOnly) body.Add(T("Access"), T("Read only"));
         SetBody(body);
 
         Loaded += async (_, _) => await MeasureAsync(path, details.IsFolder, tools);
@@ -48,18 +46,5 @@ internal sealed class FileInfoWindow : GlassWindow
         {
             size.Text = T("Could not be calculated");
         }
-    }
-
-    private static TextBlock CreateText(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
-
-    private static void AddRow(StackPanel body, string label, TextBlock value)
-    {
-        var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(116) });
-        row.ColumnDefinitions.Add(new ColumnDefinition());
-        Grid.SetColumn(value, 1);
-        row.Children.Add(new TextBlock { Text = label, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 14, 0) });
-        row.Children.Add(value);
-        body.Children.Add(row);
     }
 }
