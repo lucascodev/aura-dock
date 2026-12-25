@@ -4,6 +4,14 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- **Informações** de vários itens de uma vez no menu dos arquivos e da área de trabalho, ou com `Alt+Enter`: o tamanho total, o que há dentro das pastas e quais itens ocupam mais.
+- O rodapé do gerenciador de arquivos mostra quantos itens estão selecionados, e o tamanho quando são arquivos.
+- Com várias pastas selecionadas, o painel de informações também calcula o tamanho delas.
+
 ## [0.4.2] - 2026-12-25
 
 ### Corrigido

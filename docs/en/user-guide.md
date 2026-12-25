@@ -162,6 +162,7 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+F3` | Go to the other side |
 | `Shift+F5`, `Shift+F6` | Copy or move what is selected to the other side |
 | `F11` | Show or hide the information |
+| `Alt+Enter` | Information about what is selected, with the size of the folders |
 | `F4` | Show or hide the terminal |
 | `Ctrl+1` to `Ctrl+4` | Icons, list, columns or gallery |
 | `Alt+1` to `Alt+7` | Put a color tag on what is selected, or take it off |
