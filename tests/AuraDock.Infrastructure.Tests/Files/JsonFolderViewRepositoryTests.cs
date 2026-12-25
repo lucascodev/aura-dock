@@ -50,6 +50,28 @@ public sealed class JsonFolderViewRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void RemembersTheOrder()
+    {
+        repository.Save(new FolderViewSettings { Sort = FileSort.Modified, IsReversed = true });
+
+        var settings = repository.Load();
+        Assert.Equal(FileSort.Modified, settings.Sort);
+        Assert.True(settings.IsReversed);
+    }
+
+    [Fact]
+    public void AFileFromAnEarlierVersionOpensInTheOrderOfTheName()
+    {
+        files.CreateFile("config/state/files.json", """{ "zoom": 1.5, "layout": "list" }""");
+
+        var settings = repository.Load();
+        Assert.Equal(1.5, settings.Zoom);
+        Assert.Equal(FolderLayout.List, settings.Layout);
+        Assert.Equal(FileSort.Name, settings.Sort);
+        Assert.False(settings.IsReversed);
+    }
+
+    [Fact]
     public void AZoomWrittenByHandStaysInsideTheLimits()
     {
         repository.Save(new FolderViewSettings { Zoom = 90 });

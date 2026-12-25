@@ -39,9 +39,9 @@ public partial class FolderView : UserControl
 
         CloseSideButton.Click += (_, _) => CloseRequested?.Invoke();
         SignInButton.Click += (_, _) => commands.SignIn();
-        NameHeader.Click += (_, _) => viewModel.SortBy(FileSort.Name);
-        ModifiedHeader.Click += (_, _) => viewModel.SortBy(FileSort.Modified);
-        SizeHeader.Click += (_, _) => viewModel.SortBy(FileSort.Size);
+        NameHeader.Click += (_, _) => SortBy(FileSort.Name);
+        ModifiedHeader.Click += (_, _) => SortBy(FileSort.Modified);
+        SizeHeader.Click += (_, _) => SortBy(FileSort.Size);
         ItemsList.SelectionChanged += (_, _) => OnSelectionChanged();
         ItemsList.MouseDoubleClick += OnDoubleClicked;
         ItemsList.PreviewMouseWheel += OnWheel;
@@ -56,6 +56,8 @@ public partial class FolderView : UserControl
     // The person closed this side of the window.
     public event Action? CloseRequested;
     public event Action? SelectionChanged;
+    // The person chose how to sort the items.
+    public event Action? OrderChosen;
 
     public FolderLayout Layout { get; private set; } = FolderLayout.Icons;
 
@@ -100,6 +102,12 @@ public partial class FolderView : UserControl
         UpdateLayoutOfFolder();
     }
 
+    public void ChooseOrder(FileSort sort, bool isReversed)
+    {
+        ViewModel.SetOrder(sort, isReversed);
+        OrderChosen?.Invoke();
+    }
+
     // With two folders in the window, each one tells its name and whether the commands act on it.
     public void ShowSide(bool isSplit, bool isInUse)
     {
@@ -116,6 +124,9 @@ public partial class FolderView : UserControl
         ModifierKeys.Control | ModifierKeys.Shift => RunControlShiftKey(key),
         _ => false
     };
+
+    // A second click in the same column turns the order around.
+    private void SortBy(FileSort sort) => ChooseOrder(sort, ViewModel.Sort == sort && !ViewModel.IsReversed);
 
     private bool RunKey(Key key)
     {

@@ -112,9 +112,11 @@ public partial class FilesWindow : Window, IThemedWindow
         var viewModel = openFolder(theme.Files, path, zoom.Value);
         var settings = services.FolderView.Load();
         viewModel.Grouping = settings.Grouping;
+        viewModel.SetOrder(settings.Sort, settings.IsReversed);
         var commands = new FilesCommands(this, viewModel, services, () => theme, actions with { FindOtherSide = findOtherSide });
         var view = new FolderView(viewModel, commands, services.Tools, ShowMenu);
         view.SetLayout(settings.Layout);
+        view.OrderChosen += () => services.FolderView.Save(services.FolderView.Load() with { Sort = viewModel.Sort, IsReversed = viewModel.IsReversed });
         return view;
     }
 
@@ -285,9 +287,9 @@ public partial class FilesWindow : Window, IThemedWindow
     private void ShowSortMenu()
     {
         (string Text, FileSort Sort)[] options = [(T("Name"), FileSort.Name), (T("Date modified"), FileSort.Modified), (T("Size"), FileSort.Size), (T("Type"), FileSort.Type)];
-        var entries = options.Select(option => new MenuEntry(option.Text, () => ViewModel.Sort = option.Sort, ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
+        var entries = options.Select(option => new MenuEntry(option.Text, () => Folder.ChooseOrder(option.Sort, ViewModel.IsReversed), ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry(T("Reverse order"), () => ViewModel.IsReversed = !ViewModel.IsReversed, ViewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.Add(new MenuEntry(T("Reverse order"), () => Folder.ChooseOrder(ViewModel.Sort, !ViewModel.IsReversed), ViewModel.IsReversed ? T("Active", "feminine") : ""));
         entries.Add(MenuEntry.Separator);
         entries.AddRange(CreateGroupEntries());
         ShowMenuBelow(SortButton, entries);
