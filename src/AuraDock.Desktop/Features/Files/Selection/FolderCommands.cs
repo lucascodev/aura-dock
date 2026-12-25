@@ -14,7 +14,7 @@ using AuraDock.UseCases.Files.Changes;
 
 namespace AuraDock.Desktop.Features.Files.Selection;
 
-internal class FolderCommands(Window owner, IFolderHost folder, FilesServices services, ShellTheme theme, FilesActions actions)
+internal class FolderCommands(Window owner, IFolderHost folder, FilesServices services, Func<ShellTheme> getTheme, FilesActions actions)
 {
     private const int CancelledByUser = 1223;
 
@@ -46,7 +46,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void ToggleFavorite(string path) => actions.ToggleFavorite(path);
 
-    public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, theme) { Owner = owner }.Show());
+    public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, getTheme()) { Owner = owner }.Show());
 
     public void CreateFolder() => ChangeFolder(() => services.Changes.CreateFolder(folder.CurrentPath, T("New folder")));
 
@@ -135,7 +135,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     private void RenameOne(FileItemViewModel item)
     {
-        var dialog = new TextPromptWindow(T("Rename"), item.Name, theme, T("New name")) { Owner = owner };
+        var dialog = new TextPromptWindow(T("Rename"), item.Name, getTheme(), T("New name")) { Owner = owner };
         if (dialog.ShowDialog() == true) Change(() => services.Renaming.Rename(item.Item, dialog.Value + item.HiddenExtension));
     }
 
@@ -143,7 +143,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     {
         // A folder of the network may take a while to answer.
         var names = await Task.Run(() => services.Renaming.ReadNames(items.Select(item => item.Item).ToList()));
-        var dialog = new RenameWindow(items, names, theme) { Owner = owner };
+        var dialog = new RenameWindow(items, names, getTheme()) { Owner = owner };
         if (dialog.ShowDialog() == true) await ChangeAsync(T("Renaming…"), () => Task.Run(() => services.Renaming.Rename(dialog.Plan)));
     });
 
@@ -162,7 +162,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
             ShowProperties(path);
             return;
         }
-        Run(() => new FileInfoWindow(path, item?.Icon ?? folder.FolderIcon, services.Tools, theme) { Owner = owner }.Show());
+        Run(() => new FileInfoWindow(path, item?.Icon ?? folder.FolderIcon, services.Tools, getTheme()) { Owner = owner }.Show());
     }
 
     // Drives, computers and shares can be selected, but must never be moved or deleted.

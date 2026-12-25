@@ -24,10 +24,11 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private readonly SearchFolder search;
     private readonly FileTags tags;
     private readonly FolderHistory history;
-    private readonly FileItemFactory factory;
+    private readonly IconLoader icons;
     private readonly FolderColumns columns;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private IReadOnlyList<string> favorites;
+    private FileItemFactory factory;
     private FolderList list;
     private CancellationTokenSource? searching;
     private string? progress;
@@ -47,6 +48,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         this.browse = browse;
         this.search = search;
         this.tags = tags;
+        this.icons = icons;
         this.zoom = zoom;
         history = new FolderHistory(start ?? files.HomePath);
         list = new FolderList(history.Current);
@@ -225,6 +227,13 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     {
         zoom = value;
         foreach (var item in ShownItems) item.SetZoom(value);
+    }
+
+    // The items stay, with what is selected.
+    public void SetTheme(FilesTheme theme)
+    {
+        factory = new FileItemFactory(icons, tags, theme);
+        foreach (var item in ShownItems) factory.Redraw(item, zoom);
     }
 
     public void ShowProgress(string? text)

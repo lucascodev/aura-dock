@@ -28,6 +28,7 @@ public partial class DesktopWindow : Window
     private readonly DesktopMenu menu;
     private readonly ItemShortcuts shortcuts;
     private readonly WidgetBoard widgets;
+    private ShellTheme theme;
     private DesktopEntryViewModel? pressedEntry;
     private Point pressedAt;
     private Point? marqueeStart;
@@ -36,9 +37,10 @@ public partial class DesktopWindow : Window
     internal DesktopWindow(DesktopViewModel viewModel, FilesServices services, ShellTheme theme, FilesActions filesActions, DesktopActions actions, WidgetServices widgetServices, INativeDesktop nativeDesktop)
     {
         this.viewModel = viewModel;
+        this.theme = theme;
         this.nativeDesktop = nativeDesktop;
         showMenu = filesActions.ShowMenu;
-        commands = new FolderCommands(this, viewModel, services, theme, filesActions);
+        commands = new FolderCommands(this, viewModel, services, () => this.theme, filesActions);
         menu = new DesktopMenu(viewModel, commands, actions);
         shortcuts = new ItemShortcuts(commands);
         InitializeComponent();
@@ -77,8 +79,9 @@ public partial class DesktopWindow : Window
 
     private IReadOnlyList<FileItemViewModel> SelectedFiles => SelectedEntries.Where(entry => entry.File is not null).Select(entry => entry.File!).ToList();
 
-    internal void Apply(ShellTheme theme, Rect area)
+    internal void Apply(ShellTheme updated, Rect area)
     {
+        theme = updated;
         WindowPalette.Apply(Resources, theme);
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = theme.Desktop.FontSize;

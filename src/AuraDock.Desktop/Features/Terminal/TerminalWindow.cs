@@ -16,7 +16,7 @@ using AuraDock.UseCases.Terminal.Shells;
 
 namespace AuraDock.Desktop.Features.Terminal;
 
-internal sealed class TerminalWindow : Window
+internal sealed class TerminalWindow : Window, IThemedWindow
 {
     private const double HeaderHeight = 44;
 
@@ -27,11 +27,14 @@ internal sealed class TerminalWindow : Window
     private readonly TabGroup<TerminalTab> tabs;
     private readonly Grid content = new();
     private readonly DockPanel layout = new();
+    private readonly WindowButtons windowButtons;
+    private ShellTheme theme;
 
     public TerminalWindow(TerminalServices services, TerminalActions actions, ShellTheme theme)
     {
         this.services = services;
         this.actions = actions;
+        this.theme = theme;
         strip = new TabStrip(tools);
         tabs = new TabGroup<TerminalTab>(strip);
         tabs.Selected += ShowPane;
@@ -44,17 +47,17 @@ internal sealed class TerminalWindow : Window
         ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Brushes.Transparent;
-        FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = 14;
         SetResourceReference(ForegroundProperty, "Ink");
-        WindowPalette.Apply(Resources, theme);
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 0, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(-1), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = false });
 
-        layout.Children.Add(CreateHeader(theme));
+        var buttons = CreateButtons();
+        windowButtons = new WindowButtons(buttons);
+        layout.Children.Add(CreateHeader(buttons));
         content.SetResourceReference(Panel.BackgroundProperty, "TerminalBack");
         layout.Children.Add(content);
         Content = layout;
-        TerminalColors.Apply(Resources, Settings);
+        ApplyLook();
         SourceInitialized += (_, _) => WindowGlass.Apply(this, TerminalColors.IsDark(Settings));
         Activated += (_, _) => FocusTerminal();
         StateChanged += (_, _) => layout.Margin = WindowState == WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
@@ -65,6 +68,13 @@ internal sealed class TerminalWindow : Window
     }
 
     private TerminalSettings Settings => services.Preferences.Settings;
+
+    public void Apply(ShellTheme updated)
+    {
+        if (WindowLook.IsSame(theme, updated)) return;
+        theme = updated;
+        ApplyLook();
+    }
 
     public void AddTab(TerminalProfile profile, string folder)
     {
@@ -77,20 +87,33 @@ internal sealed class TerminalWindow : Window
         tabs.Select(tab);
     }
 
-    private Border CreateHeader(ShellTheme theme)
+    // The colors of the window are the ones of the terminal, and not the ones of the theme.
+    private void ApplyLook()
+    {
+        WindowPalette.Apply(Resources, theme);
+        TerminalColors.Apply(Resources, Settings);
+        FontFamily = new FontFamily(theme.Appearance.FontFamily);
+        windowButtons.Apply(theme);
+        strip.Margin = new Thickness(windowButtons.UsesSymbols ? 8 : 0, 0, 0, 0);
+    }
+
+    private StackPanel CreateButtons()
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 14, 0) };
         buttons.Children.Add(CreateWindowButton("#FF5F57", T("Close"), Close));
         buttons.Children.Add(CreateWindowButton("#FEBC2E", T("Minimize"), () => WindowState = WindowState.Minimized));
         buttons.Children.Add(CreateWindowButton("#28C840", T("Zoom or restore"), ToggleZoom));
+        return buttons;
+    }
 
+    private Border CreateHeader(StackPanel buttons)
+    {
         var add = CreateTool("\uE710", T("New tab (Ctrl+Shift+T)"), () => AddDefaultTab());
         var choose = CreateTool("\uE70D", T("Choose the shell"), ShowProfiles);
         tools.Children.Add(add);
         tools.Children.Add(choose);
 
         var panel = new DockPanel();
-        if (WindowControls.UseSymbols(buttons, theme)) strip.Margin = new Thickness(8, 0, 0, 0);
         panel.Children.Add(buttons);
         panel.Children.Add(strip);
         var header = new Border { Child = panel, Height = HeaderHeight, Padding = new Thickness(0, 0, 60, 0) };
