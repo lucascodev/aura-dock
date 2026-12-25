@@ -4,6 +4,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.4.1] - 2026-12-25
+
+### Corrigido
+
+- No gerenciador de arquivos, os ícones voltam a aparecer lado a lado, em vez de um em cada linha no meio da janela.
+
 ## [0.4.0] - 2026-12-24
 
 O gerenciador de arquivos ganha o que as pessoas conhecem dos do macOS, do GNOME e do KDE. Tudo funciona nos três estilos.

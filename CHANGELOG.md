@@ -4,6 +4,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.1] - 2026-12-25
+
+### Fixed
+
+- In the file manager, the icons appear side by side again, instead of one on each line in the middle of the window.
+
 ## [0.4.0] - 2026-12-24
 
 The file manager gets what people know from the ones of macOS, GNOME and KDE. Everything works in the three styles.
