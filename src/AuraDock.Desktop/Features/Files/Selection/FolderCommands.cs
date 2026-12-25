@@ -63,6 +63,12 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
 
     public void CreateFolder() => ChangeFolder(() => services.Changes.CreateFolder(folder.CurrentPath, T("New folder")));
 
+    public void CreateFolderWith(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, async paths =>
+    {
+        var dialog = new TextPromptWindow(T("New folder with selection"), T("New folder"), getTheme(), T("Name")) { Owner = owner };
+        if (dialog.ShowDialog() == true) await TransferAsync(() => services.Changes.MoveToNewFolderAsync(paths, folder.GetFolder(items), dialog.Value));
+    });
+
     public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
 
     public IReadOnlyList<FileItem> FindTemplates() => services.Templates.GetTemplates();

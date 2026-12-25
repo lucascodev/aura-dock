@@ -16,6 +16,7 @@ internal sealed class ItemShortcuts(FolderCommands commands)
         ModifierKeys.Shift when key == Key.F6 && selection.Count > 0 => Run(() => commands.MoveToOtherSide(selection)),
         ModifierKeys.Control => RunControlKey(key, selection),
         ModifierKeys.Control | ModifierKeys.Shift => RunControlShiftKey(key, selection),
+        ModifierKeys.Control | ModifierKeys.Alt when key == Key.N && selection.Count > 0 => Run(() => commands.CreateFolderWith(selection)),
         ModifierKeys.Alt when key == Key.Enter && selection.Count > 0 => Run(() => commands.ShowInformation(selection)),
         ModifierKeys.Alt when FindTag(key) is { } tag && selection.Count > 0 => Run(() => commands.ToggleTag(selection, tag)),
         _ => false
