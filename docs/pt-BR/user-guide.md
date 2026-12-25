@@ -162,6 +162,7 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+F3` | Ir para o outro lado |
 | `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
 | `F11` | Mostrar ou ocultar as informações |
+| `Alt+Enter` | Informações do que está selecionado, com o tamanho das pastas |
 | `F4` | Mostrar ou ocultar o terminal |
 | `Ctrl+1` a `Ctrl+4` | Ícones, lista, colunas ou galeria |
 | `Alt+1` a `Alt+7` | Colocar uma etiqueta colorida no que está selecionado, ou tirar |

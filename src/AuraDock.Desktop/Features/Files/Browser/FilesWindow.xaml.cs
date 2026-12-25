@@ -94,7 +94,9 @@ public partial class FilesWindow : Window, IThemedWindow
         };
         panes.SelectionChanged += () =>
         {
-            if (tab == tabs.Current) panels.UpdateInformation();
+            if (tab != tabs.Current) return;
+            UpdateSelectionText();
+            panels.UpdateInformation();
         };
         FolderArea.Children.Add(panes);
         tabs.Add(tab);
@@ -165,7 +167,16 @@ public partial class FilesWindow : Window, IThemedWindow
         }
         UpdatePlaces();
         Title = ViewModel.Title;
+        UpdateSelectionText();
         panels.Update();
+    }
+
+    // The size of a folder is not known without reading all of it, which the information does when the person asks.
+    private void UpdateSelectionText()
+    {
+        var items = Folder.Selection.Select(item => item.Item).ToList();
+        var count = items.Count == 1 ? T("1 selected") : T($"{items.Count} selected");
+        SelectionText.Text = items.Count == 0 ? "" : items.Any(item => item.IsFolder) ? count : $"{count}, {FileSizeFormatter.Format(items.Sum(item => item.Size))}";
     }
 
     private Button CreateAddButton()

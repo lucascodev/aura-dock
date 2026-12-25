@@ -74,6 +74,7 @@ Before a release, or after changing one of these:
 - [ ] Select with `Ctrl+S` and a pattern such as `*.jpg; *.png`, in icons and in columns, and invert with `Ctrl+Shift+I`
 - [ ] Add a template from the menu of a folder, create a document from it there and on the desktop, and undo
 - [ ] Show two folders with `F3`, drag a file from one to the other, and copy and move with `Shift+F5` and `Shift+F6`
+- [ ] Select several folders and files, here and on the desktop, and see their size with `Alt+Enter`
 - [ ] Show the information with `F11` and select an image, a text, a folder and a file that is only in OneDrive
 - [ ] Show the terminal with `F4`, change the folder on the screen and with `cd`, and close the window with a command running
 - [ ] Change the size of the icons with `Ctrl` and the wheel, close the window and open it again: the size is the same

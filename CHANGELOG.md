@@ -4,6 +4,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Information** for several items at once in the menu of the files and of the desktop, or with `Alt+Enter`: the total size, what is inside the folders and which items take the most.
+- The bottom of the file manager shows how many items are selected, and the size when they are files.
+- With several folders selected, the information panel also calculates their size.
+
 ## [0.4.2] - 2026-12-25
 
 ### Fixed

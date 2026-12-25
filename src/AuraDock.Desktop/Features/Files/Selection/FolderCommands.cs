@@ -165,6 +165,17 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         Run(() => new FileInfoWindow(path, item?.Icon ?? folder.FolderIcon, services.Tools, getTheme()) { Owner = owner }.Show());
     }
 
+    public void ShowInformation(IReadOnlyList<FileItemViewModel> items)
+    {
+        if (items.Count == 1)
+        {
+            ShowInformation(items[0].Item.FullPath, items[0]);
+            return;
+        }
+        var files = items.Where(item => item.CanChange).Select(item => item.Item).ToList();
+        if (files.Count > 0) Run(() => new SelectionInfoWindow(files, folder.FolderIcon, services.Tools, getTheme()) { Owner = owner }.Show());
+    }
+
     // Drives, computers and shares can be selected, but must never be moved or deleted.
     private static void WithFiles(IReadOnlyList<FileItemViewModel> items, Action<List<string>> action)
     {
