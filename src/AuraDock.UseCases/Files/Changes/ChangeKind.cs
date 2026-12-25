@@ -6,5 +6,6 @@ public enum ChangeKind
     Copy,
     Move,
     Create,
+    Gather,
     Trash
 }

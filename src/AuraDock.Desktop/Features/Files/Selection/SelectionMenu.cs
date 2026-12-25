@@ -15,6 +15,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         var entries = new List<MenuEntry>();
         var single = selection.Count == 1 ? selection[0] : null;
         if (single is not null) AddOpening(entries, single);
+        else entries.AddRange([new MenuEntry(T($"Open {selection.Count} items"), () => commands.Open(selection), "Enter"), MenuEntry.Separator]);
 
         entries.Add(new MenuEntry(T("Cut"), () => commands.Cut(selection), "Ctrl+X"));
         entries.Add(new MenuEntry(T("Copy"), () => commands.Copy(selection), "Ctrl+C"));
@@ -24,6 +25,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
             entries.Add(new MenuEntry(T("Copy to the other side"), () => commands.CopyToOtherSide(selection), "Shift+F5"));
             entries.Add(new MenuEntry(T("Move to the other side"), () => commands.MoveToOtherSide(selection), "Shift+F6"));
         }
+        entries.Add(new MenuEntry(T("New folder with selection…"), () => commands.CreateFolderWith(selection), "Ctrl+Alt+N"));
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Rename…") : T($"Rename {selection.Count} items…"), () => commands.Rename(selection), "F2"));
         if (single is not null) entries.Add(new MenuEntry(T("Create shortcut"), () => commands.CreateShortcut(single)));
         entries.Add(new MenuEntry(selection.Count == 1 ? T("Compress to ZIP") : T($"Compress {selection.Count} items to ZIP"), () => commands.Compress(selection)));

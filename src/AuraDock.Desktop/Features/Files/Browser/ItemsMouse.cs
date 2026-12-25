@@ -8,13 +8,14 @@ namespace AuraDock.Desktop.Features.Files.Browser;
 // Opening, dragging and dropping in a list of files.
 internal sealed class ItemsMouse
 {
-    private readonly ListBox list;
+    private readonly ItemsListBox list;
     private readonly FilesViewModel viewModel;
     private readonly FilesCommands commands;
     private readonly Func<string> getFolder;
     private Point? pressedAt;
+    private FileItemViewModel? pressedAmongOthers;
 
-    public ItemsMouse(ListBox list, FilesViewModel viewModel, FilesCommands commands, Func<string> getFolder)
+    public ItemsMouse(ItemsListBox list, FilesViewModel viewModel, FilesCommands commands, Func<string> getFolder)
     {
         this.list = list;
         this.viewModel = viewModel;
@@ -22,7 +23,7 @@ internal sealed class ItemsMouse
         this.getFolder = getFolder;
         list.MouseRightButtonUp += OnRightClicked;
         list.PreviewMouseDown += OnPressed;
-        list.PreviewMouseLeftButtonUp += (_, _) => pressedAt = null;
+        list.PreviewMouseLeftButtonUp += (_, _) => OnReleased();
         list.PreviewMouseMove += OnMouseMove;
         list.Drop += OnDropped;
     }
@@ -35,10 +36,30 @@ internal sealed class ItemsMouse
     private void OnPressed(object sender, MouseButtonEventArgs arguments)
     {
         var item = FindItem(arguments.OriginalSource);
-        if (arguments.ChangedButton == MouseButton.Left) pressedAt = item is null ? null : arguments.GetPosition(list);
+        if (arguments.ChangedButton == MouseButton.Left) OnLeftPressed(item, arguments);
         if (arguments.ChangedButton != MouseButton.Middle || item is not { Item.IsFolder: true }) return;
         arguments.Handled = true;
         commands.OpenTab(item.Item.FullPath);
+    }
+
+    private void OnLeftPressed(FileItemViewModel? item, MouseButtonEventArgs arguments)
+    {
+        pressedAt = item is null ? null : arguments.GetPosition(list);
+        pressedAmongOthers = null;
+        var isAmongOthers = item is not null && list.SelectedItems.Count > 1 && list.SelectedItems.Contains(item);
+        if (!isAmongOthers || arguments.ClickCount > 1 || Keyboard.Modifiers != ModifierKeys.None) return;
+        // The list would reduce the selection to this item before a drag of all of them could start.
+        pressedAmongOthers = item;
+        arguments.Handled = true;
+        if (!list.IsKeyboardFocusWithin) list.Focus();
+    }
+
+    private void OnReleased()
+    {
+        pressedAt = null;
+        if (pressedAmongOthers is not { } item) return;
+        pressedAmongOthers = null;
+        list.SelectOnly([item]);
     }
 
     private void OnRightClicked(object sender, MouseButtonEventArgs arguments)
@@ -56,6 +77,7 @@ internal sealed class ItemsMouse
         var distance = arguments.GetPosition(list) - start;
         if (distance.Length < SystemParameters.MinimumHorizontalDragDistance * 2) return;
         pressedAt = null;
+        pressedAmongOthers = null;
         var paths = ItemSelection.Get(list).Where(item => item.CanChange).Select(item => item.Item.FullPath).ToArray();
         if (paths.Length == 0) return;
         var data = new DataObject(DataFormats.FileDrop, paths);

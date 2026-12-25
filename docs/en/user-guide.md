@@ -162,6 +162,8 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+F3` | Go to the other side |
 | `Shift+F5`, `Shift+F6` | Copy or move what is selected to the other side |
 | `F11` | Show or hide the information |
+| `Enter` | Open what is selected, each folder in a new tab when there are several items |
+| `Ctrl+Alt+N` | Create a folder and move what is selected to it |
 | `Alt+Enter` | Information about what is selected, with the size of the folders |
 | `F4` | Show or hide the terminal |
 | `Ctrl+1` to `Ctrl+4` | Icons, list, columns or gallery |
@@ -177,6 +179,8 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+Z` | Undo the last change to the files |
 
 To move files to the folder of another tab, drag them to the tab. Hold them over it for a moment to open the tab and choose a folder inside it.
+
+Files can also be dropped on the places of the sidebar. In the same drive they are moved, and to another drive they are copied. Hold `Ctrl` to copy always.
 
 To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
 
@@ -220,7 +224,7 @@ These options are also in the button **More tools**. The lines between the folde
 
 ### Undo
 
-`Ctrl+Z` undoes copying, moving, renaming, creating, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
+`Ctrl+Z` undoes copying, moving, renaming, creating, gathering items in a new folder, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
 
 - What was copied or created goes to the trash, and is not erased.
 - No file is replaced when an item goes back to its place.

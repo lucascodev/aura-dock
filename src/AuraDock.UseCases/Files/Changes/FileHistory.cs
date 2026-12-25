@@ -10,6 +10,9 @@ public sealed class FileHistory
     // Holding Ctrl+Z asks for the next one before the first has finished.
     private readonly SemaphoreSlim turn = new(1, 1);
 
+    // Comes from the thread where the files changed.
+    public event Action? Changed;
+
     public ChangeKind? Last
     {
         get
@@ -25,6 +28,7 @@ public sealed class FileHistory
             changes.AddLast(change);
             if (changes.Count > Capacity) changes.RemoveFirst();
         }
+        Changed?.Invoke();
     }
 
     public async Task UndoAsync()
@@ -67,5 +71,6 @@ public sealed class FileHistory
             if (rest is not null) changes.AddAfter(place, rest);
             changes.Remove(place);
         }
+        Changed?.Invoke();
     }
 }

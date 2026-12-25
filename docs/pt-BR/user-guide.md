@@ -162,6 +162,8 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+F3` | Ir para o outro lado |
 | `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
 | `F11` | Mostrar ou ocultar as informações |
+| `Enter` | Abrir o que está selecionado, com cada pasta em uma nova aba quando são vários itens |
+| `Ctrl+Alt+N` | Criar uma pasta e mover para ela o que está selecionado |
 | `Alt+Enter` | Informações do que está selecionado, com o tamanho das pastas |
 | `F4` | Mostrar ou ocultar o terminal |
 | `Ctrl+1` a `Ctrl+4` | Ícones, lista, colunas ou galeria |
@@ -177,6 +179,8 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+Z` | Desfazer a última mudança nos arquivos |
 
 Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um instante sobre ela para abrir a aba e escolher uma pasta lá dentro.
+
+Também dá para soltar arquivos nos locais da barra lateral. No mesmo disco eles são movidos, e para outro disco são copiados. Segure `Ctrl` para copiar sempre.
 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
@@ -220,7 +224,7 @@ Essas opções também estão no botão **Mais ferramentas**. Dá para arrastar 
 
 ### Desfazer
 
-`Ctrl+Z` desfaz copiar, mover, renomear, criar, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
+`Ctrl+Z` desfaz copiar, mover, renomear, criar, reunir itens em uma nova pasta, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
 
 - O que foi copiado ou criado vai para a Lixeira, e não é apagado.
 - Nenhum arquivo é substituído quando um item volta para o lugar.

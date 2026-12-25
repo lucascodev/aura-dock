@@ -112,6 +112,51 @@ public sealed class ChangeFilesTests : IDisposable
     }
 
     [Fact]
+    public async Task ItemsGoToANewFolderAndUndoingLeavesNoTrace()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        files.CreateFile("from/New/other.txt", "other");
+
+        await changes.MoveToNewFolderAsync([GetPath("from/one.txt"), GetPath("from/album")], GetPath("from"), "New");
+        Assert.Equal("one", Read("from/New 2/one.txt"));
+        Assert.Equal("two", Read("from/New 2/album/two.txt"));
+        Assert.Equal(ChangeKind.Gather, history.Last);
+
+        await history.UndoAsync();
+
+        Assert.Equal("one", Read("from/one.txt"));
+        Assert.Equal("two", Read("from/album/two.txt"));
+        Assert.False(Directory.Exists(GetPath("from/New 2")));
+        Assert.Equal("other", Read("from/New/other.txt"));
+        Assert.Null(history.Last);
+    }
+
+    [Fact]
+    public async Task UndoingANewFolderKeepsWhatWasAddedLater()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await changes.MoveToNewFolderAsync([GetPath("from/one.txt")], GetPath("from"), "New");
+        files.CreateFile("from/New/later.txt", "later");
+
+        await history.UndoAsync();
+
+        Assert.Equal("one", Read("from/one.txt"));
+        Assert.Equal("later", Read("from/New/later.txt"));
+    }
+
+    [Fact]
+    public async Task AnInvalidNameCreatesNoFolder()
+    {
+        foreach (var name in new[] { "", " . ", "a/b", @"..\outside" })
+        {
+            Assert.True(await FailsAsync(() => changes.MoveToNewFolderAsync([GetPath("from/one.txt")], GetPath("from"), name)));
+        }
+        Assert.Equal("one", Read("from/one.txt"));
+        Assert.Equal(GetPath("from/album"), Assert.Single(Directory.GetDirectories(GetPath("from"))));
+        Assert.Null(history.Last);
+    }
+
+    [Fact]
     public async Task WhatWentToTheTrashComesBack()
     {
         if (!OperatingSystem.IsWindows()) return;
@@ -203,11 +248,13 @@ public sealed class ChangeFilesTests : IDisposable
 
     private string Read(string name) => File.ReadAllText(GetPath(name));
 
-    private async Task<bool> FailsAsync()
+    private Task<bool> FailsAsync() => FailsAsync(history.UndoAsync);
+
+    private static async Task<bool> FailsAsync(Func<Task> action)
     {
         try
         {
-            await history.UndoAsync();
+            await action();
             return false;
         }
         catch (IOException)

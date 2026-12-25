@@ -15,6 +15,7 @@ internal static class UndoEntry
         ChangeKind.Rename => T("Undo rename"),
         ChangeKind.Copy => T("Undo copy"),
         ChangeKind.Move => T("Undo move"),
+        ChangeKind.Gather => T("Undo new folder with selection"),
         ChangeKind.Trash => T("Undo move to Trash"),
         _ => T("Undo new item")
     };
