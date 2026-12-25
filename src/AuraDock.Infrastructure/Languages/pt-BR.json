@@ -1465,5 +1465,7 @@
   "Calculating… {0}": "Calculando… {0}",
   "Largest": "Maiores",
   "Several folders": "Várias pastas",
-  "Could not be read: {0}": "Não foi possível ler: {0}"
+  "Could not be read: {0}": "Não foi possível ler: {0}",
+  "1 selected": "1 selecionado",
+  "{0} selected": "{0} selecionados"
 }
