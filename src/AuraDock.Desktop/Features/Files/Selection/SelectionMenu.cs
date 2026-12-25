@@ -15,6 +15,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
         var entries = new List<MenuEntry>();
         var single = selection.Count == 1 ? selection[0] : null;
         if (single is not null) AddOpening(entries, single);
+        else entries.AddRange([new MenuEntry(T($"Open {selection.Count} items"), () => commands.Open(selection), "Enter"), MenuEntry.Separator]);
 
         entries.Add(new MenuEntry(T("Cut"), () => commands.Cut(selection), "Ctrl+X"));
         entries.Add(new MenuEntry(T("Copy"), () => commands.Copy(selection), "Ctrl+C"));
