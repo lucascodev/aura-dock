@@ -1,4 +1,6 @@
+using System.Globalization;
 using AuraDock.UseCases.Files.Browsing;
+using AuraDock.UseCases.Files.Renaming;
 using AuraDock.UseCases.Files.Transfer;
 using AuraDock.UseCases.Files.Trash;
 
@@ -10,6 +12,9 @@ public sealed class ChangeFiles(IFileSystem files, IFileTransfer transfer, ITras
     public void CreateFolder(string parent, string name) => AddNew(files.CreateFolder(parent, name));
 
     public void CreateTextFile(string parent, string name) => AddNew(files.CreateTextFile(parent, name));
+
+    public void CreateImage(string parent, byte[] png, DateTime now) =>
+        AddNew(files.CreateImage(parent, T($"Image {now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture)}"), png));
 
     public void CreateFromTemplate(string template, string parent) => AddNew(files.CreateFromTemplate(template, parent));
 
@@ -27,6 +32,21 @@ public sealed class ChangeFiles(IFileSystem files, IFileTransfer transfer, ITras
 
     public async Task MoveAsync(IReadOnlyList<string> paths, string destination) =>
         AddMoved(ChangeKind.Move, await transfer.MoveAsync(paths, destination).ConfigureAwait(false));
+
+    public async Task MoveToNewFolderAsync(IReadOnlyList<string> paths, string parent, string name)
+    {
+        var folder = files.CreateFolder(parent, RequiredName.Read(name));
+        var result = TransferResult.Nothing;
+        try
+        {
+            result = await transfer.MoveAsync(paths, folder).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (result.Items.Count == 0) await GatheredItems.RemoveIfEmptyAsync(folder, files, trash).ConfigureAwait(false);
+        }
+        Add(ChangeKind.Gather, result, new GatheredItems(folder, new MovedItems(ChangeKind.Move, result.Items, transfer), files, trash));
+    }
 
     public async Task MoveToTrashAsync(IReadOnlyList<string> paths) =>
         AddMoved(ChangeKind.Trash, await trash.MoveToTrashAsync(paths).ConfigureAwait(false));

@@ -4,6 +4,28 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [0.5.0] - 2026-12-25
+
+The file manager shows how much everything takes, and saves steps in what is done every day. Everything works in the three styles.
+
+### Added
+
+- **Information** for several items at once in the menu of the files and of the desktop, or with `Alt+Enter`: the total size, what is inside the folders and which items take the most.
+- The bottom of the file manager shows how many items are selected, and the size when they are files.
+- With several folders selected, the information panel also calculates their size.
+- **Open** and `Enter` open everything that is selected. In the file manager, each folder opens in a new tab.
+- **New folder with selection…** (`Ctrl+Alt+N`) creates a folder and moves the selected items to it. `Ctrl+Z` undoes both at once.
+- Files can be dropped on the places of the sidebar: folders, drives and favorites.
+- The bottom of the file manager shows the free space of the drive.
+- **Calculate the size of the folders**, in the button **Sort** or in the menu of the folder: each folder shows how much it takes, from the largest to the smallest.
+- `Ctrl+V` saves a copied image or a screenshot as a PNG file, in the file manager and on the desktop.
+- `Ctrl+Shift+T` opens again the tabs that were closed, in the same place and with the same folders.
+- The file manager remembers how the files were sorted.
+
+### Fixed
+
+- In the file manager, dragging one of several selected items takes all of them. Before, the others lost the selection and stayed behind.
+
 ## [0.4.2] - 2026-12-25
 
 ### Fixed

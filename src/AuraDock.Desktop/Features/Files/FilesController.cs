@@ -7,6 +7,7 @@ using AuraDock.Desktop.Shell;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Files.Browsing;
+using AuraDock.UseCases.Files.Details;
 using AuraDock.UseCases.Theming;
 
 namespace AuraDock.Desktop.Features.Files;
@@ -15,6 +16,7 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 {
     private readonly BrowseFolder browse = new(services.Files);
     private readonly SearchFolder search = new(services.Files);
+    private readonly MeasureFolders measure = new(services.Tools);
     private readonly List<FilesWindow> open = [];
 
     public FilesActions Actions => new(popups.ShowMenuAt, ToggleFavorite, folder => Show(themes.Load(), folder), terminal.TryOpenFolder);
@@ -51,7 +53,7 @@ internal sealed class FilesController(FilesServices services, IThemeRepository t
 
     // A tab may be opened long after the window, and the pinned folders may be others by then.
     private FilesViewModel OpenFolder(FilesTheme look, string? path, double zoom) =>
-        new(services.Files, browse, search, services.Tags, icons, look with { Favorites = themes.Load().Files.Favorites }, zoom, path);
+        new(services.Files, browse, search, measure, services.Tags, icons, look with { Favorites = themes.Load().Files.Favorites }, zoom, path);
 
     // The last one used is the one that comes back from the dock.
     private void MoveToEnd(FilesWindow window)

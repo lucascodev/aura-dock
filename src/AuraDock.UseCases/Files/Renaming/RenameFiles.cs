@@ -14,8 +14,7 @@ public sealed class RenameFiles(IFileRenamer renamer, FileHistory history)
 
     public void Rename(FileItem item, string name)
     {
-        var newName = FileName.Clean(name);
-        if (!FileName.IsValid(newName)) throw new IOException(T("The name cannot be empty or contain \\ / : * ? \" < > |"));
+        var newName = RequiredName.Read(name);
         if (newName == item.Name) return;
         Run([new RenameStep(item.Name, item.FullPath, LocationPath.Combine(RenamePlan.GetFolder(item), newName))]);
     }

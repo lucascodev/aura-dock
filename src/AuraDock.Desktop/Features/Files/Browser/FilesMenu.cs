@@ -20,12 +20,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
 
     public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
 
-    public IReadOnlyList<MenuEntry> CreateTools(Action addTab, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
+    public IReadOnlyList<MenuEntry> CreateTools(IReadOnlyList<MenuEntry> tabs, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
     {
         var path = viewModel.CurrentPath;
         List<MenuEntry> entries =
         [
-            new(T("New tab"), addTab, "Ctrl+T"),
+            .. tabs,
             new(T("New window"), () => commands.OpenWindow(path), "Ctrl+N"),
             new(T("Go to a path…"), editAddress, "Ctrl+L"),
             MenuEntry.Separator,
@@ -47,6 +47,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         return entries;
     }
 
+    public IReadOnlyList<MenuEntry> CreateSizeEntries()
+    {
+        if (viewModel.IsMeasuringFolders) return [new MenuEntry(T("Stop calculating the folders"), viewModel.StopMeasuringFolders)];
+        return viewModel.HasFolders ? [new MenuEntry(T("Calculate the size of the folders"), viewModel.MeasureFolders)] : [];
+    }
+
     private List<MenuEntry> CreateForFolder(Action showTemplates)
     {
         var path = viewModel.CurrentPath;
@@ -56,7 +62,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("New folder"), commands.CreateFolder, "Ctrl+Shift+N"));
             entries.Add(new MenuEntry(T("New text file"), commands.CreateTextFile));
             entries.Add(TemplateMenu.CreateEntry(showTemplates));
-            if (FileClipboard.HasFiles) entries.Add(new MenuEntry(T("Paste"), commands.Paste, "Ctrl+V"));
+            PasteEntry.Add(entries, commands);
             UndoEntry.Add(entries, commands);
             entries.Add(MenuEntry.Separator);
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
@@ -67,11 +73,12 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(new MenuEntry(T("Connect to server…"), commands.ConnectToServer, "Ctrl+K"));
             entries.Add(new MenuEntry(T("Map network drive…"), commands.MapDrive));
         }
-        entries.Add(new MenuEntry(T("Refresh"), viewModel.Load, "F5"));
+        entries.Add(new MenuEntry(T("Refresh"), viewModel.Reload, "F5"));
         if (!LocationPath.IsTag(path)) entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (viewModel.AcceptsFiles)
         {
             entries.Add(MenuEntry.Separator);
+            entries.AddRange(CreateSizeEntries());
             entries.Add(new MenuEntry(T("Folder information"), () => commands.ShowInformation(path, null)));
         }
         return entries;

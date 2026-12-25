@@ -155,6 +155,7 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+N` | New window |
 | `Ctrl+T` | New tab |
 | `Ctrl+W` | Close the tab, or the window when it is the last one |
+| `Ctrl+Shift+T` | Open the last closed tab again |
 | `Ctrl+Shift+W` | Close the window with all of its tabs |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Next and previous tab |
 | Middle button on a folder | Open the folder in a new tab |
@@ -162,6 +163,9 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Ctrl+F3` | Go to the other side |
 | `Shift+F5`, `Shift+F6` | Copy or move what is selected to the other side |
 | `F11` | Show or hide the information |
+| `Enter` | Open what is selected, each folder in a new tab when there are several items |
+| `Ctrl+Alt+N` | Create a folder and move what is selected to it |
+| `Alt+Enter` | Information about what is selected, with the size of the folders |
 | `F4` | Show or hide the terminal |
 | `Ctrl+1` to `Ctrl+4` | Icons, list, columns or gallery |
 | `Alt+1` to `Alt+7` | Put a color tag on what is selected, or take it off |
@@ -173,9 +177,12 @@ Besides folders and disks, the sidebar shows the network, mapped drives and the 
 | `Enter` in the search | Search the subfolders too |
 | `Shift+Delete` | Delete without going through the trash |
 | `F2` | Rename what is selected, one item or several |
+| `Ctrl+V` | Paste what was copied. An image that is not in a file becomes a PNG file |
 | `Ctrl+Z` | Undo the last change to the files |
 
 To move files to the folder of another tab, drag them to the tab. Hold them over it for a moment to open the tab and choose a folder inside it.
+
+Files can also be dropped on the places of the sidebar. In the same drive they are moved, and to another drive they are copied. Hold `Ctrl` to copy always.
 
 To rename several items, select them and press `F2`. There are three ways: replace a text, add a text before or after the name, or give one name with a number, such as `Trip 01.jpg`. The window shows each name before and after, and nothing changes until you confirm. The numbers follow the order of the screen, and the extension of the files is kept.
 
@@ -183,11 +190,17 @@ No file is replaced: with a name that is repeated or already exists, the button 
 
 ### Views and groups
 
-The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. Both choices are kept for the next time.
+The button **Choose the view** changes how the items appear, and the button **Sort** also puts them in groups by type, date or size. These choices, and the order, are kept for the next time.
 
 - **Icons** and **List.**
 - **Columns.** Each folder opens beside the one it is in, and a file shows its preview. `→` enters the folder, and `←` goes back to the previous column. A click on the empty space of a column goes to its folder. The results of a search appear as a list.
 - **Gallery.** A large preview, with the other files in a line below it. The groups only change the order here, without titles. Files that are only online have no preview, so that they are not downloaded.
+
+### Size of the folders
+
+In the button **Sort**, or in the menu of the empty space, choose **Calculate the size of the folders**. The sizes appear as they are ready, and in the end the folders go from the largest to the smallest.
+
+Large folders take a while, because everything inside them is read. That is why it only happens when you ask. The same menu stops it, and so does going to another folder. When something changes inside a folder, its size may disappear or be out of date: calculate again, or press `F5` to clear the sizes.
 
 ### Color tags
 
@@ -219,7 +232,7 @@ These options are also in the button **More tools**. The lines between the folde
 
 ### Undo
 
-`Ctrl+Z` undoes copying, moving, renaming, creating, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
+`Ctrl+Z` undoes copying, moving, renaming, creating, gathering items in a new folder, compressing, extracting and moving to the trash. The menu of the folder shows what will be undone. It goes back up to 20 changes, until the dock closes.
 
 - What was copied or created goes to the trash, and is not erased.
 - No file is replaced when an item goes back to its place.

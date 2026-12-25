@@ -4,6 +4,28 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-25
+
+O gerenciador de arquivos mostra quanto cada coisa ocupa e poupa passos no que se faz todo dia. Tudo funciona nos três estilos.
+
+### Adicionado
+
+- **Informações** de vários itens de uma vez no menu dos arquivos e da área de trabalho, ou com `Alt+Enter`: o tamanho total, o que há dentro das pastas e quais itens ocupam mais.
+- O rodapé do gerenciador de arquivos mostra quantos itens estão selecionados, e o tamanho quando são arquivos.
+- Com várias pastas selecionadas, o painel de informações também calcula o tamanho delas.
+- **Abrir** e `Enter` abrem tudo o que está selecionado. No gerenciador de arquivos, cada pasta abre em uma nova aba.
+- **Nova pasta com a seleção…** (`Ctrl+Alt+N`) cria uma pasta e move os itens selecionados para ela. `Ctrl+Z` desfaz as duas coisas de uma vez.
+- Dá para soltar arquivos nos locais da barra lateral: pastas, discos e favoritos.
+- O rodapé do gerenciador de arquivos mostra o espaço livre do disco.
+- **Calcular o tamanho das pastas**, no botão **Ordenar** ou no menu da pasta: cada pasta mostra quanto ocupa, da maior para a menor.
+- `Ctrl+V` salva uma imagem copiada ou uma captura de tela como arquivo PNG, no gerenciador de arquivos e na área de trabalho.
+- `Ctrl+Shift+T` abre de novo as abas que foram fechadas, no mesmo lugar e com as mesmas pastas.
+- O gerenciador de arquivos lembra a ordenação escolhida.
+
+### Corrigido
+
+- No gerenciador de arquivos, arrastar um entre vários itens selecionados leva todos. Antes, os outros perdiam a seleção e ficavam para trás.
+
 ## [0.4.2] - 2026-12-25
 
 ### Corrigido

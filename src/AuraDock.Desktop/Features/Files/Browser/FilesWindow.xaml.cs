@@ -25,9 +25,11 @@ public partial class FilesWindow : Window, IThemedWindow
     private readonly FilesActions actions;
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
+    private readonly ClosedTabs closedTabs = new();
     private readonly FilesZoom zoom;
     private readonly FilesPanels panels;
     private readonly SidebarButtons buttons;
+    private readonly FolderFooter footer;
     private ShellTheme theme;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
@@ -48,9 +50,11 @@ public partial class FilesWindow : Window, IThemedWindow
         tabs = new TabGroup<FilesTab>(strip);
         tabs.Selected += ShowTab;
         panels = CreatePanels(createTerminal);
+        footer = new FolderFooter(SelectionText, SpaceText, services.DiskSpace);
 
         SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
-        Activated += (_, _) => Panes.RefreshIfFast();
+        Activated += (_, _) => RefreshIfFast();
+        services.History.Changed += OnFilesChanged;
         Closing += OnClosing;
         RegionalDisplay.Changed += UpdateFormats;
         Closed += OnClosed;
@@ -83,7 +87,9 @@ public partial class FilesWindow : Window, IThemedWindow
         foreach (var folder in Folders) folder.SetFavorites(favorites);
     }
 
-    private FilesTab AddTab(string? path)
+    private FilesTab AddTab(string? path) => AddTab(path, tabs.Tabs.Count);
+
+    private FilesTab AddTab(string? path, int index)
     {
         var panes = new FolderPanes(CreateView, path) { Visibility = Visibility.Collapsed };
         var tab = new FilesTab(panes);
@@ -94,10 +100,12 @@ public partial class FilesWindow : Window, IThemedWindow
         };
         panes.SelectionChanged += () =>
         {
-            if (tab == tabs.Current) panels.UpdateInformation();
+            if (tab != tabs.Current) return;
+            footer.ShowSelection(Folder.Selection);
+            panels.UpdateInformation();
         };
         FolderArea.Children.Add(panes);
-        tabs.Add(tab);
+        tabs.Insert(tab, index);
         UpdateTabBar();
         return tab;
     }
@@ -107,9 +115,11 @@ public partial class FilesWindow : Window, IThemedWindow
         var viewModel = openFolder(theme.Files, path, zoom.Value);
         var settings = services.FolderView.Load();
         viewModel.Grouping = settings.Grouping;
+        viewModel.SetOrder(settings.Sort, settings.IsReversed);
         var commands = new FilesCommands(this, viewModel, services, () => theme, actions with { FindOtherSide = findOtherSide });
         var view = new FolderView(viewModel, commands, services.Tools, ShowMenu);
         view.SetLayout(settings.Layout);
+        view.OrderChosen += () => services.FolderView.Save(services.FolderView.Load() with { Sort = viewModel.Sort, IsReversed = viewModel.IsReversed });
         return view;
     }
 
@@ -137,10 +147,26 @@ public partial class FilesWindow : Window, IThemedWindow
             Close();
             return;
         }
+        closedTabs.Add(tabs.IndexOf(tab), tab.Panes);
         tabs.Remove(tab);
         FolderArea.Children.Remove(tab.Panes);
         tab.Close();
         UpdateTabBar();
+    }
+
+    private void ReopenTab()
+    {
+        if (closedTabs.Take() is not { } closed) return;
+        var tab = AddTab(closed.Sides[0].Path, closed.Index);
+        tab.Panes.Restore(closed);
+        tabs.Select(tab);
+    }
+
+    private List<MenuEntry> CreateTabEntries()
+    {
+        var entries = new List<MenuEntry> { new(T("New tab"), AddTabInFront, "Ctrl+T") };
+        if (closedTabs.HasAny) entries.Add(new MenuEntry(T("Reopen the closed tab"), ReopenTab, "Ctrl+Shift+T"));
+        return entries;
     }
 
     // With one tab there is nothing to choose, and the window stays as it always was.
@@ -165,8 +191,19 @@ public partial class FilesWindow : Window, IThemedWindow
         }
         UpdatePlaces();
         Title = ViewModel.Title;
+        footer.ShowSelection(Folder.Selection);
+        footer.ShowSpace(ViewModel.CurrentPath);
         panels.Update();
     }
+
+    private void RefreshIfFast()
+    {
+        Panes.RefreshIfFast();
+        footer.ShowSpace(ViewModel.CurrentPath);
+    }
+
+    // Copying to a subfolder takes space without changing what this folder shows.
+    private void OnFilesChanged() => Dispatcher.BeginInvoke(() => footer.ShowSpace(ViewModel.CurrentPath));
 
     private Button CreateAddButton()
     {
@@ -193,6 +230,8 @@ public partial class FilesWindow : Window, IThemedWindow
     private void OnClosed(object? sender, EventArgs arguments)
     {
         RegionalDisplay.Changed -= UpdateFormats;
+        services.History.Changed -= OnFilesChanged;
+        footer.Close();
         zoom.SaveNow();
         panels.Close();
         foreach (var tab in tabs.Tabs) tab.Close();
@@ -226,6 +265,7 @@ public partial class FilesWindow : Window, IThemedWindow
         PlacesList.PreviewMouseDown += OnPlacePressed;
         PlacesList.PreviewMouseRightButtonDown += (_, arguments) => arguments.Handled = true;
         PlacesList.PreviewMouseRightButtonUp += OnPlaceRightClicked;
+        _ = new PlacesDrop(PlacesList, () => Folder.Commands);
         PreviewKeyDown += OnKeyDown;
         FolderArea.PreviewMouseWheel += OnWheel;
     }
@@ -266,9 +306,10 @@ public partial class FilesWindow : Window, IThemedWindow
     private void ShowSortMenu()
     {
         (string Text, FileSort Sort)[] options = [(T("Name"), FileSort.Name), (T("Date modified"), FileSort.Modified), (T("Size"), FileSort.Size), (T("Type"), FileSort.Type)];
-        var entries = options.Select(option => new MenuEntry(option.Text, () => ViewModel.Sort = option.Sort, ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
+        var entries = options.Select(option => new MenuEntry(option.Text, () => Folder.ChooseOrder(option.Sort, ViewModel.IsReversed), ViewModel.Sort == option.Sort ? T("Current") : "")).ToList();
         entries.Add(MenuEntry.Separator);
-        entries.Add(new MenuEntry(T("Reverse order"), () => ViewModel.IsReversed = !ViewModel.IsReversed, ViewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.Add(new MenuEntry(T("Reverse order"), () => Folder.ChooseOrder(ViewModel.Sort, !ViewModel.IsReversed), ViewModel.IsReversed ? T("Active", "feminine") : ""));
+        entries.AddRange(Folder.Menu.CreateSizeEntries());
         entries.Add(MenuEntry.Separator);
         entries.AddRange(CreateGroupEntries());
         ShowMenuBelow(SortButton, entries);
@@ -286,7 +327,7 @@ public partial class FilesWindow : Window, IThemedWindow
         services.FolderView.Save(services.FolderView.Load() with { Grouping = grouping });
     }
 
-    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(AddTabInFront, panels.CreateEntries(), ShowAddress, Folder.CreateSelectionEntries()));
+    private void ShowToolsMenu() => ShowMenuBelow(MoreButton, Folder.Menu.CreateTools(CreateTabEntries(), panels.CreateEntries(), ShowAddress, Folder.CreateSelectionEntries()));
 
     private void ShowMenuBelow(FrameworkElement anchor, IReadOnlyList<MenuEntry> entries) => ShowMenuAt(entries, anchor, new Point(0, anchor.ActualHeight));
 
@@ -414,6 +455,7 @@ public partial class FilesWindow : Window, IThemedWindow
         switch (key, modifiers)
         {
             case (Key.T, ModifierKeys.Control): AddTabInFront(); return true;
+            case (Key.T, both): ReopenTab(); return true;
             case (Key.W, ModifierKeys.Control): CloseTab(tabs.Current!); return true;
             case (Key.W, both): Close(); return true;
             case (Key.Tab or Key.PageDown, ModifierKeys.Control): tabs.SelectNext(1); return true;

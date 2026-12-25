@@ -17,10 +17,23 @@ namespace AuraDock.Desktop.Features.Files.Selection;
 internal class FolderCommands(Window owner, IFolderHost folder, FilesServices services, Func<ShellTheme> getTheme, FilesActions actions)
 {
     private const int CancelledByUser = 1223;
+    private const int MostOpenedWithoutAsking = 10;
 
     public bool HasCodeEditor => services.Tools.HasCodeEditor;
 
     public void Open(FileItemViewModel item) => Run(() => folder.OpenItem(item));
+
+    public void Open(IReadOnlyList<FileItemViewModel> items)
+    {
+        if (items.Count == 1)
+        {
+            Open(items[0]);
+            return;
+        }
+        if (items.Count > MostOpenedWithoutAsking && !Confirmation.Ask(owner, T($"Open {items.Count} items at once?"), T("Files"))) return;
+        // One by one, so that an item that cannot be opened does not stop the others.
+        foreach (var item in items) OpenBeside(item);
+    }
 
     public void OpenWindow(string path) => actions.OpenWindow(path);
 
@@ -49,6 +62,12 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void QuickLook(FileItemViewModel item) => Run(() => new QuickLookWindow(item, services.Tools, getTheme()) { Owner = owner }.Show());
 
     public void CreateFolder() => ChangeFolder(() => services.Changes.CreateFolder(folder.CurrentPath, T("New folder")));
+
+    public void CreateFolderWith(IReadOnlyList<FileItemViewModel> items) => WithFiles(items, async paths =>
+    {
+        var dialog = new TextPromptWindow(T("New folder with selection"), T("New folder"), getTheme(), T("Name")) { Owner = owner };
+        if (dialog.ShowDialog() == true) await TransferAsync(() => services.Changes.MoveToNewFolderAsync(paths, folder.GetFolder(items), dialog.Value));
+    });
 
     public void CreateTextFile() => ChangeFolder(() => services.Changes.CreateTextFile(folder.CurrentPath, T("New file")));
 
@@ -86,7 +105,7 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
         if (!folder.AcceptsFiles) return;
         await TransferAsync(() =>
         {
-            if (!FileClipboard.HasFiles) return Task.CompletedTask;
+            if (!FileClipboard.HasFiles) return PasteImageAsync();
             var (paths, isCut) = FileClipboard.Get();
             if (!isCut) return services.Changes.CopyAsync(paths, folder.CurrentPath);
             // Before moving, because until the end the person may copy something else.
@@ -163,6 +182,31 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
             return;
         }
         Run(() => new FileInfoWindow(path, item?.Icon ?? folder.FolderIcon, services.Tools, getTheme()) { Owner = owner }.Show());
+    }
+
+    public void ShowInformation(IReadOnlyList<FileItemViewModel> items)
+    {
+        if (items.Count == 1)
+        {
+            ShowInformation(items[0].Item.FullPath, items[0]);
+            return;
+        }
+        var files = items.Where(item => item.CanChange).Select(item => item.Item).ToList();
+        if (files.Count > 0) Run(() => new SelectionInfoWindow(files, folder.FolderIcon, services.Tools, getTheme()) { Owner = owner }.Show());
+    }
+
+    // The folder in use stays on the screen.
+    private void OpenBeside(FileItemViewModel item)
+    {
+        if (item.Item.IsFolder && HasTabs) OpenTab(item.Item.FullPath);
+        else Open(item);
+    }
+
+    private async Task PasteImageAsync()
+    {
+        if (!ClipboardImage.IsAvailable) return;
+        var destination = folder.CurrentPath;
+        if (await ClipboardImage.ReadPngAsync() is { } png) await Task.Run(() => services.Changes.CreateImage(destination, png, DateTime.Now));
     }
 
     // Drives, computers and shares can be selected, but must never be moved or deleted.

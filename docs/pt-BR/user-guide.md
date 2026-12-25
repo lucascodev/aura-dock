@@ -155,6 +155,7 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+N` | Nova janela |
 | `Ctrl+T` | Nova aba |
 | `Ctrl+W` | Fechar a aba, ou a janela quando for a última |
+| `Ctrl+Shift+T` | Abrir de novo a última aba fechada |
 | `Ctrl+Shift+W` | Fechar a janela com todas as abas |
 | `Ctrl+Tab`, `Ctrl+Shift+Tab` | Próxima aba e aba anterior |
 | Botão do meio em uma pasta | Abrir a pasta em uma nova aba |
@@ -162,6 +163,9 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Ctrl+F3` | Ir para o outro lado |
 | `Shift+F5`, `Shift+F6` | Copiar ou mover o que está selecionado para o outro lado |
 | `F11` | Mostrar ou ocultar as informações |
+| `Enter` | Abrir o que está selecionado, com cada pasta em uma nova aba quando são vários itens |
+| `Ctrl+Alt+N` | Criar uma pasta e mover para ela o que está selecionado |
+| `Alt+Enter` | Informações do que está selecionado, com o tamanho das pastas |
 | `F4` | Mostrar ou ocultar o terminal |
 | `Ctrl+1` a `Ctrl+4` | Ícones, lista, colunas ou galeria |
 | `Alt+1` a `Alt+7` | Colocar uma etiqueta colorida no que está selecionado, ou tirar |
@@ -173,9 +177,12 @@ Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapead
 | `Enter` na busca | Buscar também nas subpastas |
 | `Shift+Delete` | Excluir sem passar pela Lixeira |
 | `F2` | Renomear o que está selecionado, um item ou vários |
+| `Ctrl+V` | Colar o que foi copiado. Uma imagem que não está em um arquivo vira um arquivo PNG |
 | `Ctrl+Z` | Desfazer a última mudança nos arquivos |
 
 Para mover arquivos para a pasta de outra aba, arraste-os até a aba. Segure um instante sobre ela para abrir a aba e escolher uma pasta lá dentro.
+
+Também dá para soltar arquivos nos locais da barra lateral. No mesmo disco eles são movidos, e para outro disco são copiados. Segure `Ctrl` para copiar sempre.
 
 Para renomear vários itens, selecione todos e aperte `F2`. Há três jeitos: trocar um texto, adicionar um texto antes ou depois do nome, ou dar um nome só com um número, como `Viagem 01.jpg`. A janela mostra cada nome antes e depois, e nada muda até você confirmar. Os números seguem a ordem da tela, e a extensão dos arquivos é mantida.
 
@@ -183,11 +190,17 @@ Nenhum arquivo é substituído: com um nome repetido ou que já existe, o botão
 
 ### Visualizações e grupos
 
-O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. As duas escolhas ficam guardadas para a próxima vez.
+O botão **Escolher a visualização** muda como os itens aparecem, e o botão **Ordenar** também separa os itens em grupos por tipo, data ou tamanho. Essas escolhas, e a ordenação, ficam guardadas para a próxima vez.
 
 - **Ícones** e **Lista.**
 - **Colunas.** Cada pasta abre ao lado da pasta em que ela está, e um arquivo mostra a prévia dele. `→` entra na pasta, e `←` volta para a coluna anterior. Um clique no espaço vazio de uma coluna vai para a pasta dela. O resultado de uma busca aparece como lista.
 - **Galeria.** Uma prévia grande, com os outros arquivos em uma linha embaixo. Aqui os grupos só mudam a ordem, sem títulos. Arquivos que estão só na nuvem ficam sem prévia, para não serem baixados.
+
+### Tamanho das pastas
+
+No botão **Ordenar**, ou no menu do espaço vazio, escolha **Calcular o tamanho das pastas**. Os tamanhos aparecem conforme ficam prontos e, no fim, as pastas ficam da maior para a menor.
+
+Pastas grandes demoram um pouco, porque tudo dentro delas é lido. Por isso o cálculo só acontece quando você pede. O mesmo menu interrompe o cálculo, e ir para outra pasta também. Quando algo muda dentro de uma pasta, o tamanho dela pode sumir ou ficar desatualizado: calcule de novo, ou aperte `F5` para limpar os tamanhos.
 
 ### Etiquetas coloridas
 
@@ -219,7 +232,7 @@ Essas opções também estão no botão **Mais ferramentas**. Dá para arrastar 
 
 ### Desfazer
 
-`Ctrl+Z` desfaz copiar, mover, renomear, criar, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
+`Ctrl+Z` desfaz copiar, mover, renomear, criar, reunir itens em uma nova pasta, compactar, extrair e mover para a Lixeira. O menu da pasta mostra o que será desfeito. Dá para voltar até 20 mudanças, até o dock fechar.
 
 - O que foi copiado ou criado vai para a Lixeira, e não é apagado.
 - Nenhum arquivo é substituído quando um item volta para o lugar.

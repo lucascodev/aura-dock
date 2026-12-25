@@ -109,7 +109,9 @@
             <Border x:Name="TabBar" DockPanel.Dock="Top" Height="40" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Visibility="Collapsed" />
             <Border DockPanel.Dock="Bottom" Height="30" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <DockPanel Margin="16,0">
+                    <TextBlock x:Name="SpaceText" DockPanel.Dock="Right" FontSize="12" Opacity="0.7" VerticalAlignment="Center" Margin="16,0,0,0" />
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    <TextBlock x:Name="SelectionText" DockPanel.Dock="Right" FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0" />
                     <ItemsControl x:Name="TrailList" ItemsSource="{Binding Trail}" Focusable="False" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
