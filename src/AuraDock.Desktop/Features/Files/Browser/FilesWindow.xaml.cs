@@ -18,20 +18,21 @@ using AuraDock.UseCases.Files.Browsing;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
-public partial class FilesWindow : Window
+public partial class FilesWindow : Window, IThemedWindow
 {
-    private readonly Func<string?, double, FilesViewModel> openFolder;
+    private readonly Func<FilesTheme, string?, double, FilesViewModel> openFolder;
     private readonly FilesServices services;
-    private readonly ShellTheme theme;
     private readonly FilesActions actions;
     private readonly TabStrip strip;
     private readonly TabGroup<FilesTab> tabs;
     private readonly FilesZoom zoom;
     private readonly FilesPanels panels;
+    private readonly SidebarButtons buttons;
+    private ShellTheme theme;
     private Rect? restoredBounds;
     private IReadOnlyList<PlaceViewModel>? shownPlaces;
 
-    internal FilesWindow(Func<string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, Func<string, Action<string>, TerminalPanel> createTerminal, string? start)
+    internal FilesWindow(Func<FilesTheme, string?, double, FilesViewModel> openFolder, FilesServices services, ShellTheme theme, FilesActions actions, Func<string, Action<string>, TerminalPanel> createTerminal, string? start)
     {
         this.openFolder = openFolder;
         this.services = services;
@@ -39,8 +40,7 @@ public partial class FilesWindow : Window
         this.actions = actions with { OpenTab = path => AddTab(path) };
         WindowPalette.Apply(Resources, theme);
         InitializeComponent();
-        WindowPalette.Apply(Resources, theme);
-        FontFamily = new FontFamily(theme.Appearance.FontFamily);
+        WindowLook.Apply(this, theme);
         strip = new TabStrip(CreateAddButton()) { Margin = new Thickness(6, 0, 6, 0) };
         TabBar.Child = strip;
         zoom = new FilesZoom(services.FolderView);
@@ -55,7 +55,8 @@ public partial class FilesWindow : Window
         RegionalDisplay.Changed += UpdateFormats;
         Closed += OnClosed;
         // Before the first folder, because the title of the window becomes the name of it.
-        WindowControls.MoveFromSidebar(this, theme, SidebarHandle, Toolbar);
+        buttons = new SidebarButtons(this, SidebarHandle, Toolbar);
+        buttons.Apply(theme);
         tabs.Select(AddTab(start));
         ConnectWindowButtons();
         ConnectNavigation();
@@ -66,6 +67,16 @@ public partial class FilesWindow : Window
     private FolderView Folder => Panes.Active;
     private FilesViewModel ViewModel => Folder.ViewModel;
     private IEnumerable<FilesViewModel> Folders => tabs.Tabs.SelectMany(tab => tab.Panes.Views).Select(view => view.ViewModel);
+
+    public void Apply(ShellTheme updated)
+    {
+        if (WindowLook.IsSame(theme, updated)) return;
+        theme = updated;
+        WindowLook.Apply(this, theme);
+        buttons.Apply(theme);
+        foreach (var folder in Folders) folder.SetTheme(theme.Files);
+        panels.RedrawInformation();
+    }
 
     internal void SetFavorites(IReadOnlyList<string> favorites)
     {
@@ -93,10 +104,10 @@ public partial class FilesWindow : Window
 
     private FolderView CreateView(string? path, Func<FilesViewModel?> findOtherSide)
     {
-        var viewModel = openFolder(path, zoom.Value);
+        var viewModel = openFolder(theme.Files, path, zoom.Value);
         var settings = services.FolderView.Load();
         viewModel.Grouping = settings.Grouping;
-        var commands = new FilesCommands(this, viewModel, services, theme, actions with { FindOtherSide = findOtherSide });
+        var commands = new FilesCommands(this, viewModel, services, () => theme, actions with { FindOtherSide = findOtherSide });
         var view = new FolderView(viewModel, commands, services.Tools, ShowMenu);
         view.SetLayout(settings.Layout);
         return view;

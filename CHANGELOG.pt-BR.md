@@ -4,6 +4,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- Ao mudar o estilo ou as cores, as janelas do Aura Dock que estão abertas acompanham na hora: os arquivos, o terminal, as configurações, o Gerenciador de Tarefas e as outras. Antes, era preciso fechar e abrir de novo.
+
 ## [0.4.1] - 2026-12-25
 
 ### Corrigido

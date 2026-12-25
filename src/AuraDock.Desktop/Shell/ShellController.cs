@@ -331,6 +331,7 @@ internal sealed class ShellController : IDisposable
         ReserveScreen();
         PaintGlass();
         desktop.Apply(theme);
+        OpenWindows.Apply(theme);
         RefreshSnapshot();
     }
 

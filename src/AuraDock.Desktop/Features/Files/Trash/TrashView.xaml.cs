@@ -11,8 +11,8 @@ namespace AuraDock.Desktop.Features.Files.Trash;
 public partial class TrashView : UserControl
 {
     private readonly ITrash trash;
-    private readonly string folderColor;
     private readonly System.Windows.Media.ImageSource fileIcon = TrashArtwork.Create(true);
+    private string folderColor;
 
     internal TrashView(ITrash trash, ShellTheme theme)
     {
@@ -22,6 +22,12 @@ public partial class TrashView : UserControl
         RestoreButton.Click += (_, _) => RestoreSelected();
         EmptyButton.Click += (_, _) => EmptyTrash();
         ItemsList.SelectionChanged += (_, _) => UpdateButtons();
+        Render();
+    }
+
+    internal void Apply(ShellTheme theme)
+    {
+        folderColor = theme.Files.FolderColor;
         Render();
     }
 

@@ -22,16 +22,27 @@ internal sealed class FileItemFactory(IconLoader icons, FileTags tags, FilesThem
         {
             Group = group,
             Tags = tags.Get(item.FullPath),
-            Icon = item.Kind switch
-            {
-                ItemKind.Folder => FolderIcon,
-                ItemKind.Server => serverIcon,
-                ItemKind.Drive or ItemKind.NetworkDrive => driveIcon,
-                ItemKind.Linux => linuxIcon,
-                _ => null
-            }
+            Icon = GetIcon(item.Kind)
         };
-        if (item.Kind is ItemKind.File or ItemKind.Drive) icons.Load(item.FullPath, fileIconAppearance, artwork => viewModel.Icon = artwork.Image);
+        if (HasOwnIcon(item.Kind)) icons.Load(item.FullPath, fileIconAppearance, artwork => viewModel.Icon = artwork.Image);
         return viewModel;
     }
+
+    // An item that is already on the screen, made with another theme.
+    public void Redraw(FileItemViewModel item, double zoom)
+    {
+        if (!HasOwnIcon(item.Item.Kind)) item.Icon = GetIcon(item.Item.Kind);
+        item.SetIconSize(theme.IconSize, zoom);
+    }
+
+    private static bool HasOwnIcon(ItemKind kind) => kind is ItemKind.File or ItemKind.Drive;
+
+    private ImageSource? GetIcon(ItemKind kind) => kind switch
+    {
+        ItemKind.Folder => FolderIcon,
+        ItemKind.Server => serverIcon,
+        ItemKind.Drive or ItemKind.NetworkDrive => driveIcon,
+        ItemKind.Linux => linuxIcon,
+        _ => null
+    };
 }

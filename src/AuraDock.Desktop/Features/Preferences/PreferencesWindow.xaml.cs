@@ -11,23 +11,27 @@ using AuraDock.UseCases.Common.Text;
 
 namespace AuraDock.Desktop.Features.Preferences;
 
-public partial class PreferencesWindow : Window
+public partial class PreferencesWindow : Window, IThemedWindow
 {
-    private readonly IReadOnlyList<PreferencePage> pages;
-    private readonly PreferencesLook look;
+    private readonly PreferenceServices services;
+    private readonly PreferenceNavigation navigation;
+    private readonly SidebarButtons buttons;
+    private IReadOnlyList<PreferencePage> pages = [];
+    private PreferencesLook look;
+    private ShellTheme theme;
 
     internal PreferencesWindow(PreferenceServices services, PreferenceNavigation navigation, ShellTheme theme)
     {
-        InitializeComponent();
-        WindowPalette.Apply(Resources, theme);
+        this.services = services;
+        this.navigation = navigation;
+        this.theme = theme;
         look = PreferencesLook.For(theme);
-        look.Apply(Resources, theme);
-        ApplyLook(services);
-        FontFamily = new FontFamily(theme.Appearance.FontFamily);
-        pages = PreferenceCatalog.CreatePages(services, navigation, theme, this);
-        PagesList.ItemsSource = pages;
+        InitializeComponent();
+        buttons = new SidebarButtons(this, SidebarHandle, Toolbar);
+        ApplyLook();
+        CreatePages();
 
-        SourceInitialized += (_, _) => WindowGlass.Apply(this, theme.Files.Mode == ColorMode.Dark);
+        SourceInitialized += (_, _) => WindowGlass.Apply(this, this.theme.Files.Mode == ColorMode.Dark);
         PagesList.SelectionChanged += (_, _) => ShowSelectedPage();
         SearchInput.TextChanged += (_, _) => Search();
         CloseButton.Click += (_, _) => Close();
@@ -36,14 +40,42 @@ public partial class PreferencesWindow : Window
         Toolbar.MouseLeftButtonDown += (_, _) => DragMove();
         PreviewKeyDown += OnKeyDown;
         PagesList.SelectedIndex = 0;
-        WindowControls.MoveFromSidebar(this, theme, SidebarHandle, Toolbar);
     }
 
-    private void ApplyLook(PreferenceServices services)
+    public void Apply(ShellTheme updated)
     {
+        if (WindowLook.IsSame(theme, updated)) return;
+        var hasNewStyle = updated.Style != theme.Style;
+        theme = updated;
+        ApplyLook();
+        // The colors change by themselves, and starting a page again would lose what the person is doing in it.
+        if (hasNewStyle) ShowPagesAgain();
+    }
+
+    private void ShowPagesAgain()
+    {
+        var title = (PagesList.SelectedItem as PreferencePage)?.Title;
+        CreatePages();
+        if (title is null) Search();
+        else Open(title);
+    }
+
+    private void CreatePages()
+    {
+        pages = PreferenceCatalog.CreatePages(services, navigation, theme, this);
+        PagesList.ItemsSource = pages;
+    }
+
+    private void ApplyLook()
+    {
+        WindowLook.Apply(this, theme);
+        look = PreferencesLook.For(theme);
+        look.Apply(Resources, theme);
+        buttons.Apply(theme);
         PagesList.ItemTemplate = (DataTemplate)Resources[look.HasColoredIcons ? "ColoredPage" : "SymbolPage"];
-        if (look.CentersTitle) PageTitle.HorizontalAlignment = HorizontalAlignment.Center;
-        if (look.HasAccount) AccountHost.Content = new AccountCard(services.Accounts.Accounts, () => Open(AccountsPage.Title));
+        PageTitle.HorizontalAlignment = look.CentersTitle ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+        if (!look.HasAccount) AccountHost.Content = null;
+        else AccountHost.Content ??= new AccountCard(services.Accounts.Accounts, () => Open(AccountsPage.Title));
     }
 
     internal void Open(string title) => PagesList.SelectedItem = pages.FirstOrDefault(page => page.Title == title) ?? PagesList.SelectedItem;

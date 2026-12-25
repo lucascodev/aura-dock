@@ -15,6 +15,7 @@ namespace AuraDock.Desktop.Features.Machine;
 internal sealed class AboutWindow : GlassWindow
 {
     private readonly MachineInformation machine;
+    private readonly ContentControl screen = new() { Focusable = false };
 
     public AboutWindow(MachineInformation machine, ShellTheme theme, Action openMore) : base(T("About this PC"), theme, false)
     {
@@ -23,7 +24,8 @@ internal sealed class AboutWindow : GlassWindow
         SizeToContent = SizeToContent.Height;
 
         var body = new StackPanel { Margin = new Thickness(32, 4, 32, 28) };
-        body.Children.Add(CreateScreen(theme));
+        screen.Content = CreateScreen(theme);
+        body.Children.Add(screen);
         body.Children.Add(CreateCentered(machine.ComputerName, 24, FontWeights.Bold, 1));
         body.Children.Add(CreateCentered(machine.Model, 13, FontWeights.Normal, 0.65));
         foreach (var (label, value) in GetRows()) body.Children.Add(CreateRow(label, value));
@@ -31,6 +33,8 @@ internal sealed class AboutWindow : GlassWindow
         body.Children.Add(CreateActions(openMore));
         SetBody(body);
     }
+
+    protected override void OnThemeChanged(ShellTheme theme) => screen.Content = CreateScreen(theme);
 
     private IEnumerable<(string Label, string Value)> GetRows()
     {
