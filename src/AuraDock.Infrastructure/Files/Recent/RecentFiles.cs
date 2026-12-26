@@ -3,6 +3,7 @@ using AuraDock.Domain.Files;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Tags;
+using AuraDock.Infrastructure.Native.Libraries;
 
 namespace AuraDock.Infrastructure.Files.Recent;
 
@@ -37,6 +38,12 @@ public sealed class RecentFiles(string folder, Func<bool> isOn)
             .Take(MaximumFiles)
             .Select(LocalItem.Create)
             .ToList();
+    }
+
+    // Windows only does this by itself for what is opened in the Explorer.
+    public void Remember(string path)
+    {
+        if (isOn() && !FileKinds.IsApp(path)) Shell32.SHAddToRecentDocs(Shell32.RecentPath, path);
     }
 
     private string? GetTarget(FileInfo link)

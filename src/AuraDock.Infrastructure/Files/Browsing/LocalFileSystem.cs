@@ -126,6 +126,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
     {
         focus.Begin();
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(path) ?? "" })?.Dispose();
+        recent.Remember(path);
     }
 
     public void ShowInExplorer(string path)
