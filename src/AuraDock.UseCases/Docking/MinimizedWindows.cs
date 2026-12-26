@@ -38,5 +38,5 @@ public sealed class MinimizedWindows(TimeProvider clock, Predicate<nint> hasPict
     private bool Contains(nint handle) => entries.Any(entry => entry.Window == handle);
 
     private static DockEntry CreateEntry(AppWindow window) =>
-        new(DockEntryKind.MinimizedWindow, window.Title, "", window.ProcessPath, window.IsStoreApp) { Window = window.Handle };
+        new(DockEntryKind.MinimizedWindow, window.Title, "", window.Target, window.IsShellItem) { Window = window.Handle };
 }

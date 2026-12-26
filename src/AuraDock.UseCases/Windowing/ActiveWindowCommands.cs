@@ -24,8 +24,8 @@ public sealed class ActiveWindowCommands(IWindowCatalog windows, IWindowCommands
     private void ForApp(Action<AppWindow> execute)
     {
         if (FindActive() is not { } active) return;
-        var isOwn = Matches(active, ownProcess);
-        foreach (var window in GetWindows().Where(window => isOwn ? window.Handle == active.Handle : Matches(window, active.ProcessName))) execute(window);
+        var isOwn = active.ProcessName.Equals(ownProcess, StringComparison.OrdinalIgnoreCase);
+        foreach (var window in GetWindows().Where(window => isOwn ? window.Handle == active.Handle : window.IsSameApp(active))) execute(window);
     }
 
     // The desktop and the bars can also be active, and are not windows of an app.
@@ -36,6 +36,4 @@ public sealed class ActiveWindowCommands(IWindowCatalog windows, IWindowCommands
     }
 
     private List<AppWindow> GetWindows() => windows.GetOpenWindows().Where(window => !window.IsOverlay).ToList();
-
-    private static bool Matches(AppWindow window, string process) => window.ProcessName.Equals(process, StringComparison.OrdinalIgnoreCase);
 }

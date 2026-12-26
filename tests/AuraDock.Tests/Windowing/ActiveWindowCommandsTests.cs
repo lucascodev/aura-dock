@@ -1,3 +1,4 @@
+using AuraDock.Domain.Windowing;
 using AuraDock.UseCases.Windowing;
 
 namespace AuraDock.Tests.Windowing;
@@ -48,6 +49,17 @@ public sealed class ActiveWindowCommandsTests
         commands.QuitApp();
 
         Assert.Equal([1, 2, 4], windows.All);
+    }
+
+    [Fact]
+    public void ClosingASiteInstalledAsAnAppKeepsTheBrowser()
+    {
+        windows.Add(5, "chrome");
+        windows.Add(6, "chrome", webApp: new WebApp("Chrome._crx_mail.UserData.Default", "Mail"));
+        windows.Active = 6;
+        commands.QuitApp();
+
+        Assert.Equal([1, 2, 3, 4, 5], windows.All);
     }
 
     [Fact]

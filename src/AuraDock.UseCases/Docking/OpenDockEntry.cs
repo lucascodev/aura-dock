@@ -8,11 +8,11 @@ namespace AuraDock.UseCases.Docking;
 public sealed class OpenDockEntry(IWindowCatalog windows, IAppLauncher launcher)
 {
     public AppWindow? FindWindow(DockEntry entry) => windows.GetOpenWindows().FirstOrDefault(candidate =>
-        entry.Kind == DockEntryKind.MinimizedWindow ? candidate.Handle == entry.Window : entry.BelongsTo(candidate.ProcessName));
+        entry.Kind == DockEntryKind.MinimizedWindow ? candidate.Handle == entry.Window : entry.BelongsTo(candidate));
 
     // From front to back.
     public IReadOnlyList<AppWindow> FindWindows(DockEntry entry) => windows.GetOpenWindows()
-        .Where(window => !window.IsOverlay && entry.BelongsTo(window.ProcessName))
+        .Where(window => !window.IsOverlay && entry.BelongsTo(window))
         .ToList();
 
     public void Activate(AppWindow window) => windows.Activate(window);

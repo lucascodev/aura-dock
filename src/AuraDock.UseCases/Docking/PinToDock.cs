@@ -32,7 +32,7 @@ public sealed class PinToDock(IDockEntryRepository repository, IInstalledApps in
     {
         var installed = installedApps.GetAll()
             .OrderByDescending(app => app.Name.Equals(running.Name, StringComparison.CurrentCultureIgnoreCase))
-            .FirstOrDefault(app => app.Target == running.Target || running.BelongsTo(installedApps.GetProcessName(app)));
+            .FirstOrDefault(app => app.Target == running.Target || running.IsSameApp(DockEntry.ForTarget(app.Name, app.Target) with { ProcessName = installedApps.GetProcessName(app) }));
         return installed is null
             ? new DockItemDefinition { Name = running.Name, Process = running.ProcessName, Path = running.Target }
             : new DockItemDefinition { Name = installed.Name, StartApp = installed.Name, Process = running.ProcessName };
@@ -42,6 +42,7 @@ public sealed class PinToDock(IDockEntryRepository repository, IInstalledApps in
 
     private void Insert(DockItemDefinition item) => repository.Save(DockItemList.Insert(repository.LoadDefinitions(), item));
 
-    private static bool IsSame(DockItemDefinition item, DockEntry entry) =>
-        item.Kind == DockEntryKind.App && entry.BelongsTo(item.Process);
+    // Sites installed as apps are saved with the same process, and only the target tells them apart.
+    private bool IsSame(DockItemDefinition item, DockEntry entry) =>
+        item.Kind == DockEntryKind.App && repository.Resolve(item) is { } pinned && pinned.IsSameApp(entry);
 }

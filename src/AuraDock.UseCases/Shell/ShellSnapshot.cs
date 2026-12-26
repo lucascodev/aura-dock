@@ -6,5 +6,4 @@ public sealed record ShellSnapshot(
     string ActiveAppTitle,
     bool IsFullscreen,
     AppWindow? ActiveWindow,
-    IReadOnlyList<AppWindow> OpenWindows,
-    IReadOnlySet<string> OpenProcesses);
+    IReadOnlyList<AppWindow> OpenWindows);

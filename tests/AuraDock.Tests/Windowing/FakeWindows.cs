@@ -12,8 +12,8 @@ internal sealed class FakeWindows : IWindowCatalog, IWindowCommands
     public IReadOnlyList<nint> Visible => open.Where(window => !window.IsMinimized).Select(window => window.Handle).ToList();
     public IReadOnlyList<nint> All => open.Select(window => window.Handle).ToList();
 
-    public void Add(nint handle, string process, bool isMinimized = false, bool isOverlay = false) =>
-        open.Add(new AppWindow(handle, process, "", false, isMinimized, false, default) { IsOverlay = isOverlay });
+    public void Add(nint handle, string process, bool isMinimized = false, bool isOverlay = false, WebApp? webApp = null) =>
+        open.Add(new AppWindow(handle, process, "", false, isMinimized, false, default) { IsOverlay = isOverlay, WebApp = webApp });
 
     public IReadOnlyList<AppWindow> GetOpenWindows() => open.ToList();
 

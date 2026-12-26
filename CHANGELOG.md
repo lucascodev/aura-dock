@@ -4,6 +4,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Fixed
+
+- Sites installed as apps by Chrome have their own icon in the dock, with their windows, instead of opening inside the icon of the browser. Removing one from the dock no longer removes the others.
+
 ## [0.6.0] - 2026-12-25
 
 The file manager finds again what was just used, and opens the compressed files that people receive. Everything works in the three styles.

@@ -5,7 +5,7 @@ public static class DockEntryList
     // Pinned apps, then open apps that are not pinned, then minimized windows beside the recycle bin.
     public static IReadOnlyList<DockEntry> Compose(IReadOnlyList<DockEntry> pinned, IReadOnlyList<DockEntry> running, IReadOnlyList<DockEntry> minimized)
     {
-        var unpinned = running.Where(app => !pinned.Any(entry => entry.BelongsTo(app.ProcessName))).ToList();
+        var unpinned = running.Where(app => !pinned.Any(entry => entry.IsSameApp(app))).ToList();
         if (unpinned.Count == 0 && minimized.Count == 0) return pinned;
 
         var bin = pinned.ToList().FindIndex(entry => entry.Kind == DockEntryKind.RecycleBin);
