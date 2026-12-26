@@ -10,5 +10,8 @@ public interface IFileTransfer
 
     Task DeletePermanentlyAsync(IReadOnlyList<string> paths);
     Task<string> CompressAsync(IReadOnlyList<string> paths, string destination);
+    // Some formats depend on the version of Windows.
+    bool CanExtract(string name);
+    // Everything, or nothing when it fails.
     Task<string> ExtractAsync(string archive, string destination);
 }

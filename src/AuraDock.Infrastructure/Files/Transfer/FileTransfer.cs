@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using AuraDock.Domain.Files.Archives;
 using AuraDock.Infrastructure.Common.Processes;
+using AuraDock.Infrastructure.Files.Archives;
 using AuraDock.UseCases.Files.Transfer;
 
 namespace AuraDock.Infrastructure.Files.Transfer;
@@ -40,12 +42,15 @@ public sealed class FileTransfer : IFileTransfer
         return target;
     });
 
+    public bool CanExtract(string name) => ArchiveName.IsZip(name) || (ArchiveName.IsOther(name) && ArchiveSupport.IsAvailable);
+
     public Task<string> ExtractAsync(string archive, string destination) => Task.Run(() =>
     {
-        var target = AvailablePath.Find(destination, Path.GetFileNameWithoutExtension(archive), "");
+        var target = AvailablePath.Find(destination, ArchiveName.GetFolderName(Path.GetFileName(archive)), "");
         try
         {
-            ZipFile.ExtractToDirectory(archive, target);
+            if (ArchiveName.IsZip(archive)) ZipFile.ExtractToDirectory(archive, target);
+            else ArchiveExtractor.Extract(archive, target);
             if (DownloadMark.Read(archive) is { } mark) DownloadMark.Write(target, mark);
             return target;
         }
