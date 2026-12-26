@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Tests.Common;
 
@@ -17,6 +18,32 @@ public sealed class FileTransferTests : IDisposable
         await transfer.ExtractAsync(files.GetPath("project.zip"), files.Root);
 
         Assert.Equal("hello", File.ReadAllText(files.GetPath("project 2/project/docs/note.txt")));
+    }
+
+    [Fact]
+    public async Task AnExtractionThatFailsLeavesNoHalfOfTheFiles()
+    {
+        using (var zip = ZipFile.Open(files.GetPath("bad.zip"), ZipArchiveMode.Create))
+        {
+            foreach (var name in new[] { "good.txt", "../outside.txt" })
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write("x");
+            }
+        }
+        var failed = false;
+
+        try
+        {
+            await transfer.ExtractAsync(files.GetPath("bad.zip"), files.Root);
+        }
+        catch (IOException)
+        {
+            failed = true;
+        }
+
+        Assert.True(failed);
+        Assert.Equal(files.GetPath("bad.zip"), Assert.Single(Directory.GetFileSystemEntries(files.Root)));
     }
 
     [Fact]
