@@ -202,6 +202,14 @@ In the button **Sort**, or in the menu of the empty space, choose **Calculate th
 
 Large folders take a while, because everything inside them is read. That is why it only happens when you ask. The same menu stops it, and so does going to another folder. When something changes inside a folder, its size may disappear or be out of date: calculate again, or press `F5` to clear the sizes.
 
+### Recent files
+
+**Recent**, at the top of the sidebar, shows the last files that were used, in Aura Dock or in other programs, with the newest first. To see where one of them is, right-click it and choose **Go to the folder of the item**. In the button **Sort**, another order is only for this list, and lasts while the tab is open.
+
+These are the files themselves: one that is deleted there goes to the trash. Folders, files that no longer exist and files of the WSL do not appear.
+
+The list belongs to Windows, and it is the same one of the Explorer. To turn it off, go to **Settings > Personalization > Start** in Windows, or to the options of the Explorer, in **Privacy**. **Recent** then leaves the sidebar, and what you open in Aura Dock is no longer added to the list.
+
 ### Color tags
 
 Right-click one or more items and choose the colors. An item can have several. The tags in use appear in the sidebar, and a click on one shows everything that has it, wherever it is.

@@ -4,6 +4,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Recent** in the sidebar of the file manager shows the last files used, with the newest first. It follows the setting of Windows that turns off the recent files.
+- What is opened in the file manager and on the desktop also goes to the recent files of Windows.
+
 ## [0.5.0] - 2026-12-25
 
 The file manager shows how much everything takes, and saves steps in what is done every day. Everything works in the three styles.

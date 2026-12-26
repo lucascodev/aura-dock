@@ -202,6 +202,14 @@ No botão **Ordenar**, ou no menu do espaço vazio, escolha **Calcular o tamanho
 
 Pastas grandes demoram um pouco, porque tudo dentro delas é lido. Por isso o cálculo só acontece quando você pede. O mesmo menu interrompe o cálculo, e ir para outra pasta também. Quando algo muda dentro de uma pasta, o tamanho dela pode sumir ou ficar desatualizado: calcule de novo, ou aperte `F5` para limpar os tamanhos.
 
+### Arquivos recentes
+
+**Recentes**, no alto da barra lateral, mostra os últimos arquivos usados, no Aura Dock ou em outros programas, com o mais novo primeiro. Para ver onde um deles está, clique com o botão direito e escolha **Ir para a pasta do item**. No botão **Ordenar**, outra ordem vale só para esta lista, enquanto a aba estiver aberta.
+
+São os próprios arquivos: o que for excluído ali vai para a lixeira. Pastas, arquivos que não existem mais e arquivos do WSL não aparecem.
+
+A lista é do Windows, a mesma do Explorador. Para desligar, vá em **Configurações > Personalização > Iniciar** no Windows, ou nas opções do Explorador, em **Privacidade**. **Recentes** então sai da barra lateral, e o que você abre no Aura Dock deixa de entrar na lista.
+
 ### Etiquetas coloridas
 
 Clique com o botão direito em um ou mais itens e escolha as cores. Um item pode ter várias. As etiquetas em uso aparecem na barra lateral, e um clique em uma delas mostra tudo que a tem, esteja onde estiver.

@@ -4,6 +4,13 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- **Recentes** na barra lateral do gerenciador de arquivos mostra os últimos arquivos usados, com o mais novo primeiro. Ele segue a configuração do Windows que desliga os arquivos recentes.
+- O que é aberto no gerenciador de arquivos e na área de trabalho também entra nos arquivos recentes do Windows.
+
 ## [0.5.0] - 2026-12-25
 
 O gerenciador de arquivos mostra quanto cada coisa ocupa e poupa passos no que se faz todo dia. Tudo funciona nos três estilos.

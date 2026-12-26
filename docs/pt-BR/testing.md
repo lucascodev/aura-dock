@@ -70,6 +70,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Mudar a visualização com `Ctrl+1` a `Ctrl+4`, fechar a janela e abrir de novo: a visualização e os grupos são os mesmos
 - [ ] Nas colunas, andar pelas pastas com o mouse e com as setas, arrastar um arquivo de uma coluna para outra, e excluir a pasta que está aberta
 - [ ] Na galeria, rolar com a roda e selecionar uma imagem, um texto e um arquivo que está só no OneDrive
+- [ ] Abrir um arquivo, ver que ele aparece no alto de **Recentes**, ir para a pasta dele por ali, e desligar os arquivos recentes no Windows: o local sai da barra lateral
 - [ ] Colocar etiquetas em arquivos e pastas, aqui e na área de trabalho, abrir uma etiqueta na barra lateral, e mover, renomear, excluir e desfazer o que tem etiqueta
 - [ ] Selecionar com `Ctrl+S` e um padrão como `*.jpg; *.png`, em ícones e em colunas, e inverter com `Ctrl+Shift+I`
 - [ ] Adicionar um modelo pelo menu de uma pasta, criar um documento com ele ali e na área de trabalho, e desfazer
