@@ -65,7 +65,7 @@ internal sealed class SelectionMenu(IFolderHost folder, FolderCommands commands)
     private void AddTools(List<MenuEntry> entries, FileItemViewModel item)
     {
         var path = item.Item.FullPath;
-        if (folder.IsShowingSearch || LocationPath.IsTag(folder.CurrentPath)) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
+        if (folder.IsShowingSearch || LocationPath.IsCollection(folder.CurrentPath)) entries.Add(new MenuEntry(T("Go to the folder of the item"), () => folder.Visit(LocationPath.GetParent(path)!)));
         if (item.Item.IsFolder)
         {
             entries.Add(CreateFavoriteEntry(path));

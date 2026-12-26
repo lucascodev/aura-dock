@@ -17,6 +17,7 @@ Aura Dock runs with the permissions of your account and refuses to open as admin
 | Watches the keyboard | To open its windows with shortcuts such as Win+E | Nothing. Only the key of the shortcut in progress stays in memory |
 | Reads the image of the screen | To animate the minimize and copy the color of the header | Nothing on disk. The pictures of the windows stay in memory |
 | Reads the notifications | To show them in the panel | The number and time of the ones you cleared, without the text |
+| Reads the recent files of Windows, and adds what you open in it | To show them in **Recent** | Nothing of its own. The list is the one of Windows |
 | Lists the sign-ins saved in Windows | To show and remove them in Accounts | Nothing. The password is not read |
 | Keeps commands of the terminal | To suggest and search | The commands and folders, in `terminal-history.json` |
 | Asks for administrator | Names, accounts, network, updates and options of the system | Nothing. Windows confirms each request |

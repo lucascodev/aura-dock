@@ -70,6 +70,7 @@ Before a release, or after changing one of these:
 - [ ] Change the view with `Ctrl+1` to `Ctrl+4`, close the window and open it again: the view and the groups are the same
 - [ ] In columns, go through folders with the mouse and with the arrows, drag a file from one column to another, and delete the folder that is open
 - [ ] In the gallery, turn the wheel and select an image, a text and a file that is only in OneDrive
+- [ ] Open a file, see it at the top of **Recent**, go to its folder from there, and turn the recent files off in Windows: the place leaves the sidebar
 - [ ] Put tags on files and folders, here and on the desktop, open a tag in the sidebar, and move, rename, delete and undo what has tags
 - [ ] Select with `Ctrl+S` and a pattern such as `*.jpg; *.png`, in icons and in columns, and invert with `Ctrl+Shift+I`
 - [ ] Add a template from the menu of a folder, create a document from it there and on the desktop, and undo

@@ -3,11 +3,13 @@ namespace AuraDock.Domain.Files;
 // The types that people know, and not one for each extension.
 public static class FileKinds
 {
+    private const string Apps = "Apps";
+
     private static string OtherFiles => T("Others");
 
     private static readonly (string Name, string[] Extensions)[] Kinds =
     [
-        ("Apps", [".lnk", ".url", ".exe", ".msi", ".appref-ms"]),
+        (Apps, [".lnk", ".url", ".exe", ".msi", ".appref-ms"]),
         (T("Pictures"), [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".heic", ".tif", ".tiff", ".svg", ".ico", ".psd"]),
         ("PDFs", [".pdf"]),
         (T("Documents"), [".doc", ".docx", ".odt", ".rtf", ".txt", ".md"]),
@@ -18,6 +20,8 @@ public static class FileKinds
         (T("Archives"), [".zip", ".rar", ".7z", ".tar", ".gz", ".iso"]),
         (T("Code"), [".cs", ".js", ".ts", ".tsx", ".jsx", ".json", ".html", ".css", ".py", ".ps1", ".sh", ".sql", ".xml", ".yml", ".yaml", ".lua"])
     ];
+
+    public static bool IsApp(string fileName) => GetName(fileName) == Apps;
 
     public static string GetName(string fileName)
     {

@@ -10,7 +10,9 @@ internal static class Shell32
     public const int RemoveAppBar = 1;
     public const int QueryAppBarPosition = 2;
     public const int SetAppBarPosition = 3;
+    public const uint RecentPath = 3;
 
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern void SHAddToRecentDocs(uint kind, string path);
     [DllImport("shell32.dll")] public static extern void SHChangeNotify(int change, uint flags, nint first, nint second);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern bool SHObjectProperties(nint owner, uint objectType, string objectName, string? page);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

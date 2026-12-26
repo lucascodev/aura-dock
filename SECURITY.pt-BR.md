@@ -17,6 +17,7 @@ O Aura Dock roda com as permissões da sua conta e se recusa a abrir como admini
 | Observa o teclado | Abrir as janelas dele em atalhos como Win+E | Nada. Só a tecla do atalho em andamento fica na memória |
 | Lê a imagem da tela | Animar o minimizar e copiar a cor do header | Nada em disco. As imagens das janelas ficam na memória |
 | Lê as notificações | Mostrar no painel | O número e a hora das que você limpou, sem o texto |
+| Lê os arquivos recentes do Windows e acrescenta o que você abre nele | Mostrar em **Recentes** | Nada próprio. A lista é a do Windows |
 | Lista os acessos salvos no Windows | Mostrar e remover em Contas | Nada. A senha não é lida |
 | Guarda comandos do terminal | Sugerir e buscar | Os comandos e as pastas, em `terminal-history.json` |
 | Pede administrador | Nomes, contas, rede, atualizações e opções do sistema | Nada. O Windows confirma cada pedido |
