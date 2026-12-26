@@ -13,17 +13,14 @@ public sealed class GetShellSnapshot(IWindowCatalog windows, IAppTitleResolver t
     {
         var active = windows.GetActiveWindow();
         var open = windows.GetOpenWindows();
-        var processes = open
-            .Select(window => window.ProcessName)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        return new ShellSnapshot(GetTitle(active, entries), active?.IsFullscreen ?? false, open.FirstOrDefault(window => window.Handle == active?.Handle), open, processes);
+        return new ShellSnapshot(GetTitle(active, entries), active?.IsFullscreen ?? false, open.FirstOrDefault(window => window.Handle == active?.Handle), open);
     }
 
     private string GetTitle(AppWindow? active, IReadOnlyList<DockEntry> entries)
     {
         if (active is null || active.ProcessPath.Length == 0) return FallbackTitle;
-        var pinned = entries.FirstOrDefault(entry => entry.BelongsTo(active.ProcessName));
+        var pinned = entries.FirstOrDefault(entry => entry.BelongsTo(active));
         return pinned?.Name ?? AppNaming.GetName(active, titles);
     }
 }

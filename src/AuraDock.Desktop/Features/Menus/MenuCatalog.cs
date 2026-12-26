@@ -105,7 +105,7 @@ internal sealed class MenuCatalog(
     {
         yield return new MenuEntry(T("New window"), () => launcher.Launch(entry));
 
-        var openWindows = windows.GetOpenWindows().Where(window => entry.BelongsTo(window.ProcessName)).ToList();
+        var openWindows = windows.GetOpenWindows().Where(window => entry.BelongsTo(window)).ToList();
         if (openWindows.Count > 1)
         {
             yield return MenuEntry.Separator;

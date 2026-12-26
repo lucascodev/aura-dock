@@ -4,6 +4,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Corrigido
+
+- Sites instalados como apps pelo Chrome têm o próprio ícone no dock, com as janelas deles, em vez de abrir dentro do ícone do navegador. Remover um do dock não remove mais os outros.
+
 ## [0.6.0] - 2026-12-25
 
 O gerenciador de arquivos reencontra o que acabou de ser usado e abre os arquivos compactados que as pessoas recebem. Tudo funciona nos três estilos.

@@ -21,9 +21,9 @@ public sealed class RunningApps(IAppTitleResolver titles, TimeProvider clock)
     public bool Update(IReadOnlyList<AppWindow> windows)
     {
         var now = clock.GetUtcNow();
-        var apps = windows.Where(IsApp).DistinctBy(window => window.ProcessName, StringComparer.OrdinalIgnoreCase).ToList();
-        seen.RemoveAll(item => !apps.Any(app => item.Entry.BelongsTo(app.ProcessName)));
-        foreach (var app in apps.Where(app => !seen.Any(item => item.Entry.BelongsTo(app.ProcessName)))) seen.Add((CreateEntry(app), now));
+        var apps = windows.Where(IsApp).DistinctBy(window => window.AppKey, StringComparer.OrdinalIgnoreCase).ToList();
+        seen.RemoveAll(item => !apps.Any(item.Entry.BelongsTo));
+        foreach (var app in apps.Where(app => !seen.Any(item => item.Entry.BelongsTo(app)))) seen.Add((CreateEntry(app), now));
 
         var settled = seen.Where(item => now - item.SeenAt >= SettleTime).Select(item => item.Entry).ToList();
         if (settled.SequenceEqual(Entries)) return false;
@@ -35,5 +35,5 @@ public sealed class RunningApps(IAppTitleResolver titles, TimeProvider clock)
         AppFilter.IsApp(window) && !window.ProcessName.Equals(OwnProcessName, StringComparison.OrdinalIgnoreCase);
 
     private DockEntry CreateEntry(AppWindow window) =>
-        new(DockEntryKind.App, AppNaming.GetName(window, titles), window.ProcessName, window.ProcessPath, window.IsStoreApp);
+        new(DockEntryKind.App, AppNaming.GetName(window, titles), window.ProcessName, window.Target, window.IsShellItem);
 }

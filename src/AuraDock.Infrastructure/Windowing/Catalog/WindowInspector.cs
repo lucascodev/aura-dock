@@ -35,7 +35,7 @@ internal static class WindowInspector
     public static AppWindow Describe(nint window)
     {
         var (name, path) = GetApp(window);
-        return new AppWindow(window, name, path, IsFullscreen(window), User32.IsIconic(window), User32.IsZoomed(window), GetBounds(window)) { Title = GetTitle(window), IsPinned = OverlayWindow.IsTopmost(window), IsOverlay = IsClickThrough(window) };
+        return new AppWindow(window, name, path, IsFullscreen(window), User32.IsIconic(window), User32.IsZoomed(window), GetBounds(window)) { Title = GetTitle(window), IsPinned = OverlayWindow.IsTopmost(window), IsOverlay = IsClickThrough(window), WebApp = WebAppWindow.Find(window) };
     }
 
     // The plain window rectangle includes invisible resize borders.
@@ -68,12 +68,14 @@ internal static class WindowInspector
     private static bool IsCloaked(nint window) =>
         Dwmapi.DwmGetWindowAttribute(window, Dwmapi.CloakedAttribute, out int cloaked, sizeof(int)) == 0 && cloaked != 0;
 
-    private static bool IsShellWindow(nint window)
+    public static string GetClassName(nint window)
     {
         var name = new StringBuilder(256);
         User32.GetClassNameW(window, name, name.Capacity);
-        return ShellClasses.Contains(name.ToString());
+        return name.ToString();
     }
+
+    private static bool IsShellWindow(nint window) => ShellClasses.Contains(GetClassName(window));
 
     private static (string Name, string Path) GetApp(nint window)
     {

@@ -104,8 +104,8 @@ public partial class DockWindow : Window
     internal void Update(ShellSnapshot snapshot)
     {
         foreach (var item in items) item.SetState(
-            snapshot.OpenProcesses.Contains(item.Entry.ProcessName),
-            snapshot.ActiveWindow is { IsMinimized: false } active && item.Entry.BelongsTo(active.ProcessName));
+            snapshot.OpenWindows.Any(item.Entry.BelongsTo),
+            snapshot.ActiveWindow is { IsMinimized: false } active && item.Entry.BelongsTo(active));
     }
 
     internal FrameworkElement GetIcon(DockEntry entry) => items.FirstOrDefault(candidate => candidate.Entry == entry)?.Icon ?? Shelf;
@@ -120,7 +120,7 @@ public partial class DockWindow : Window
     internal Rect GetIconBounds(AppWindow window)
     {
         var item = items.FirstOrDefault(candidate => candidate.Entry.Window == window.Handle)
-            ?? items.FirstOrDefault(candidate => candidate.Entry.BelongsTo(window.ProcessName));
+            ?? items.FirstOrDefault(candidate => candidate.Entry.BelongsTo(window));
         var anchor = item?.Icon ?? (theme.FillsEdge ? ItemsHost : Shelf);
         var origin = anchor.TranslatePoint(new Point(), this);
         var bounds = new Rect(Left + origin.X, Top + origin.Y, anchor.ActualWidth, anchor.ActualHeight);
