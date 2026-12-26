@@ -40,4 +40,4 @@ Use uma pasta que só a sua conta altera, como `%LOCALAPPDATA%\Programs`. Pastas
 
 - Um programa que já roda na sua conta pode mudar os arquivos do Aura Dock, como pode com qualquer app instalado nela.
 - O header e os botões são desenhados por cima dos outros apps. Isso não muda os programas, mas um antivírus pode estranhar, assim como a observação do teclado.
-- Imagens e miniaturas são abertas pelos componentes do Windows. Mantenha o sistema atualizado.
+- Imagens, miniaturas e arquivos compactados como `.7z` e `.rar` são abertos pelos componentes do Windows. Mantenha o sistema atualizado.

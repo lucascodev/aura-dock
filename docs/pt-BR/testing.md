@@ -63,6 +63,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Copiar um arquivo sobre outro com o mesmo nome: a pergunta do Windows aparece
 - [ ] Fechar o Aura Dock no meio de uma cópia: a janela do Windows volta e a cópia termina
 - [ ] Extrair um zip, excluir e restaurar da Lixeira
+- [ ] Extrair um `.7z`, um `.rar` e um `.rar` dividido em partes, depois tentar um com senha e um com uma parte faltando: aparece uma mensagem e nenhuma pasta sobra
 - [ ] Nos arquivos, copiar, mover, criar uma pasta e excluir, e desfazer cada um com `Ctrl+Z`
 - [ ] Abrir pastas em abas com `Ctrl+T` e o botão do meio, e arrastar um arquivo para outra aba
 - [ ] Com os arquivos, o terminal e as configurações abertos, trocar entre os três estilos: as cores e o lado dos botões acompanham em cada janela, e o que está selecionado continua

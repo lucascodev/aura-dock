@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Recent** in the sidebar of the file manager shows the last files used, with the newest first. It follows the setting of Windows that turns off the recent files.
 - What is opened in the file manager and on the desktop also goes to the recent files of Windows.
+- **Extract here** opens `.7z`, `.rar` and `.tar` files, with what Windows 11 already has. A `.rar` divided in parts is extracted whole.
+
+### Fixed
+
+- An extraction that fails does not leave a folder with only some of the files.
 
 ## [0.5.0] - 2026-12-25
 
