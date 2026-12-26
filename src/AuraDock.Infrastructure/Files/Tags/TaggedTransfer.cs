@@ -38,5 +38,7 @@ public sealed class TaggedTransfer(IFileTransfer transfer, FileTags tags) : IFil
 
     public Task<string> CompressAsync(IReadOnlyList<string> paths, string destination) => transfer.CompressAsync(paths, destination);
 
+    public bool CanExtract(string name) => transfer.CanExtract(name);
+
     public Task<string> ExtractAsync(string archive, string destination) => transfer.ExtractAsync(archive, destination);
 }

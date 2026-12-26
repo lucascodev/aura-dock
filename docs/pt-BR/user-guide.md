@@ -230,6 +230,17 @@ Clique com o botão direito no espaço vazio de uma pasta, ou na área de trabal
 
 Para adicionar modelos, escolha **Adicionar modelos…**, ou **Abrir a pasta de modelos** quando já houver algum, e coloque ali os arquivos que você usa como ponto de partida: uma carta, uma planilha, uma página.
 
+### Arquivos compactados
+
+Clique com o botão direito em um arquivo compactado e escolha **Extrair aqui**. Os arquivos vão para uma pasta nova com o nome dele, e `Ctrl+Z` desfaz.
+
+- Abre `.zip`, `.7z`, `.rar` e `.tar`, e também `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz` e `.tar.zst`. Todos menos o `.zip` precisam de um Windows 11 atualizado depois do fim de 2023. Sem isso, a opção não aparece para eles.
+- Em um `.rar` dividido em partes, como `viagem.part1.rar`, coloque todas as partes na mesma pasta e extraia qualquer uma delas.
+- Arquivos `.7z` e `.rar` com senha não são extraídos.
+- Quando algo falha, nada fica para trás. Atalhos (links) dentro de arquivos `.7z`, `.rar` e `.tar` ficam de fora.
+
+Para compactar, **Compactar em ZIP** cria um `.zip`.
+
 ### Duas pastas e painéis
 
 Essas opções também estão no botão **Mais ferramentas**. Dá para arrastar as linhas entre as pastas e os painéis para mudar o tamanho.

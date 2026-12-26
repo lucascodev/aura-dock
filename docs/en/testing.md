@@ -63,6 +63,7 @@ Before a release, or after changing one of these:
 - [ ] Copy a file over another with the same name: the question of Windows appears
 - [ ] Close Aura Dock in the middle of a copy: the window of Windows comes back and the copy ends
 - [ ] Extract a zip, delete, and restore from the trash
+- [ ] Extract a `.7z`, a `.rar` and a `.rar` divided in parts, then try one with a password and one with a part missing: a message appears and no folder is left
 - [ ] In the files, copy, move, create a folder and delete, and undo each one with `Ctrl+Z`
 - [ ] Open folders in tabs with `Ctrl+T` and the middle button, and drag a file to another tab
 - [ ] With the files, the terminal and the settings open, change among the three styles: the colors and the side of the buttons follow in each window, and what is selected stays

@@ -230,6 +230,17 @@ Right-click the empty space of a folder, or the desktop, and choose **New from t
 
 To add templates, choose **Add templates…**, or **Open the templates folder** when there are some already, and put there the files that you use as a start: a letter, a spreadsheet, a page.
 
+### Compressed files
+
+Right-click a compressed file and choose **Extract here**. The files go to a new folder with its name, and `Ctrl+Z` undoes it.
+
+- It opens `.zip`, `.7z`, `.rar` and `.tar`, and also `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz` and `.tar.zst`. All but `.zip` need a Windows 11 updated since the end of 2023. Without it, the option does not appear for them.
+- For a `.rar` divided in parts, such as `trip.part1.rar`, put all of the parts in the same folder and extract any of them.
+- `.7z` and `.rar` files with a password are not extracted.
+- When something fails, nothing is left behind. Links inside `.7z`, `.rar` and `.tar` files are left out.
+
+To compress, **Compress to ZIP** creates a `.zip`.
+
 ### Two folders and panels
 
 These options are also in the button **More tools**. The lines between the folders and the panels can be dragged to change the size.

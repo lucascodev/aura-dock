@@ -40,4 +40,4 @@ Use a folder that only your account can change, such as `%LOCALAPPDATA%\Programs
 
 - A program that already runs in your account can change the files of Aura Dock, as it can with any app installed there.
 - The header and the buttons are drawn over the other apps. This does not change those programs, but an antivirus may find it strange, as well as the watching of the keyboard.
-- Pictures and thumbnails are opened by the components of Windows. Keep the system updated.
+- Pictures, thumbnails and compressed files such as `.7z` and `.rar` are opened by the components of Windows. Keep the system updated.
