@@ -63,6 +63,7 @@ Before a release, or after changing one of these:
 - [ ] Copy a file over another with the same name: the question of Windows appears
 - [ ] Close Aura Dock in the middle of a copy: the window of Windows comes back and the copy ends
 - [ ] Extract a zip, delete, and restore from the trash
+- [ ] Extract a `.7z`, a `.rar` and a `.rar` divided in parts, then try one with a password and one with a part missing: a message appears and no folder is left
 - [ ] In the files, copy, move, create a folder and delete, and undo each one with `Ctrl+Z`
 - [ ] Open folders in tabs with `Ctrl+T` and the middle button, and drag a file to another tab
 - [ ] With the files, the terminal and the settings open, change among the three styles: the colors and the side of the buttons follow in each window, and what is selected stays
@@ -70,6 +71,7 @@ Before a release, or after changing one of these:
 - [ ] Change the view with `Ctrl+1` to `Ctrl+4`, close the window and open it again: the view and the groups are the same
 - [ ] In columns, go through folders with the mouse and with the arrows, drag a file from one column to another, and delete the folder that is open
 - [ ] In the gallery, turn the wheel and select an image, a text and a file that is only in OneDrive
+- [ ] Open a file, see it at the top of **Recent**, go to its folder from there, and turn the recent files off in Windows: the place leaves the sidebar
 - [ ] Put tags on files and folders, here and on the desktop, open a tag in the sidebar, and move, rename, delete and undo what has tags
 - [ ] Select with `Ctrl+S` and a pattern such as `*.jpg; *.png`, in icons and in columns, and invert with `Ctrl+Shift+I`
 - [ ] Add a template from the menu of a folder, create a document from it there and on the desktop, and undo

@@ -20,6 +20,13 @@ public sealed class FileSorterTests
     public void TheOtherOrdersIgnoreTheSizeOfTheFolders() =>
         Assert.Equal(["a", "b", "c", "large.txt", "small.txt"], Sort(FileSort.Name));
 
+    [Fact]
+    public void TheLastUsedStayInTheOrderInWhichTheyCame()
+    {
+        Assert.Equal(["a", "b", "c", "small.txt", "large.txt"], Sort(FileSort.Used));
+        Assert.Equal(["c", "b", "a", "large.txt", "small.txt"], Sort(FileSort.Used, true));
+    }
+
     private static List<string> Sort(FileSort sort, bool isReversed = false) =>
         FileSorter.Sort(Items, sort, isReversed, item => Sizes.TryGetValue(item.Name, out var size) ? size : null).Select(item => item.Name).ToList();
 

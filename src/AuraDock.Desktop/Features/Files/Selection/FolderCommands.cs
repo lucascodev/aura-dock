@@ -169,6 +169,8 @@ internal class FolderCommands(Window owner, IFolderHost folder, FilesServices se
     public void Compress(IReadOnlyList<FileItemViewModel> items) =>
         WithFiles(items, async paths => await ChangeAsync(T("Compressing…"), () => services.Changes.CompressAsync(paths, folder.GetFolder(items))));
 
+    public bool CanExtract(FileItemViewModel item) => !item.Item.IsFolder && services.Transfer.CanExtract(item.Item.Name);
+
     public async void Extract(FileItemViewModel item) =>
         await ChangeAsync(T("Extracting…"), () => services.Changes.ExtractAsync(item.Item.FullPath, folder.GetFolder([item])));
 

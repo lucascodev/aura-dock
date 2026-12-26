@@ -15,6 +15,7 @@ public static class FileSorter
             FileSort.Modified => byName.OrderByDescending(item => item.ModifiedAt),
             FileSort.Size => byName.OrderByDescending(item => getFolderSize?.Invoke(item) ?? item.Size),
             FileSort.Type => byName.OrderBy(item => item.IsFolder ? "" : Path.GetExtension(item.Name), StringComparer.OrdinalIgnoreCase),
+            FileSort.Used => items,
             _ => byName
         };
         if (isReversed) sorted = sorted.Reverse();

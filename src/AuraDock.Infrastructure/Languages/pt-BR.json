@@ -1479,5 +1479,10 @@
   "Paste the image as a file": "Colar a imagem como arquivo",
   "Calculate the size of the folders": "Calcular o tamanho das pastas",
   "Stop calculating the folders": "Parar de calcular as pastas",
-  "Calculating the folders… {0} of {1}": "Calculando as pastas… {0} de {1}"
+  "Calculating the folders… {0} of {1}": "Calculando as pastas… {0} de {1}",
+  "Last used": "Último uso",
+  "No recent files": "Nenhum arquivo recente",
+  "A part of this file is missing or damaged. Put all of the parts in the same folder and try again.": "Uma parte deste arquivo está faltando ou corrompida. Coloque todas as partes na mesma pasta e tente de novo.",
+  "This file has a password, and Windows only extracts the ones without it. Use the program that created it.": "Este arquivo tem senha, e o Windows só extrai os que não têm. Use o programa que o criou.",
+  "This file asks to write outside of its folder, which is not safe. Nothing was extracted.": "Este arquivo pede para gravar fora da pasta dele, o que não é seguro. Nada foi extraído."
 }

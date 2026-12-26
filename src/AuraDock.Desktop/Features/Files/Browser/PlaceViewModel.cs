@@ -16,6 +16,7 @@ internal sealed class PlaceViewModel(Place place)
 
     public string Glyph => Place.Kind switch
     {
+        PlaceKind.Recent => "\uE823",
         PlaceKind.Home => "\uE80F",
         PlaceKind.Desktop => "\uE7F4",
         PlaceKind.Documents => "\uE8A5",

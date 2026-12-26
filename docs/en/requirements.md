@@ -19,7 +19,7 @@ People who use Windows 11 and prefer the way macOS, GNOME or KDE works, without 
 | F05 | Give the windows of other apps the buttons and header of the chosen style |
 | F06 | Snap windows to the sides, and resize neighbors together |
 | F07 | Show every open window at once, to choose one |
-| F08 | Browse, copy, move, rename, compress and delete files, on disks, network and WSL |
+| F08 | Browse, copy, move, rename, compress, extract and delete files, on disks, network and WSL |
 | F09 | Open PowerShell, Command Prompt, Git Bash and WSL in a terminal with tabs |
 | F10 | Show and end the running programs |
 | F11 | Change the settings of the computer that Windows lets other programs change |

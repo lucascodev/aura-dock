@@ -29,6 +29,7 @@ using AuraDock.Infrastructure.Docking;
 using AuraDock.Infrastructure.Files.Browsing;
 using AuraDock.Infrastructure.Files.Details;
 using AuraDock.Infrastructure.Files.Progress;
+using AuraDock.Infrastructure.Files.Recent;
 using AuraDock.Infrastructure.Files.Tags;
 using AuraDock.Infrastructure.Files.Templates;
 using AuraDock.Infrastructure.Files.Transfer;
@@ -206,7 +207,7 @@ internal sealed class CompositionRoot : IDisposable
     private static FilesServices CreateFilesServices(CoreServices core, ConfigurationFolder folder)
     {
         var history = new FileHistory();
-        var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), new TaggedItems(core.Tags), core.LaunchFocus);
+        var system = new LocalFileSystem(new DriveCatalog(), core.Neighborhood, new LinuxDistributionCatalog(), new TaggedItems(core.Tags), new RecentFiles(), core.LaunchFocus);
         var changes = new ChangeFiles(system, core.Transfer, core.Trash, history);
         return new FilesServices(system, core.Transfer, new FileTools(), new DiskSpace(), changes, new RenameFiles(new TaggedRenamer(new FileRenamer(), core.Tags), history), history, new JsonFolderViewRepository(folder), core.Tags, new TemplateFolder(), core.Neighborhood);
     }

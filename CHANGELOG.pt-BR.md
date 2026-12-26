@@ -4,6 +4,20 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-25
+
+O gerenciador de arquivos reencontra o que acabou de ser usado e abre os arquivos compactados que as pessoas recebem. Tudo funciona nos três estilos.
+
+### Adicionado
+
+- **Recentes** na barra lateral do gerenciador de arquivos mostra os últimos arquivos usados, com o mais novo primeiro. Ele segue a configuração do Windows que desliga os arquivos recentes.
+- O que é aberto no gerenciador de arquivos e na área de trabalho também entra nos arquivos recentes do Windows.
+- **Extrair aqui** abre arquivos `.7z`, `.rar` e `.tar`, com o que o Windows 11 já tem. Um `.rar` dividido em partes é extraído inteiro.
+
+### Corrigido
+
+- Uma extração que falha não deixa uma pasta com só alguns dos arquivos.
+
 ## [0.5.0] - 2026-12-25
 
 O gerenciador de arquivos mostra quanto cada coisa ocupa e poupa passos no que se faz todo dia. Tudo funciona nos três estilos.
