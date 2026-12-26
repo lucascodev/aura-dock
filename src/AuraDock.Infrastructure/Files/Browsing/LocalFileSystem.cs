@@ -3,6 +3,7 @@ using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Files.Tags;
 using AuraDock.Domain.Files;
 using AuraDock.Infrastructure.Common.Processes;
+using AuraDock.Infrastructure.Files.Recent;
 using AuraDock.Infrastructure.Files.Tags;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Launcher;
@@ -11,7 +12,7 @@ using AuraDock.UseCases.Files.Browsing;
 
 namespace AuraDock.Infrastructure.Files.Browsing;
 
-public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood network, LinuxDistributionCatalog linux, TaggedItems tagged, LaunchFocus focus) : IFileSystem
+public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood network, LinuxDistributionCatalog linux, TaggedItems tagged, RecentFiles recent, LaunchFocus focus) : IFileSystem
 {
     public string HomePath { get; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
@@ -38,6 +39,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         var devices = drives.GetPlaces();
         return
         [
+            .. recent.GetPlaces(),
             .. personal.Concat(pinned).Where(IsAvailable),
             new Place(LocationPath.GetName(LocationPath.Computer), LocationPath.Computer, PlaceKind.Computer),
             .. devices.Where(place => place.Kind != PlaceKind.NetworkDrive),
@@ -53,6 +55,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         if (path == LocationPath.Computer) return [.. drives.GetItems(), .. linux.GetItems()];
         if (path == LocationPath.Network) return [.. network.FindComputers(), .. drives.GetNetworkItems()];
         if (LocationPath.Same(path, LocationPath.Linux)) return linux.GetItems();
+        if (path == LocationPath.Recent) return recent.GetItems(includeHidden);
         if (LocationPath.IsTag(path)) return TagLocation.Find(path) is { } tag ? tagged.GetItems(tag) : [];
         if (LocationPath.IsServer(path)) return network.GetShares(path);
         try
@@ -131,6 +134,7 @@ public sealed class LocalFileSystem(DriveCatalog drives, NetworkNeighborhood net
         {
             LocationPath.Computer => "shell:MyComputerFolder",
             LocationPath.Network => "shell:NetworkPlacesFolder",
+            LocationPath.Recent => "shell:Recent",
             _ => File.Exists(path) ? $"/select,\"{path}\"" : $"\"{path}\""
         };
         Process.Start(new ProcessStartInfo(SystemProgram.Explorer, arguments) { UseShellExecute = true })?.Dispose();

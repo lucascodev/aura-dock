@@ -12,6 +12,7 @@ public sealed class LocationPathTests
     [InlineData(@"C:\", LocationPath.Computer)]
     [InlineData(@"\\server", LocationPath.Network)]
     [InlineData(LocationPath.Computer, null)]
+    [InlineData(LocationPath.Recent, null)]
     public void FindsWhereToGoUp(string path, string? parent) => Assert.Equal(parent, LocationPath.GetParent(path));
 
     [Theory]

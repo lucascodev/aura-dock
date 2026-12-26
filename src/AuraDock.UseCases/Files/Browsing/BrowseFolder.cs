@@ -13,9 +13,8 @@ public sealed class BrowseFolder(IFileSystem files)
     {
         try
         {
-            var items = FileSorter.Sort(files.List(path, includeHidden), FileSort.Name);
-            var isEmptyNetwork = path == LocationPath.Network && items.Count == 0;
-            return new FolderContent(items, isEmptyNetwork ? T("No computer found on the network.\nUse Connect to server, in the network button above, or turn on network discovery in Windows.") : null);
+            var items = FileSorter.Sort(files.List(path, includeHidden), path == LocationPath.Recent ? FileSort.Used : FileSort.Name);
+            return new FolderContent(items, items.Count == 0 ? GetEmptyNotice(path) : null);
         }
         catch (UnauthorizedAccessException)
         {
@@ -33,4 +32,12 @@ public sealed class BrowseFolder(IFileSystem files)
             return new FolderContent([], T("Windows could not list this location."));
         }
     }
+
+    // The other places only say that they are empty.
+    private static string? GetEmptyNotice(string path) => path switch
+    {
+        LocationPath.Network => T("No computer found on the network.\nUse Connect to server, in the network button above, or turn on network discovery in Windows."),
+        LocationPath.Recent => T("No recent files"),
+        _ => null
+    };
 }

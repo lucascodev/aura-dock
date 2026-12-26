@@ -28,6 +28,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
     private readonly IconLoader icons;
     private readonly FolderColumns columns;
     private readonly FolderSizes sizes;
+    private readonly FolderOrders orders = new();
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private IReadOnlyList<string> favorites;
     private FileItemFactory factory;
@@ -101,8 +102,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
     }
 
-    public FileSort Sort { get; private set; }
-    public bool IsReversed { get; private set; }
+    public FolderOrder Order => orders.Get(CurrentPath);
 
     public FileGrouping Grouping
     {
@@ -141,10 +141,16 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         }
     }
 
-    public void SetOrder(FileSort sort, bool isReversed)
+    public void SetOrder(FolderOrder order)
     {
-        Sort = sort;
-        IsReversed = isReversed;
+        orders.Set(CurrentPath, order);
+        RenderAll();
+    }
+
+    // The one that was kept, wherever this begins.
+    public void SetOrderOfFolders(FolderOrder order)
+    {
+        orders.SetFolders(order);
         RenderAll();
     }
 
@@ -157,8 +163,7 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         // The person went to another folder.
         if (version != folderVersion) return;
         progress = null;
-        Sort = FileSort.Size;
-        IsReversed = false;
+        orders.SetFolders(new FolderOrder(FileSort.Size, false));
         foreach (var parent in columns.Parents) Update(parent);
         Update(list);
         Announce();
@@ -525,7 +530,8 @@ internal sealed class FilesViewModel : IFolderHost, INotifyPropertyChanged
         var text = target == list ? query.Trim() : "";
         target.IsFiltered = text.Length > 0;
         var matching = target.Content.Items.Where(item => text.Length == 0 || TextMatch.Contains(item.Name, text));
-        return FileGrouper.Arrange(FileSorter.Sort(matching, Sort, IsReversed, sizes.Get), grouping, DateTime.Now);
+        var order = orders.Get(target.Path);
+        return FileGrouper.Arrange(FileSorter.Sort(matching, order.Sort, order.IsReversed, sizes.Get), grouping, DateTime.Now);
     }
 
     private void Notify(string? property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));

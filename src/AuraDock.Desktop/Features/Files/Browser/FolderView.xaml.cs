@@ -5,6 +5,7 @@ using System.Windows.Media;
 using AuraDock.Desktop.Features.Files.Previews;
 using AuraDock.Desktop.Features.Files.Selection;
 using AuraDock.Desktop.Features.Menus;
+using AuraDock.Domain.Files.Places;
 using AuraDock.UseCases.Files.Browsing;
 using AuraDock.UseCases.Files.Details;
 
@@ -56,7 +57,7 @@ public partial class FolderView : UserControl
     // The person closed this side of the window.
     public event Action? CloseRequested;
     public event Action? SelectionChanged;
-    // The person chose how to sort the items.
+    // The person chose how to sort the folders.
     public event Action? OrderChosen;
 
     public FolderLayout Layout { get; private set; } = FolderLayout.Icons;
@@ -102,10 +103,10 @@ public partial class FolderView : UserControl
         UpdateLayoutOfFolder();
     }
 
-    public void ChooseOrder(FileSort sort, bool isReversed)
+    internal void ChooseOrder(FolderOrder order)
     {
-        ViewModel.SetOrder(sort, isReversed);
-        OrderChosen?.Invoke();
+        ViewModel.SetOrder(order);
+        if (ViewModel.CurrentPath != LocationPath.Recent) OrderChosen?.Invoke();
     }
 
     // With two folders in the window, each one tells its name and whether the commands act on it.
@@ -126,7 +127,7 @@ public partial class FolderView : UserControl
     };
 
     // A second click in the same column turns the order around.
-    private void SortBy(FileSort sort) => ChooseOrder(sort, ViewModel.Sort == sort && !ViewModel.IsReversed);
+    private void SortBy(FileSort sort) => ChooseOrder(new FolderOrder(sort, ViewModel.Order == new FolderOrder(sort, false)));
 
     private bool RunKey(Key key)
     {

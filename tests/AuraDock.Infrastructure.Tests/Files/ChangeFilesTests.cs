@@ -1,6 +1,7 @@
 using AuraDock.Domain.Files.Tags;
 using AuraDock.Infrastructure.Common.Configuration;
 using AuraDock.Infrastructure.Files.Browsing;
+using AuraDock.Infrastructure.Files.Recent;
 using AuraDock.Infrastructure.Files.Tags;
 using AuraDock.Infrastructure.Files.Transfer;
 using AuraDock.Infrastructure.Launcher;
@@ -23,7 +24,7 @@ public sealed class ChangeFilesTests : IDisposable
     {
         trash = new TrashFolder(files.CreateFolder("trash"));
         tags = new FileTags(CreateRepository());
-        var system = new LocalFileSystem(new DriveCatalog(), new NetworkNeighborhood(), new LinuxDistributionCatalog(), new TaggedItems(tags), new LaunchFocus());
+        var system = new LocalFileSystem(new DriveCatalog(), new NetworkNeighborhood(), new LinuxDistributionCatalog(), new TaggedItems(tags), new RecentFiles(files.GetPath("recent"), () => false), new LaunchFocus());
         changes = new ChangeFiles(system, new TaggedTransfer(new FileTransfer(), tags), new TaggedTrash(trash, tags), history);
         files.CreateFile("from/one.txt", "one");
         files.CreateFile("from/album/two.txt", "two");
