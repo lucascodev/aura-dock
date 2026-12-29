@@ -13,6 +13,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Quando a escala ou a resolução da tela muda com o Aura Dock aberto, a barra e o dock não cobrem mais as janelas. Tudo acompanha a nova escala e continua nítido, sem precisar abrir o app de novo.
 - Com a escala acima de 100%, o menu da barra abria longe do ponteiro.
 - Com a escala da tela acima de 100%, a animação de minimizar ficava maior que a janela e terminava ao lado do ícone.
 - Com o ponteiro sobre o dock, a animação não acompanhava o ícone enquanto ele mudava de tamanho.

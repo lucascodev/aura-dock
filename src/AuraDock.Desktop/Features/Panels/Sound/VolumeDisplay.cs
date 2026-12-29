@@ -55,8 +55,8 @@ internal sealed class VolumeDisplay : Window
 
         surface.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var dock = theme.Dock.Position == DockPosition.Bottom ? theme.Dock.Thickness + (2 * theme.Dock.EdgeDistance) : 0;
-        Left = (SystemParameters.PrimaryScreenWidth - surface.DesiredSize.Width) / 2;
-        Top = SystemParameters.PrimaryScreenHeight - dock - surface.DesiredSize.Height - Gap;
+        Left = (PrimaryScreen.Width - surface.DesiredSize.Width) / 2;
+        Top = PrimaryScreen.Height - dock - surface.DesiredSize.Height - Gap;
 
         timer.Tick += (_, _) => Close();
         Closed += (_, _) => timer.Stop();

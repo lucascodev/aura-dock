@@ -6,6 +6,7 @@
     <AssemblyName>AuraDock</AssemblyName>
     <AssemblyTitle>Aura Dock</AssemblyTitle>
     <Product>Aura Dock</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\brand\aura-dock.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

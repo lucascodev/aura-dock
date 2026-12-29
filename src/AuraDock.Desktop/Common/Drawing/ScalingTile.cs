@@ -38,6 +38,12 @@ internal class ScalingTile : Viewbox
         UpdateImages(sizeInfo.NewSize);
     }
 
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        UpdateImages(RenderSize);
+    }
+
     private void UpdateImages(Size size)
     {
         if (Child is not FrameworkElement { Width: > 0 } canvas || size.Width <= 0) return;

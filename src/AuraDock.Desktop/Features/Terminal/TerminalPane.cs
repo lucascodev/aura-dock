@@ -137,6 +137,13 @@ internal sealed class TerminalPane : DockPanel
         Render();
     }
 
+    // The letters are drawn over whole pixels, which change with the scale of the screen.
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        ApplySettings();
+    }
+
     public void Close()
     {
         blinkTimer.Stop();

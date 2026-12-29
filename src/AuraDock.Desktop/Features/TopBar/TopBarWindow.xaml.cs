@@ -53,6 +53,7 @@ public partial class TopBarWindow : Window
         ClockButton.MouseLeftButtonUp += (_, _) => CalendarRequested?.Invoke(ClockButton);
         DesktopButton.MouseLeftButtonUp += (_, _) => DesktopRequested?.Invoke();
         SizeChanged += (_, _) => RestorePosition();
+        this.WhenScaleChanges(RestorePosition);
         foreach (var button in new[] { NetworkButton, QuickSettingsButton }) ListenToWheel(button);
         MouseRightButtonUp += (_, arguments) =>
         {
@@ -127,7 +128,7 @@ public partial class TopBarWindow : Window
             Foreground = ThemeColors.ToBrush(bar.TextColor != TopBarTheme.AutomaticColor ? bar.TextColor : DockInk.GetColor(theme.Dock));
             return;
         }
-        var region = new Rect(0, 0, SystemParameters.PrimaryScreenWidth, bar.Height);
+        var region = new Rect(0, 0, PrimaryScreen.Width, bar.Height);
 
         Backdrop.Background = bar.Background == BarBackground.Glass ? glass.CreateBrush(region, theme.Dock.Blur) : null;
         Tint.Background = bar.Background switch
@@ -195,15 +196,9 @@ public partial class TopBarWindow : Window
     internal void RestorePosition()
     {
         var dock = theme.Dock;
-        var isPanel = theme.HasPanel;
-        // In the panel, the width comes from the content.
-        if (!isPanel && Width != SystemParameters.PrimaryScreenWidth) Width = SystemParameters.PrimaryScreenWidth;
-        var height = isPanel ? dock.Thickness : theme.TopBar.Height;
-        var left = isPanel ? SystemParameters.PrimaryScreenWidth - dock.EdgeDistance - ActualWidth : 0;
-        var top = isPanel ? SystemParameters.PrimaryScreenHeight - dock.EdgeDistance - dock.Thickness : 0;
-        if (Height != height) Height = height;
-        if (Left != left) Left = left;
-        if (Top != top) Top = top;
+        this.FitTo(theme.HasPanel
+            ? new Rect(PrimaryScreen.Width - dock.EdgeDistance - ActualWidth, PrimaryScreen.Height - dock.EdgeDistance - dock.Thickness, ActualWidth, dock.Thickness)
+            : new Rect(0, 0, PrimaryScreen.Width, theme.TopBar.Height));
     }
 
     internal void Slide(double offset, TimeSpan duration) =>

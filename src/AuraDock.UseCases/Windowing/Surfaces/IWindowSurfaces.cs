@@ -10,6 +10,8 @@ public interface IWindowSurfaces
     void DisableActivation(nint window);
     void HideFromSwitcher(nint window);
     void MoveTo(nint window, int left, int top);
+    // Does nothing when the window is already there.
+    void Place(nint window, ScreenRect bounds);
     void PlaceUnder(nint window, nint other, ScreenRect bounds);
     void OrderAbove(nint window, nint other);
     void KeepAbove(nint window, nint other);

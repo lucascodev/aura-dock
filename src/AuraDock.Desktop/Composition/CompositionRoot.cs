@@ -98,7 +98,7 @@ internal sealed class CompositionRoot : IDisposable
 
         nativeSnapBar = new NativeSnapBar(Folder);
         transfers = new TransferMonitor(Folder.Log);
-        WindowPlatform.Attach(new WindowSurfaces(), new Pointer());
+        WindowPlatform.Attach(new WindowSurfaces(), new Pointer(), new ScreenMeter());
         var core = new CoreServices(Folder);
         background = new BackgroundServices(core);
         var windows = core.Windows;
