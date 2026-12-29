@@ -24,7 +24,7 @@ O Aura Dock recebe quem chega, conta o que cada versão trouxe e mostra as próp
 
 - Uma janela de boas-vindas abre depois de instalar e depois de cada atualização, com os primeiros passos, as opções que vêm desligadas e o que a versão trouxe. **Não mostrar de novo** faz ela parar, e ela continua em **Configurações** > **Aura Dock**.
 
-### Mudado
+### Alterado
 
 - Com **Avisar quando houver versão nova** ligado, a página do Aura Dock nas configurações procura versão nova ao abrir, no máximo uma vez por hora, e mostra sem o **Procurar**. Clicar no aviso abre a página já com a versão nova.
 
@@ -123,7 +123,7 @@ Chega o estilo KDE, e o gerenciador de arquivos ganha abas, desfazer e uma janel
 - Opções do mouse: a rolagem e o botão do meio sobre os ícones do dock, minimizar ao clicar no ícone da janela em uso e mudar o volume rolando sobre o som.
 - Opções novas no tema: lugar da barra, formato da data, cantos dos painéis e ajustes rápidos em peças soltas.
 
-### Mudado
+### Alterado
 
 - Os estilos macOS e GNOME estão mais próximos das versões atuais desses sistemas. Para ver isso em um estilo que você já usa, escolha uma das variações dele em **Personalizar tema**.
 - No macOS, os apps abrem em um painel no meio da tela, e `Win+Espaço`, `Win+M`, `Win+H` e `Win+Q` agora fazem o que a Command faz no Mac. No GNOME, `Win+A`, `Win+S` e `Win+H` também seguem o sistema. Para voltar atrás, escolha **Windows** em **Personalizar tema** > **Atalhos** > **Mesmas teclas do**.
@@ -145,7 +145,7 @@ A interface agora também está em inglês.
 - Interface em inglês. O Aura Dock abre no idioma do Windows, e as configurações têm uma opção para escolher outro.
 - Quatro papéis de parede: Aura Day, Aura Night, D20 e Keyboard.
 
-### Mudado
+### Alterado
 
 - Oito papéis de parede foram redesenhados: Circuit, Code Rain, Servers, Monitor, Breeze, Dunes, Jade e Silk.
 
