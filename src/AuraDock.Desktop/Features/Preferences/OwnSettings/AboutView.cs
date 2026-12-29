@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Preferences.Layout;
 using AuraDock.Desktop.Shell;
 using AuraDock.UseCases.Computer.Machine;
@@ -63,7 +64,7 @@ internal sealed class AboutView : CardSurface
 
     private string DescribeScreen()
     {
-        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        return $"{SystemParameters.PrimaryScreenWidth * scale:0}x{SystemParameters.PrimaryScreenHeight * scale:0}, {scale:P0}, {RuntimeInformation.OSArchitecture}";
+        var screen = PrimaryScreen.Measures;
+        return $"{screen.Bounds.Width:0}x{screen.Bounds.Height:0}, {screen.Scale:P0}, {RuntimeInformation.OSArchitecture}";
     }
 }

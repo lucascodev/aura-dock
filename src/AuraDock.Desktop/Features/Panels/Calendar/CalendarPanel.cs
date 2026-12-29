@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Panels.Focus;
 using AuraDock.Desktop.Features.Panels.Notifications;
 using AuraDock.Domain.Common.Languages;
@@ -33,7 +34,7 @@ internal static class CalendarPanel
 
         if (theme.Panels.ShowNotifications)
         {
-            var room = Math.Max(MinimumNotificationRoom, SystemParameters.PrimaryScreenHeight - theme.BarRoom - CalendarRoom - theme.Dock.Thickness);
+            var room = Math.Max(MinimumNotificationRoom, PrimaryScreen.Height - theme.BarRoom - CalendarRoom - theme.Dock.Thickness);
             var notifications = new NotificationsView(feed, brushes, icons, room, openNotification, openNotificationSettings) { Width = width };
             // The two cards overlap their shadow margins to sit close together.
             panel.Children.Add(new PopupSurface(notifications, theme, Padding, theme.Panels.CornerRadius) { Margin = new Thickness(PopupSurface.ShadowRoom, PopupSurface.ShadowRoom, PopupSurface.ShadowRoom, 10) });

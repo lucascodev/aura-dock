@@ -10,6 +10,7 @@ public sealed class WindowSurfaces : IWindowSurfaces
     public void DisableActivation(nint window) => OverlayWindow.DisableActivation(window);
     public void HideFromSwitcher(nint window) => OverlayWindow.HideFromSwitcher(window);
     public void MoveTo(nint window, int left, int top) => OverlayWindow.MoveTo(window, left, top);
+    public void Place(nint window, ScreenRect bounds) => OverlayWindow.Place(window, bounds);
     public void PlaceUnder(nint window, nint other, ScreenRect bounds) => OverlayWindow.PlaceUnder(window, other, bounds);
     public void OrderAbove(nint window, nint other) => OverlayWindow.OrderAbove(window, other);
     public void KeepAbove(nint window, nint other) => OverlayWindow.KeepAbove(window, other);

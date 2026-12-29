@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Domain.Theming.Docking;
 using AuraDock.Domain.Theming.Windowing;
@@ -157,7 +158,7 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
 
     private WindowMotion CreateGrow(AppWindow window)
     {
-        var area = SystemParameters.WorkArea;
+        var area = PrimaryScreen.WorkArea;
         var target = new ScreenRect(area.Left * Scale, area.Top * Scale, area.Width * Scale, area.Height * Scale);
         return new WindowMotion(window.Handle, theme.Animation.ZoomDurationMs, progress => MinimizeMotion.GetScaledWindow(window.Bounds, target, progress))
         {
@@ -250,13 +251,13 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
     {
         var left = Math.Max(0, bounds.Left);
         var top = Math.Max(0, bounds.Top);
-        var right = Math.Min(Math.Round(SystemParameters.PrimaryScreenWidth * Scale), bounds.Right);
-        var bottom = Math.Min(Math.Round(SystemParameters.PrimaryScreenHeight * Scale), bounds.Bottom);
+        var right = Math.Min(Math.Round(PrimaryScreen.Width * Scale), bounds.Right);
+        var bottom = Math.Min(Math.Round(PrimaryScreen.Height * Scale), bounds.Bottom);
         return new ScreenRect(left, top, right - left, bottom - top);
     }
 
     private bool IsOnPrimaryScreen(ScreenRect bounds) =>
         bounds.Width > 0 && bounds.Height > 0
-        && bounds.CenterX >= 0 && bounds.CenterX <= SystemParameters.PrimaryScreenWidth * Scale
-        && bounds.CenterY >= 0 && bounds.CenterY <= SystemParameters.PrimaryScreenHeight * Scale;
+        && bounds.CenterX >= 0 && bounds.CenterX <= PrimaryScreen.Width * Scale
+        && bounds.CenterY >= 0 && bounds.CenterY <= PrimaryScreen.Height * Scale;
 }

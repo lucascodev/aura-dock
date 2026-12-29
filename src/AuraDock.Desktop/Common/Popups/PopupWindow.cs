@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using AuraDock.Desktop.Common.Animations;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Domain.Theming;
 
 namespace AuraDock.Desktop.Common.Popups;
@@ -50,7 +51,7 @@ internal sealed class PopupWindow : Window
 
     public void ShowAt(Func<Size, Point> place, bool opensUpward)
     {
-        content.Measure(new Size(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight));
+        content.Measure(new Size(PrimaryScreen.Width, PrimaryScreen.Height));
         var position = place(content.DesiredSize);
         MoveTo(position);
         Show();

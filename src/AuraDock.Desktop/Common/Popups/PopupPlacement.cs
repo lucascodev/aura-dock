@@ -1,4 +1,5 @@
 using System.Windows;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Domain.Theming.Docking;
 
 namespace AuraDock.Desktop.Common.Popups;
@@ -54,8 +55,8 @@ internal static class PopupPlacement
     private static Point Clamp(Point point, Size size)
     {
         var minimum = ScreenMargin - PopupSurface.ShadowRoom;
-        var maximumX = SystemParameters.PrimaryScreenWidth - size.Width - minimum;
-        var maximumY = SystemParameters.PrimaryScreenHeight - size.Height - minimum;
+        var maximumX = PrimaryScreen.Width - size.Width - minimum;
+        var maximumY = PrimaryScreen.Height - size.Height - minimum;
         return new Point(
             Math.Max(minimum, Math.Min(point.X, maximumX)),
             Math.Max(minimum, Math.Min(point.Y, maximumY)));

@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using AuraDock.Desktop.Common.Animations;
 using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Domain.Docking;
 using AuraDock.Domain.Theming.Docking;
@@ -42,6 +43,7 @@ public partial class DockWindow : Window
     public DockWindow()
     {
         InitializeComponent();
+        this.WhenScaleChanges(RestorePosition);
         sizes = new SizeAnimator((index, size) => items[index].SetSize(size));
         sizes.FrameApplied += PlaceLabel;
         hideTimer.Tick += (_, _) => HideShelf();
@@ -129,14 +131,7 @@ public partial class DockWindow : Window
         return new Rect(bounds.X + ((bounds.Width - size) / 2), bounds.Y + ((bounds.Height - size) / 2), size, size);
     }
 
-    internal void RestorePosition()
-    {
-        var bounds = DockPlacement.GetWindowBounds(theme);
-        if (Width != bounds.Width) Width = bounds.Width;
-        if (Height != bounds.Height) Height = bounds.Height;
-        if (Left != bounds.Left) Left = bounds.Left;
-        if (Top != bounds.Top) Top = bounds.Top;
-    }
+    internal void RestorePosition() => this.FitTo(DockPlacement.GetWindowBounds(theme));
 
     private void ArrangeShelf()
     {

@@ -47,6 +47,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Encerrar o processo à força, abrir e fechar de novo, e ver o mesmo
 - [ ] Minimizar, restaurar, maximizar e encaixar janelas
 - [ ] Dois monitores, e uma escala diferente de 100%
+- [ ] Mude a escala da tela com o Aura Dock e uma janela maximizada abertos: a barra, o dock e as letras continuam nítidos, e nenhum dos dois cobre a janela
 - [ ] Um jogo ou vídeo em tela cheia esconde o dock
 - [ ] Trocar para cada estilo (macOS, GNOME e KDE) e voltar
 - [ ] No KDE, a barra fica sobre o painel, e os dois somem e voltam juntos com **Esconder automaticamente**

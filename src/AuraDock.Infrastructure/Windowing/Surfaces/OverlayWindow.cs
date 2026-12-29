@@ -1,4 +1,5 @@
 using AuraDock.Domain.Windowing;
+using AuraDock.Infrastructure.Native.Drawing;
 using AuraDock.Infrastructure.Native.Libraries;
 using AuraDock.Infrastructure.Native.Windowing;
 
@@ -18,6 +19,7 @@ internal static class OverlayWindow
     private const uint NoActivate = 0x0010;
     private const uint EnableFlag = 0x1;
     private const uint RegionFlag = 0x2;
+    private const double PlaceTolerance = 1;
 
     public static void DisableActivation(nint window)
     {
@@ -27,6 +29,14 @@ internal static class OverlayWindow
 
     public static void MoveTo(nint window, int left, int top) =>
         User32.SetWindowPos(window, TopmostOrder, left, top, 0, 0, NoSize | NoActivate);
+
+    public static void Place(nint window, ScreenRect bounds)
+    {
+        if (User32.GetWindowRect(window, out var current) && IsAt(current, bounds)) return;
+        // The edges are rounded, and not the size, so that the window ends at the edge of the screen.
+        var (left, top) = ((int)Math.Round(bounds.Left), (int)Math.Round(bounds.Top));
+        User32.SetWindowPos(window, 0, left, top, (int)Math.Round(bounds.Right) - left, (int)Math.Round(bounds.Bottom) - top, NoActivate | NoOwnerOrder | NoOrderChange);
+    }
 
     // Keeps the overlay right above its target, and below everything that covers the target.
     public static void PlaceOver(nint overlay, nint target, ScreenRect bounds, bool isActive)
@@ -112,6 +122,11 @@ internal static class OverlayWindow
         var style = User32.GetWindowLongW(window, User32.ExtendedStyleIndex);
         User32.SetWindowLongW(window, User32.ExtendedStyleIndex, style | User32.ToolWindowStyle);
     }
+
+    // WPF rounds in its own way, and one pixel is not worth moving the window every second.
+    private static bool IsAt(NativeRect current, ScreenRect bounds) =>
+        Math.Abs(current.Left - bounds.Left) <= PlaceTolerance && Math.Abs(current.Top - bounds.Top) <= PlaceTolerance
+        && Math.Abs(current.Right - bounds.Right) <= PlaceTolerance && Math.Abs(current.Bottom - bounds.Bottom) <= PlaceTolerance;
 
     private static nint GetOrder(nint overlay, nint target, nint above)
     {

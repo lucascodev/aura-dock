@@ -44,6 +44,7 @@ public partial class DesktopWindow : Window
         menu = new DesktopMenu(viewModel, commands, actions);
         shortcuts = new ItemShortcuts(commands);
         InitializeComponent();
+        this.WhenScaleChanges(CoverScreen);
         widgets = new WidgetBoard(WidgetsLayer, widgetServices, showMenu);
         ItemsList.ItemsSource = viewModel.Entries;
 
@@ -86,15 +87,14 @@ public partial class DesktopWindow : Window
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = theme.Desktop.FontSize;
         Foreground = ThemeColors.ToBrush(theme.Desktop.TextColor);
-        Left = 0;
-        Top = 0;
-        Width = SystemParameters.PrimaryScreenWidth;
-        Height = SystemParameters.PrimaryScreenHeight;
+        CoverScreen();
         Surface.Margin = new Thickness(area.Left, area.Top, 0, 0);
         Surface.Width = area.Width;
         Surface.Height = area.Height;
         widgets.Apply(theme, area);
     }
+
+    private void CoverScreen() => this.FitTo(new Rect(0, 0, PrimaryScreen.Width, PrimaryScreen.Height));
 
     internal void PaintGlass() => widgets.PaintGlass();
 

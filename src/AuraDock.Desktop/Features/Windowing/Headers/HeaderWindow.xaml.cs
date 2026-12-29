@@ -48,7 +48,7 @@ public partial class HeaderWindow : Window
         ZoomButton.Click += (_, _) => CommandRequested?.Invoke(WindowCommand.ToggleMaximize);
         Surface.MouseLeftButtonDown += OnSurfacePressed;
         Surface.MouseMove += (_, arguments) => Cursor = GetCursor(FindZone(arguments));
-        Surface.MouseRightButtonUp += (_, arguments) => MenuRequested?.Invoke(ToScreen(arguments));
+        Surface.MouseRightButtonUp += (_, arguments) => MenuRequested?.Invoke(this.ToScreenUnits(arguments.GetPosition(this)));
     }
 
     internal nint Handle { get; }
@@ -215,12 +215,6 @@ public partial class HeaderWindow : Window
     {
         var position = arguments.GetPosition(Surface);
         return HeaderZones.Find(position.X, position.Y, Surface.ActualWidth, header?.CanResize == true, header?.Coverage ?? HeaderCoverage.Full);
-    }
-
-    private Point ToScreen(MouseEventArgs arguments)
-    {
-        var point = PointToScreen(arguments.GetPosition(this));
-        return PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice.Transform(point) ?? point;
     }
 
     private static Cursor GetCursor(HeaderZone zone) => zone switch

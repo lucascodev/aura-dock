@@ -157,8 +157,7 @@ internal sealed class TerminalWindow : Window, IThemedWindow
         var entries = TerminalProfiles.GetAll(services).Select(profile => new MenuEntry(profile.Name, () => AddTab(profile, TerminalProfiles.Home))).ToList();
         entries.Add(MenuEntry.Separator);
         entries.Add(new MenuEntry(T("Plugins, appearance and shells…"), actions.OpenSettings));
-        var point = tools.PointToScreen(new Point(0, tools.ActualHeight));
-        actions.ShowMenu(entries, PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice.Transform(point) ?? point);
+        actions.ShowMenu(entries, tools.ToScreenUnits(new Point(0, tools.ActualHeight)));
     }
 
     private void OnKeyDown(object sender, KeyEventArgs arguments)

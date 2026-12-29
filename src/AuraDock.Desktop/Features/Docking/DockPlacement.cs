@@ -1,4 +1,5 @@
 using System.Windows;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Domain.Theming.Docking;
 using AuraDock.Domain.Theming;
 
@@ -11,8 +12,8 @@ internal static class DockPlacement
 
     public static Rect GetWindowBounds(ShellTheme theme)
     {
-        var width = SystemParameters.PrimaryScreenWidth;
-        var height = SystemParameters.PrimaryScreenHeight;
+        var width = PrimaryScreen.Width;
+        var height = PrimaryScreen.Height;
         var dock = theme.Dock;
         var depth = dock.EffectiveMagnifiedSize + dock.EdgeDistance + theme.Animation.BounceHeight + 18;
 
