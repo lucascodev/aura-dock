@@ -4,7 +4,9 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## [0.8.1] - 2026-12-28
+
+O Aura Dock acompanha a escala da tela enquanto está aberto, e as janelas minimizadas pousam no ícone delas.
 
 ### Alterado
 

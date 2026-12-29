@@ -4,7 +4,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.8.1] - 2026-12-28
+
+Aura Dock follows the scale of the screen while it is open, and minimized windows land on their icon.
 
 ### Changed
 
