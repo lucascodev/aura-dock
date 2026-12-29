@@ -81,6 +81,7 @@ Antes de uma versão, ou depois de mexer em um destes:
 - [ ] Selecionar várias pastas e arquivos, aqui e na área de trabalho, e ver o tamanho com `Alt+Enter`
 - [ ] Abrir vários itens com `Enter`, e colocá-los em uma nova pasta com `Ctrl+Alt+N`, aqui e na área de trabalho, e desfazer
 - [ ] Arrastar vários arquivos para uma pasta da barra lateral e para outro disco, e ver o espaço livre mudar
+- [ ] Com um pendrive que possa ser apagado, renomear, formatar e ejetar pelo menu, na barra lateral e em **Este PC**
 - [ ] Calcular o tamanho das pastas em uma pasta grande, interromper no meio, e entrar e sair de uma pasta
 - [ ] Fazer uma captura de tela e colar em uma pasta e na área de trabalho, e desfazer
 - [ ] Fechar duas abas, uma delas com duas pastas, e abrir de novo com `Ctrl+Shift+T`

@@ -25,6 +25,8 @@ public static class LocationPath
 
     public static bool IsServer(string path) => IsRemote(path) && Trim(path).IndexOf(Separator, 2) < 0;
 
+    public static bool IsDrive(string path) => Trim(path) is [var letter, ':'] && char.IsAsciiLetter(letter);
+
     public static bool AcceptsFiles(string path) => !IsVirtual(path) && !IsServer(path);
 
     public static bool Same(string first, string second) => Trim(first).Equals(Trim(second), StringComparison.OrdinalIgnoreCase);

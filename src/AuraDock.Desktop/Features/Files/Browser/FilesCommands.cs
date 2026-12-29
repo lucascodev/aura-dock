@@ -1,6 +1,7 @@
 using System.Windows;
 using AuraDock.Desktop.Common.Dialogs;
 using AuraDock.Desktop.Features.Files.Selection;
+using AuraDock.Domain.Files.Drives;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Common.Text;
@@ -46,5 +47,23 @@ internal sealed class FilesCommands(Window window, FilesViewModel viewModel, Fil
         viewModel.RefreshIfFast();
     }
 
-    public void Eject(string drive) => Run(() => services.Tools.Eject(drive));
+    public DriveOptions GetDriveOptions(string path) => services.Drives.GetOptions(path);
+
+    public async void RenameDrive(string drive)
+    {
+        await RunAsync(async () =>
+        {
+            var dialog = new TextPromptWindow(T("Rename drive"), services.Drives.GetLabel(drive), getTheme(), T("New name")) { Owner = window };
+            if (dialog.ShowDialog() == true) await services.Drives.RenameAsync(drive, dialog.Value);
+        });
+        viewModel.RefreshIfFast();
+    }
+
+    public async void FormatDrive(string drive)
+    {
+        await RunAsync(() => services.Drives.FormatAsync(drive));
+        viewModel.RefreshIfFast();
+    }
+
+    public void Eject(string drive) => Run(() => services.Drives.Eject(drive));
 }

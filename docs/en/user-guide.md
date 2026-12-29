@@ -153,6 +153,8 @@ The items `{ "kind": "files" }`, `{ "kind": "settings" }` and `{ "kind": "termin
 
 Besides folders and disks, the sidebar shows the network, mapped drives and the WSL distributions. Right-click any place for its options.
 
+The menu of a drive, in the sidebar or in **This PC**, has **Rename…**, **Format…** and **Eject**, according to its type. **Format…** opens the window of Windows, where you choose the file system and confirm, and it erases everything in the drive. It does not appear for the drive of Windows, nor with several drives selected.
+
 | Shortcut | Action |
 |---|---|
 | `Space` | Quick look |

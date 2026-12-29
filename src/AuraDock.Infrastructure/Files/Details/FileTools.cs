@@ -49,13 +49,6 @@ public sealed class FileTools : IFileTools
         if (!Shell32.SHObjectProperties(0, FilePathObject, path, null)) throw new IOException(T("Windows did not open the properties of this item."));
     }
 
-    public void Eject(string drive)
-    {
-        const int computerFolder = 0x11;
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
-        shell.NameSpace(computerFolder).ParseName(drive).InvokeVerb("Eject");
-    }
-
     public async Task<string> ComputeHashAsync(string path)
     {
         await using var stream = File.OpenRead(path);

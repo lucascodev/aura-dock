@@ -1,7 +1,8 @@
 using AuraDock.Desktop.Features.Files.Selection;
 using AuraDock.Desktop.Features.Menus;
-using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Files;
+using AuraDock.Domain.Files.Drives;
+using AuraDock.Domain.Files.Places;
 
 namespace AuraDock.Desktop.Features.Files.Browser;
 
@@ -13,12 +14,15 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
     {
         if (selection.Count == 0) return CreateForFolder(showTemplates);
         if (selection.All(item => item.CanChange)) return selectionMenu.Create(selection);
-        return CreateForLocation(selection[0].Item.FullPath, selection[0].Item.Kind is ItemKind.NetworkDrive ? PlaceKind.NetworkDrive : PlaceKind.Favorite);
+        var first = selection[0].Item;
+        // With several selected, it would not be clear which of them is going to be formatted.
+        var options = selection.Count == 1 ? commands.GetDriveOptions(first.FullPath) : DriveOptions.None;
+        return CreateForLocation(first.FullPath, first.Kind is ItemKind.NetworkDrive ? PlaceKind.NetworkDrive : PlaceKind.Favorite, options);
     }
 
     public IReadOnlyList<MenuEntry> CreateForTemplates() => TemplateMenu.Create(commands);
 
-    public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind);
+    public IReadOnlyList<MenuEntry> CreateForPlace(Place place) => CreateForLocation(place.Path, place.Kind, commands.GetDriveOptions(place.Path));
 
     public IReadOnlyList<MenuEntry> CreateTools(IReadOnlyList<MenuEntry> tabs, IReadOnlyList<MenuEntry> panels, Action editAddress, IReadOnlyList<MenuEntry> selecting)
     {
@@ -84,7 +88,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         return entries;
     }
 
-    private List<MenuEntry> CreateForLocation(string path, PlaceKind kind)
+    private List<MenuEntry> CreateForLocation(string path, PlaceKind kind, DriveOptions options)
     {
         var entries = new List<MenuEntry>
         {
@@ -99,7 +103,7 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
             entries.Add(selectionMenu.CreateFavoriteEntry(path));
             entries.Add(new MenuEntry(T("Copy path"), () => commands.CopyText(path)));
         }
-        if (kind == PlaceKind.RemovableDrive) entries.Add(new MenuEntry(T("Eject"), () => commands.Eject(path)));
+        if (options.HasAny) AddDriveOptions(entries, path, options);
         if (kind == PlaceKind.NetworkDrive) entries.Add(new MenuEntry(T("Disconnect drive"), () => commands.DisconnectDrive(path)));
         if (kind == PlaceKind.Network)
         {
@@ -109,5 +113,14 @@ internal sealed class FilesMenu(FilesViewModel viewModel, FilesCommands commands
         if (kind != PlaceKind.Tag) entries.Add(new MenuEntry(T("Show in Windows Explorer"), () => commands.ShowInExplorer(path)));
         if (LocationPath.AcceptsFiles(path)) entries.Add(new MenuEntry(T("Properties"), () => commands.ShowProperties(path)));
         return entries;
+    }
+
+    private void AddDriveOptions(List<MenuEntry> entries, string drive, DriveOptions options)
+    {
+        entries.Add(MenuEntry.Separator);
+        if (options.CanRename) entries.Add(new MenuEntry(T("Rename…"), () => commands.RenameDrive(drive)));
+        if (options.CanFormat) entries.Add(new MenuEntry(T("Format…"), () => commands.FormatDrive(drive)));
+        if (options.CanEject) entries.Add(new MenuEntry(T("Eject"), () => commands.Eject(drive)));
+        entries.Add(MenuEntry.Separator);
     }
 }

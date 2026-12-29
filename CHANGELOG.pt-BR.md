@@ -4,6 +4,18 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-28
+
+O Arquivos renomeia, formata e ejeta uma unidade pelo próprio menu dela.
+
+### Adicionado
+
+- O menu de uma unidade em **Arquivos** tem **Renomear…** e **Formatar…**, na barra lateral e em **Este PC**. Formatar abre a janela do Windows, e a unidade do Windows nunca é oferecida.
+
+### Corrigido
+
+- **Ejetar** aparece no menu de uma unidade removível em **Este PC**, e não só na barra lateral.
+
 ## [0.7.0] - 2026-12-27
 
 O Aura Dock recebe quem chega, conta o que cada versão trouxe e mostra as próprias janelas no dock.

@@ -29,6 +29,14 @@ public sealed class LocationPathTests
         Assert.Equal([@"D:\other"], LocationPath.GetTrail(@"C:\a", @"D:\other"));
     }
 
+    [Theory]
+    [InlineData(@"E:\", true)]
+    [InlineData("e:", true)]
+    [InlineData(@"E:\photos", false)]
+    [InlineData(@"\\server\share", false)]
+    [InlineData(LocationPath.Computer, false)]
+    public void KnowsAWholeDrive(string path, bool isDrive) => Assert.Equal(isDrive, LocationPath.IsDrive(path));
+
     [Fact]
     public void ConvertsFoldersOfLinux() => Assert.Equal(("Ubuntu", "/home/me"), LocationPath.ToLinux(@"\\wsl.localhost\Ubuntu\home\me"));
 

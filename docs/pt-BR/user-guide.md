@@ -153,6 +153,8 @@ Os itens `{ "kind": "files" }`, `{ "kind": "settings" }` e `{ "kind": "terminal"
 
 Além das pastas e dos discos, a barra lateral mostra a rede, as unidades mapeadas e as distribuições do WSL. Botão direito em qualquer local abre as opções dele.
 
+O menu de uma unidade, na barra lateral ou em **Este PC**, tem **Renomear…**, **Formatar…** e **Ejetar**, conforme o tipo dela. **Formatar…** abre a janela do Windows, onde você escolhe o sistema de arquivos e confirma, e apaga tudo o que está na unidade. Ele não aparece na unidade do Windows, nem com várias unidades selecionadas.
+
 | Atalho | Ação |
 |---|---|
 | `Espaço` | Visualização rápida |

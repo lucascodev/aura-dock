@@ -81,6 +81,7 @@ Before a release, or after changing one of these:
 - [ ] Select several folders and files, here and on the desktop, and see their size with `Alt+Enter`
 - [ ] Open several items with `Enter`, and put them in a new folder with `Ctrl+Alt+N`, here and on the desktop, and undo
 - [ ] Drag several files to a folder of the sidebar and to another drive, and see the free space change
+- [ ] With a USB drive that can be erased, rename it, format it and eject it from the menu, in the sidebar and in **This PC**
 - [ ] Calculate the size of the folders in a large folder, stop in the middle, and go in and out of a folder
 - [ ] Take a screenshot and paste it in a folder and on the desktop, and undo
 - [ ] Close two tabs, one of them with two folders, and open them again with `Ctrl+Shift+T`
