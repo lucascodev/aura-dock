@@ -71,7 +71,7 @@ internal sealed class DesktopController : IDisposable
             return;
         }
         if (window is null) Open();
-        area = SystemParameters.WorkArea;
+        area = PrimaryScreen.WorkArea;
         window!.Apply(theme, area);
         viewModel!.Apply(theme, area.Size);
         KeepInPlace();
@@ -86,7 +86,7 @@ internal sealed class DesktopController : IDisposable
         window.SetPaused(isFullscreen);
         nativeDesktop.HideIcons();
         nativeDesktop.KeepBehindApps(window.Handle);
-        if (area != SystemParameters.WorkArea) Apply(theme);
+        if (area != PrimaryScreen.WorkArea) Apply(theme);
     }
 
     public void Dispose() => Close();
@@ -100,7 +100,7 @@ internal sealed class DesktopController : IDisposable
             () => WallpapersRequested?.Invoke());
         viewModel = new DesktopViewModel(readDesktop, services.Files, layouts, services.Tags, icons, files.Actions);
         window = new DesktopWindow(viewModel, services, theme, files.Actions, actions, widgets, nativeDesktop);
-        window.Apply(theme, SystemParameters.WorkArea);
+        window.Apply(theme, PrimaryScreen.WorkArea);
         window.Show();
         viewModel.Refresh();
         watcher.Watch(readDesktop.Folders);

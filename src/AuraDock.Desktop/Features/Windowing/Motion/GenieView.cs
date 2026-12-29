@@ -8,7 +8,7 @@ using AuraDock.UseCases.Windowing.Previews;
 
 namespace AuraDock.Desktop.Features.Windowing.Motion;
 
-// Draws the picture of a window over a surface that bends. The video card does the work and smooths the edges.
+// Draws the picture of a window over a surface that bends. The video card does the work.
 internal sealed class GenieView : Viewport3D
 {
     private const int Columns = 16;
@@ -17,24 +17,32 @@ internal sealed class GenieView : Viewport3D
     private readonly MeshGeometry3D mesh = new();
     private readonly GeometryModel3D model = new();
     private readonly ModelVisual3D visual = new();
-    private readonly double stageWidth;
-    private readonly double stageHeight;
+    private readonly OrthographicCamera camera = new() { Position = new Point3D(0, 0, CameraDistance), LookDirection = new Vector3D(0, 0, -1), UpDirection = new Vector3D(0, 1, 0) };
+    private double stageWidth;
+    private double stageHeight;
     private double marginX;
     private double marginY;
 
-    // The camera counts in pixels of the screen, with its origin at the center.
-    public GenieView(double stageWidth, double stageHeight)
+    public GenieView()
     {
-        this.stageWidth = stageWidth;
-        this.stageHeight = stageHeight;
         IsHitTestVisible = false;
-        Camera = new OrthographicCamera(new Point3D(0, 0, CameraDistance), new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), stageWidth);
+        Camera = camera;
+        // The transparent margin of the picture already smooths the edges, and doing it again takes about 100 MB of memory.
+        RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
         model.Geometry = mesh;
         // Plain white light on every side keeps the original colors.
         visual.Content = new Model3DGroup { Children = { new AmbientLight(Colors.White), model } };
     }
 
-    public void Open(WindowPicture picture, IReadOnlyList<GenieRow> rows)
+    // The camera counts in pixels of the screen, with its origin at the center.
+    public void Fit(double width, double height)
+    {
+        stageWidth = width;
+        stageHeight = height;
+        camera.Width = width;
+    }
+
+    public void Open(WindowPicture picture, IReadOnlyList<GenieRow> rows, double opacity)
     {
         var bitmap = BitmapSource.Create(picture.Width, picture.Height, 96, 96, PixelFormats.Pbgra32, null, picture.Pixels, picture.Width * 4);
         bitmap.Freeze();
@@ -50,7 +58,7 @@ internal sealed class GenieView : Viewport3D
 
         mesh.TextureCoordinates = CreateTexturePoints(rows.Count);
         mesh.TriangleIndices = CreateTriangles(rows.Count);
-        Move(rows, 1);
+        Move(rows, opacity);
         if (Children.Count == 0) Children.Add(visual);
     }
 

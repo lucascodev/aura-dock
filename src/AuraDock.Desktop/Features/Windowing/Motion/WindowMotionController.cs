@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Interop;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Domain.Theming.Docking;
 using AuraDock.Domain.Theming.Windowing;
@@ -26,7 +28,15 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
     private Action<AppWindow> reservePlace = _ => { };
     private ShellTheme theme = new();
 
-    public double Scale { get; set; } = 1;
+    public double Scale
+    {
+        get;
+        set
+        {
+            field = value;
+            player.Fit(value);
+        }
+    } = 1;
 
     private bool AnimatesMinimize => theme.Animation.Minimize != MinimizeAnimation.None;
 
@@ -41,7 +51,7 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
     {
         theme = newTheme;
         nativeAnimation.SetSuspended(AnimatesMinimize);
-        if (AnimatesMinimize || theme.Animation.AnimateZoom) player.Prepare(Scale);
+        if (AnimatesMinimize || theme.Animation.AnimateZoom) player.Prepare();
     }
 
     public void Remember(IReadOnlyList<AppWindow> open)
@@ -64,15 +74,28 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
         if (lastPlaces.TryGetValue(handle, out var known)) reservePlace(known);
         if (!AnimatesMinimize || FindPath(handle) is not { } path) return;
         var motion = CaptureMinimizing(path) is { } picture ? CreateMotion(path, picture, progress => progress) : null;
-        player.TryPlay(new WindowMotion(handle, theme.Animation.MinimizeDurationMs, progress => MinimizeMotion.GetScaledWindow(path.Window.Bounds, path.Target, progress))
+        player.TryPlay(new WindowMotion(handle, theme.Animation.MinimizeDurationMs, progress => GetPlace(path, progress))
         {
             Picture = motion,
             GetOpacity = MinimizeMotion.GetOpacity
         });
     }
 
+    public void Bring(AppWindow window)
+    {
+        if (window.IsMinimized) Restore(window, () => commands.Bring(window));
+        else commands.Bring(window);
+    }
+
+    // For our own windows, which come back in the same way as the ones of the apps.
+    public void Bring(Window window)
+    {
+        if (window.WindowState == WindowState.Minimized) Bring(windows.Describe(new WindowInteropHelper(window).Handle));
+        else window.Activate();
+    }
+
     // The copy flies out of the dock first, and the real window appears when it lands.
-    public void Restore(AppWindow window, Action activate)
+    private void Restore(AppWindow window, Action activate)
     {
         if (!AnimatesMinimize || FindPath(window.Handle) is not { } path)
         {
@@ -82,7 +105,7 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
         var motion = pictures.TryGetValue(window.Handle, out var kept) && kept.Area == path.Visible
             ? CreateMotion(path, kept.Picture, progress => 1 - progress)
             : null;
-        var isPlaying = player.TryPlay(new WindowMotion(window.Handle, theme.Animation.MinimizeDurationMs, progress => MinimizeMotion.GetScaledWindow(path.Window.Bounds, path.Target, 1 - progress))
+        var isPlaying = player.TryPlay(new WindowMotion(window.Handle, theme.Animation.MinimizeDurationMs, progress => GetPlace(path, 1 - progress))
         {
             Picture = motion,
             GetOpacity = progress => MinimizeMotion.GetOpacity(1 - progress),
@@ -112,7 +135,7 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
             return;
         }
         Keep(window.Handle, picture, path.Visible);
-        var isPlaying = player.TryPlay(new WindowMotion(window.Handle, theme.Animation.MinimizeDurationMs, progress => MinimizeMotion.GetScaledWindow(path.Window.Bounds, path.Target, progress))
+        var isPlaying = player.TryPlay(new WindowMotion(window.Handle, theme.Animation.MinimizeDurationMs, progress => GetPlace(path, progress))
         {
             Picture = CreateMotion(path, picture, progress => progress),
             GetOpacity = MinimizeMotion.GetOpacity,
@@ -135,7 +158,7 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
 
     private WindowMotion CreateGrow(AppWindow window)
     {
-        var area = SystemParameters.WorkArea;
+        var area = PrimaryScreen.WorkArea;
         var target = new ScreenRect(area.Left * Scale, area.Top * Scale, area.Width * Scale, area.Height * Scale);
         return new WindowMotion(window.Handle, theme.Animation.ZoomDurationMs, progress => MinimizeMotion.GetScaledWindow(window.Bounds, target, progress))
         {
@@ -166,23 +189,33 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
         };
     }
 
-    private sealed record Path(AppWindow Window, ScreenRect Visible, ScreenRect Target, bool IsGenie);
+    // The icons change size and place during the flight, because the stage takes the pointer away from the dock.
+    private sealed record Path(AppWindow Window, ScreenRect Visible, Func<ScreenRect> GetTarget, bool IsGenie);
 
     private Path? FindPath(nint handle)
     {
         if (!lastPlaces.TryGetValue(handle, out var window) || !IsOnPrimaryScreen(window.Bounds)) return null;
-        if (getIconBounds(window) is not { } icon) return null;
 
         var visible = GetPartOnScreen(window.Bounds);
-        var target = MinimizeMotion.FitInside(new ScreenRect(icon.Left * Scale, icon.Top * Scale, icon.Width * Scale, icon.Height * Scale), visible);
+        if (FindTarget(window, visible) is not { } target) return null;
         // The funnel only makes sense when the window sits above its icon.
         var isGenie = theme.Animation.Minimize == MinimizeAnimation.Genie && theme.Dock.Position == DockPosition.Bottom && visible.Top < target.Top;
-        return new Path(window, visible, target, isGenie);
+        return new Path(window, visible, () => target = FindTarget(window, visible) ?? target, isGenie);
     }
 
-    private static PictureMotion CreateMotion(Path path, WindowPicture picture, Func<double, double> getProgress) => new(picture, progress => path.IsGenie
-        ? MinimizeMotion.GetGenieRows(path.Visible, path.Target, getProgress(progress))
-        : MinimizeMotion.GetScaledRows(path.Visible, path.Target, getProgress(progress)));
+    private ScreenRect? FindTarget(AppWindow window, ScreenRect visible) => getIconBounds(window) is { Width: > 0, Height: > 0 } icon
+        ? MinimizeMotion.FitInside(new ScreenRect(icon.Left * Scale, icon.Top * Scale, icon.Width * Scale, icon.Height * Scale), visible)
+        : null;
+
+    private static ScreenRect GetPlace(Path path, double progress) => MinimizeMotion.GetScaledWindow(path.Window.Bounds, path.GetTarget(), MinimizeMotion.GetTravel(progress));
+
+    private static PictureMotion CreateMotion(Path path, WindowPicture picture, Func<double, double> getProgress) => new(picture, progress =>
+    {
+        var travel = MinimizeMotion.GetTravel(getProgress(progress));
+        return path.IsGenie
+            ? MinimizeMotion.GetGenieRows(path.Visible, path.GetTarget(), travel)
+            : MinimizeMotion.GetScaledRows(path.Visible, path.GetTarget(), travel);
+    });
 
     // The window in use has nothing over it, so the screen already shows it together with our buttons.
     private WindowPicture? CaptureActive(AppWindow window)
@@ -218,13 +251,13 @@ internal sealed class WindowMotionController(IWindowCatalog windows, IWindowComm
     {
         var left = Math.Max(0, bounds.Left);
         var top = Math.Max(0, bounds.Top);
-        var right = Math.Min(Math.Round(SystemParameters.PrimaryScreenWidth * Scale), bounds.Right);
-        var bottom = Math.Min(Math.Round(SystemParameters.PrimaryScreenHeight * Scale), bounds.Bottom);
+        var right = Math.Min(Math.Round(PrimaryScreen.Width * Scale), bounds.Right);
+        var bottom = Math.Min(Math.Round(PrimaryScreen.Height * Scale), bounds.Bottom);
         return new ScreenRect(left, top, right - left, bottom - top);
     }
 
     private bool IsOnPrimaryScreen(ScreenRect bounds) =>
         bounds.Width > 0 && bounds.Height > 0
-        && bounds.CenterX >= 0 && bounds.CenterX <= SystemParameters.PrimaryScreenWidth * Scale
-        && bounds.CenterY >= 0 && bounds.CenterY <= SystemParameters.PrimaryScreenHeight * Scale;
+        && bounds.CenterX >= 0 && bounds.CenterX <= PrimaryScreen.Width * Scale
+        && bounds.CenterY >= 0 && bounds.CenterY <= PrimaryScreen.Height * Scale;
 }

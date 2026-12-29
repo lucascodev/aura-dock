@@ -1,3 +1,4 @@
+using AuraDock.UseCases.Windowing.Placement;
 using AuraDock.UseCases.Windowing.Surfaces;
 using AuraDock.UseCases.Windowing;
 
@@ -8,13 +9,16 @@ internal static class WindowPlatform
 {
     private static IWindowSurfaces? surfaces;
     private static IPointer? pointer;
+    private static IScreenMeter? screen;
 
     public static IWindowSurfaces Surfaces => surfaces ?? throw new InvalidOperationException("Call Attach first.");
     public static IPointer Pointer => pointer ?? throw new InvalidOperationException("Call Attach first.");
+    public static IScreenMeter Screen => screen ?? throw new InvalidOperationException("Call Attach first.");
 
-    public static void Attach(IWindowSurfaces newSurfaces, IPointer newPointer)
+    public static void Attach(IWindowSurfaces newSurfaces, IPointer newPointer, IScreenMeter newScreen)
     {
         surfaces = newSurfaces;
         pointer = newPointer;
+        screen = newScreen;
     }
 }

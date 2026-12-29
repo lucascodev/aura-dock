@@ -36,10 +36,10 @@ internal sealed class ToastWindow : Window
         Content = surface;
 
         surface.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var room = SystemParameters.PrimaryScreenWidth - surface.DesiredSize.Width;
+        var room = PrimaryScreen.Width - surface.DesiredSize.Width;
         // Messages appear under the clock when it is in the center.
         Left = theme.TopBar.Clock == ClockPlacement.Center && !theme.HasPanel ? room / 2 : room;
-        Top = theme.HasPanel ? SystemParameters.PrimaryScreenHeight - theme.Dock.Thickness - (2 * theme.Dock.EdgeDistance) - surface.DesiredSize.Height : theme.BarRoom;
+        Top = theme.HasPanel ? PrimaryScreen.Height - theme.Dock.Thickness - (2 * theme.Dock.EdgeDistance) - surface.DesiredSize.Height : theme.BarRoom;
         MouseLeftButtonUp += (_, _) =>
         {
             Close();

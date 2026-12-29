@@ -96,7 +96,7 @@ internal sealed class MenuCatalog(
     private IEnumerable<MenuEntry> GetMinimizedEntries(DockEntry entry)
     {
         if (windows.GetOpenWindows().FirstOrDefault(window => window.Handle == entry.Window) is not { } minimized) yield break;
-        yield return new MenuEntry(T("Restore"), () => windows.Activate(minimized));
+        yield return new MenuEntry(T("Restore"), () => commands.Bring(minimized));
         yield return new MenuEntry(T("Close window"), () => commands.Close(minimized));
         yield return MenuEntry.Separator;
     }
@@ -110,7 +110,7 @@ internal sealed class MenuCatalog(
         if (openWindows.Count > 1)
         {
             yield return MenuEntry.Separator;
-            foreach (var window in openWindows.OrderBy(window => window.Handle)) yield return new MenuEntry(Shorten(window.Title), () => windows.Activate(window));
+            foreach (var window in openWindows.OrderBy(window => window.Handle)) yield return new MenuEntry(Shorten(window.Title), () => commands.Bring(window));
             yield return MenuEntry.Separator;
         }
         if (openWindows.Count > 0)

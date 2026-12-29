@@ -281,7 +281,7 @@ public partial class FilesWindow : Window, IThemedWindow
             return;
         }
         restoredBounds = new Rect(Left, Top, Width, Height);
-        SetBounds(SystemParameters.WorkArea);
+        SetBounds(PrimaryScreen.WorkArea);
     }
 
     private void SetBounds(Rect bounds)

@@ -6,6 +6,7 @@ using System.Windows.Media;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Launcher;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming.Docking;
@@ -60,8 +61,8 @@ internal sealed class OverviewWindow : Window
         Topmost = true;
         Left = 0;
         Top = theme.BarRoom;
-        Width = SystemParameters.PrimaryScreenWidth;
-        Height = SystemParameters.PrimaryScreenHeight - theme.BarRoom;
+        Width = PrimaryScreen.Width;
+        Height = PrimaryScreen.Height - theme.BarRoom;
         FontFamily = new FontFamily(theme.Appearance.FontFamily);
         FontSize = 14;
         Foreground = Brushes.White;

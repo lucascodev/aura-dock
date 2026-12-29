@@ -25,7 +25,7 @@ internal sealed class TransfersWindow : GlassWindow
         WindowStartupLocation = WindowStartupLocation.Manual;
         // The person keeps typing where they were.
         ShowActivated = false;
-        var area = SystemParameters.WorkArea;
+        var area = PrimaryScreen.WorkArea;
         Left = area.Right - Width - ScreenMargin;
         Top = isAtBottom ? area.Bottom - ScreenMargin : area.Top + ScreenMargin;
         SizeChanged += (_, change) =>

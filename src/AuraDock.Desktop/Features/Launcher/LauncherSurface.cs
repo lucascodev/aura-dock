@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Domain.Theming.Docking;
 using AuraDock.Domain.Theming.Launcher;
 using AuraDock.Domain.Theming;
@@ -23,7 +24,7 @@ internal static class LauncherSurface
     public static Point Place(Size size, ShellTheme theme)
     {
         if (theme.Launcher.Layout == LauncherLayout.FullScreen) return new Point(0, theme.BarRoom);
-        var screen = new Size(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
+        var screen = new Size(PrimaryScreen.Width, PrimaryScreen.Height);
         var reserved = theme.Dock.Position == DockPosition.Bottom ? theme.Dock.Thickness + (2 * theme.Dock.EdgeDistance) : 0;
         var left = (screen.Width - size.Width) / 2;
         var center = new Point(left, theme.BarRoom + ((screen.Height - theme.BarRoom - reserved - size.Height) / 2));
@@ -39,8 +40,8 @@ internal static class LauncherSurface
 
     private static FrameworkElement CreateFullScreen(LauncherView view, ShellTheme theme, GlassRenderer glass)
     {
-        var width = SystemParameters.PrimaryScreenWidth;
-        var height = SystemParameters.PrimaryScreenHeight - theme.BarRoom;
+        var width = PrimaryScreen.Width;
+        var height = PrimaryScreen.Height - theme.BarRoom;
         var bottomRoom = theme.Dock.Position == DockPosition.Bottom ? theme.Dock.Thickness + 40 : 40;
         view.Margin = new Thickness(0, 44, 0, bottomRoom);
         view.Width = Math.Min(width * 0.86, GetGridWidth(theme.Launcher));
@@ -57,7 +58,7 @@ internal static class LauncherSurface
 
     private static PopupSurface CreatePanel(LauncherView view, ShellTheme theme)
     {
-        var height = SystemParameters.PrimaryScreenHeight * 0.6;
+        var height = PrimaryScreen.Height * 0.6;
         var isMenu = theme.Launcher.Layout == LauncherLayout.Menu;
         view.Width = theme.Launcher.Layout switch
         {

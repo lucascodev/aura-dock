@@ -30,6 +30,8 @@ internal sealed class FakeWindows : IWindowCatalog, IWindowCommands
         Active = window.Handle;
     }
 
+    public void Bring(AppWindow window) => Activate(window);
+
     public void Minimize(AppWindow window) => Replace(window with { IsMinimized = true });
 
     public void ToggleMaximize(AppWindow window) => Replace(window with { IsMaximized = !window.IsMaximized });

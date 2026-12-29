@@ -7,7 +7,7 @@ public static class MinimizeMotion
     private const int GenieSegments = 72;
     private const double FunnelEnd = 0.45;
     private const double SlideStart = 0.18;
-    private const double FadeStart = 0.85;
+    private const double FadeStart = 0.84;
 
     // Neighbour rows share their points, so the sides are continuous lines instead of steps.
     public static IReadOnlyList<GenieRow> GetGenieRows(ScreenRect window, ScreenRect target, double progress)
@@ -42,6 +42,9 @@ public static class MinimizeMotion
         var current = GetScaledWindow(window, target, progress);
         return [new GenieRow(0, current.Left, current.Right, current.Top), new GenieRow(1, current.Left, current.Right, current.Bottom)];
     }
+
+    // The window lands whole on the icon, and only then fades over it.
+    public static double GetTravel(double progress) => Math.Min(1, progress / FadeStart);
 
     public static double GetOpacity(double progress) =>
         progress <= FadeStart ? 1 : 1 - Math.Clamp((progress - FadeStart) / (1 - FadeStart), 0, 1);

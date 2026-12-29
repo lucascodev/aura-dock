@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.UseCases.Wallpapers;
 
 namespace AuraDock.Desktop.Common.Drawing;
@@ -65,7 +66,7 @@ internal sealed class GlassRenderer(IWallpaperSource wallpaper)
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.DecodePixelWidth = (int)(SystemParameters.PrimaryScreenWidth / 2);
+            bitmap.DecodePixelWidth = (int)(PrimaryScreen.Width / 2);
             bitmap.StreamSource = stream;
             bitmap.EndInit();
             bitmap.Freeze();
@@ -107,8 +108,8 @@ internal sealed class GlassRenderer(IWallpaperSource wallpaper)
 
     private static Rect GetCoverBounds(BitmapSource source, Rect region)
     {
-        var screenWidth = SystemParameters.PrimaryScreenWidth;
-        var screenHeight = SystemParameters.PrimaryScreenHeight;
+        var screenWidth = PrimaryScreen.Width;
+        var screenHeight = PrimaryScreen.Height;
         var scale = Math.Max(screenWidth / source.PixelWidth, screenHeight / source.PixelHeight);
         var width = source.PixelWidth * scale;
         var height = source.PixelHeight * scale;

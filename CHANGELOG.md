@@ -4,6 +4,23 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [0.8.1] - 2026-12-28
+
+Aura Dock follows the scale of the screen while it is open, and minimized windows land on their icon.
+
+### Changed
+
+- The windows of Aura Dock are animated when they come back, like the ones of the apps.
+- Minimizing and bringing windows back uses about 100 MB less memory on a 1920 x 1200 screen.
+
+### Fixed
+
+- When the scale or the resolution of the screen changes with Aura Dock open, the bar and the dock no longer cover the windows. Everything follows the new scale and stays sharp, without opening the app again.
+- With the scale above 100%, the menu of the bar opened away from the pointer.
+- With the scale of the screen above 100%, the minimize animation was larger than the window and ended beside the icon.
+- With the pointer over the dock, the animation did not follow the icon as it changed size.
+- When a window came back, the end of the last animation appeared for a moment before the new one.
+
 ## [0.8.0] - 2026-12-28
 
 Files renames, formats and ejects a drive from its own menu.

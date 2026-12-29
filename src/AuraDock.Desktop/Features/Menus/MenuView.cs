@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Domain.Theming;
 
 namespace AuraDock.Desktop.Features.Menus;
@@ -25,7 +26,7 @@ internal static class MenuView
             rows.Children.Add(CreateElement(entry, theme, brushes, close));
         }
         // A long list, such as the one of the templates, does not leave the screen.
-        var scroll = new ScrollViewer { Content = rows, MaxHeight = SystemParameters.WorkArea.Height * MaximumShareOfScreen, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        var scroll = new ScrollViewer { Content = rows, MaxHeight = PrimaryScreen.WorkArea.Height * MaximumShareOfScreen, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         return new PopupSurface(scroll, theme, OuterPadding);
     }
 

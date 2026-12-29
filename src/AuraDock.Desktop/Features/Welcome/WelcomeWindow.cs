@@ -32,7 +32,7 @@ internal sealed class WelcomeWindow : GlassWindow
 
         Width = WindowWidth;
         SizeToContent = SizeToContent.Height;
-        MaxHeight = Math.Min(LargestHeight, SystemParameters.WorkArea.Height - ScreenMargin);
+        MaxHeight = Math.Min(LargestHeight, PrimaryScreen.WorkArea.Height - ScreenMargin);
         ApplyCards(theme);
 
         var content = new StackPanel { Margin = new Thickness(24, 4, 24, 12) };

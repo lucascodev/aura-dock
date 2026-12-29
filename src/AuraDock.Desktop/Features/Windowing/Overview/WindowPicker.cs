@@ -67,7 +67,7 @@ internal sealed class WindowPicker : Window
     {
         Clear();
         var isColumn = theme.Dock.Position != DockPosition.Bottom;
-        var layout = PickerLayout.Create(windows.Select(GetShape).ToList(), SystemParameters.PrimaryScreenWidth * UsableShare, isColumn);
+        var layout = PickerLayout.Create(windows.Select(GetShape).ToList(), PrimaryScreen.Width * UsableShare, isColumn);
         Width = layout.Width;
         Height = layout.Height;
         // The placement counts with the room that the other panels leave for their shadow.

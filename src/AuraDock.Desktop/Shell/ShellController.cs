@@ -96,6 +96,7 @@ internal sealed class ShellController : IDisposable
 
     private const int MaximumRenewals = 3;
     private int renewals;
+    private ScreenMeasures? drawnScreen;
     private readonly DispatcherTimer clearanceTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
     private IScreenReservation? dockReservation;
@@ -206,6 +207,7 @@ internal sealed class ShellController : IDisposable
         dock.EntryScrolled += OnEntryScrolled;
         dock.MenuRequested += (entry, anchor) => popups.ShowDockMenu(entry, anchor, SwitchStyle, Application.Current.Shutdown);
         topBar.MenuRequested += (anchor, point) => popups.ShowBarMenu(anchor, point, SwitchStyle, Application.Current.Shutdown);
+        topBar.DpiChanged += (_, _) => topBar.Dispatcher.BeginInvoke(DispatcherPriority.Background, FollowScreen);
         topBar.VolumeTurned += steps => volume.Turn(steps, theme);
         topBar.MuteRequested += () => volume.ToggleMute(theme);
         hotCorner.Reached += ToggleOverview;
@@ -308,8 +310,21 @@ internal sealed class ShellController : IDisposable
 
     private void Preview(ShellTheme edited) => Render(edited);
 
+    // Everything is measured from the screen, so another scale or resolution draws all of it again.
+    // A game in full screen may change the resolution only for itself, and the dock is hidden then.
+    private void FollowScreen()
+    {
+        if (dock.Visibility != Visibility.Visible || drawnScreen is null || PrimaryScreen.Measures.IsSameScreen(drawnScreen)) return;
+        overview.Close();
+        picker.Close();
+        Render(chosenTheme);
+        CheckSpace();
+        log.Log($"Screen changed: {drawnScreen.Bounds.Width}x{drawnScreen.Bounds.Height}, {drawnScreen.Scale:P0}");
+    }
+
     private void Render(ShellTheme newTheme)
     {
+        drawnScreen = PrimaryScreen.Measures;
         popups.Close();
         chosenTheme = newTheme;
         theme = FitDock(getSnapshot.Execute(entries).OpenWindows);
@@ -338,7 +353,7 @@ internal sealed class ShellController : IDisposable
     private ShellTheme FitDock(IReadOnlyList<AppWindow> windows)
     {
         var panel = DockPlacement.GetGlassRegion(chosenTheme);
-        var scale = snapping.Scale;
+        var scale = PrimaryScreen.Scale;
         return chosenTheme.WithFittedDock(PanelContact.IsTouched(windows, new ScreenRect(panel.X * scale, panel.Y * scale, panel.Width * scale, panel.Height * scale)));
     }
 
@@ -399,7 +414,7 @@ internal sealed class ShellController : IDisposable
 
     private void ReserveScreen()
     {
-        var scale = HwndSource.FromHwnd(new WindowInteropHelper(topBar).Handle)?.CompositionTarget?.TransformToDevice.M22 ?? 1;
+        var scale = PrimaryScreen.Scale;
         windowMotion.Scale = scale;
         snapping.Scale = scale;
         topBarReservation?.Reserve(ScreenEdge.Top, ToPixels(theme.BarRoom, scale));
@@ -412,7 +427,11 @@ internal sealed class ShellController : IDisposable
         };
         taskbar.FreeSpace();
         taskbar.Hide();
-        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme), scale)) != true) return;
+        if (dockReservation?.Reserve(edge, ToPixels(DockPlacement.GetReservedThickness(theme), scale)) == true) CheckSpace();
+    }
+
+    private void CheckSpace()
+    {
         renewals = 0;
         clearanceTimer.Stop();
         clearanceTimer.Start();
@@ -433,8 +452,9 @@ internal sealed class ShellController : IDisposable
             clearanceTimer.Start();
             return;
         }
-        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme), snapping.Scale);
-        clearDockSide.Execute(getSnapshot.Execute(entries).OpenWindows, theme.Dock.Position, thickness, SystemParameters.PrimaryScreenWidth * snapping.Scale, SystemParameters.PrimaryScreenHeight * snapping.Scale);
+        var screen = PrimaryScreen.Measures;
+        var thickness = ToPixels(DockPlacement.GetReservedThickness(theme), screen.Scale);
+        clearDockSide.Execute(getSnapshot.Execute(entries).OpenWindows, theme.Dock.Position, thickness, screen.Bounds.Width, screen.Bounds.Height);
         log.Log($"Space of the dock: {theme.Dock.Position}, {thickness} px requested, free area {freeArea}, {(isHonored ? "right" : "Windows did not comply")} after {renewals} more attempts");
     }
 
@@ -481,6 +501,7 @@ internal sealed class ShellController : IDisposable
         if (!isMovingWindow) topBar.RestorePosition();
         dock.RestorePosition();
         RefreshSnapshot();
+        FollowScreen();
         if (glass.Refresh()) PaintGlass();
         RefreshTrash();
         topBar.SetNetwork(network.GetStatus().Kind);
@@ -531,13 +552,7 @@ internal sealed class ShellController : IDisposable
             return;
         }
 
-        if (openEntry.FindWindow(entry) is { IsMinimized: true } minimized)
-        {
-            Bring(minimized);
-            return;
-        }
-
-        if (openEntry.FindWindow(entry) is { } window) openEntry.Activate(window);
+        if (openEntry.FindWindow(entry) is { } window) Bring(window);
         // A window that closed in the meantime must not start its app again.
         else if (entry.Kind != DockEntryKind.MinimizedWindow) OpenApp(entry);
     }
@@ -631,11 +646,7 @@ internal sealed class ShellController : IDisposable
         return entry.Kind == DockEntryKind.Files ? open.Where(window => files.Handles.Contains(window.Handle)).ToList() : open;
     }
 
-    private void Bring(AppWindow window)
-    {
-        if (window.IsMinimized) windowMotion.Restore(window, () => openEntry.Activate(window));
-        else openEntry.Activate(window);
-    }
+    private void Bring(AppWindow window) => windowMotion.Bring(window);
 
     private void RunWindowCommand(AppWindow window, WindowCommand command)
     {
