@@ -128,15 +128,15 @@ internal sealed class CompositionRoot : IDisposable
         var preferences = PreferencesModule.Create(core, background, terminalServices, wallpapers, language);
         welcome = new WelcomeOpening(new JsonWelcomeRepository(Folder), AppVersion.Current);
         var welcomeServices = new WelcomeServices(welcome, new ReleaseNotesReader(new EmbeddedChangelog(Translator.Culture), AppVersion.Current), preferences.Startup, background.Updates.Notice, system, AppVersion.Current);
-        systemWindows = new SystemWindows(new ProcessCatalog(windows, core.Titles), CoreServices.CreateLoadSources(), core.Machine, system, trash, iconLoader, preferences, welcomeServices);
         var windowMotion = new WindowMotionController(windows, new WindowCommands(), previews, core.Thumbnails, new ScreenPictures(), new NativeMinimizeAnimation());
+        systemWindows = new SystemWindows(new ProcessCatalog(windows, core.Titles), CoreServices.CreateLoadSources(), core.Machine, system, trash, iconLoader, preferences, welcomeServices, windowMotion);
         var pinning = new WindowPinning(new WindowLayers());
         var menus = new MenuCatalog(system, windows, windowMotion, pinning, pin, launcher, library, systemWindows);
         var quickSettings = new QuickSettingsServices(core.Network, core.Radios, core.Volume, core.Brightness, new ColorModeControl(), new MediaControl(), system, background.DoNotDisturb, background.Colors);
         var popups = new PopupCoordinator(menus, core.Panels, quickSettings, notifications, system, library, pin, launcher, glass, iconLoader);
-        var terminal = new TerminalController(terminalServices, popups, system);
+        var terminal = new TerminalController(terminalServices, popups, system, windowMotion);
         var filesServices = CreateFilesServices(core, Folder);
-        var files = new FilesController(filesServices, themes, iconLoader, popups, terminal);
+        var files = new FilesController(filesServices, themes, iconLoader, popups, terminal, windowMotion);
         var widgets = new WidgetServices(new JsonWidgetRepository(Folder), new MediaControl(), CoreServices.CreateLoadSources(), glass, systemWindows.ShowTaskManager);
         var placement = new WindowPlacement();
         Shell = new ShellController(
@@ -157,7 +157,7 @@ internal sealed class CompositionRoot : IDisposable
             popups,
             files,
             new TransfersController(transfers),
-            new SettingsController(themes, styles, dockEntries, startApps, pin, icons, iconLoader),
+            new SettingsController(themes, styles, dockEntries, startApps, pin, icons, iconLoader, windowMotion),
             systemWindows,
             library,
             trash,

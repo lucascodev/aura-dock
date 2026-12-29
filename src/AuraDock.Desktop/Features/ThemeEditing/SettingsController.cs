@@ -1,6 +1,7 @@
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Features.Docking;
 using AuraDock.Desktop.Features.ThemeEditing.Apps;
+using AuraDock.Desktop.Features.Windowing.Motion;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Docking;
 using AuraDock.UseCases.Launcher;
@@ -15,7 +16,8 @@ internal sealed class SettingsController(
     IInstalledApps installedApps,
     PinToDock pin,
     DockIconFactory icons,
-    IconLoader loader)
+    IconLoader loader,
+    WindowMotionController motion)
 {
     private SettingsWindow? window;
 
@@ -27,8 +29,7 @@ internal sealed class SettingsController(
             window.Closed += (_, _) => window = null;
             window.Show();
         }
-        if (window.WindowState == System.Windows.WindowState.Minimized) window.WindowState = System.Windows.WindowState.Normal;
         window.ShowPage(page);
-        window.Activate();
+        motion.Bring(window);
     }
 }

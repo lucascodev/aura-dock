@@ -1,5 +1,6 @@
 using System.Windows;
 using AuraDock.Desktop.Features.Panels.Focus;
+using AuraDock.Desktop.Features.Windowing.Motion;
 using AuraDock.Desktop.Shell;
 using AuraDock.Domain.Files.Places;
 using AuraDock.Domain.Theming;
@@ -8,7 +9,7 @@ using AuraDock.UseCases.Terminal.Shells;
 
 namespace AuraDock.Desktop.Features.Terminal;
 
-internal sealed class TerminalController(TerminalServices services, PopupCoordinator popups, ISystemActions system)
+internal sealed class TerminalController(TerminalServices services, PopupCoordinator popups, ISystemActions system, WindowMotionController motion)
 {
     private readonly List<TerminalWindow> open = [];
 
@@ -25,7 +26,7 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
             AddTab(TerminalProfiles.GetDefault(services), TerminalProfiles.Home);
             return true;
         }
-        Bring(open[^1]);
+        motion.Bring(open[^1]);
         return false;
     }
 
@@ -73,7 +74,7 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
     {
         if (open.Count == 0) CreateWindow();
         open[^1].AddTab(profile, folder);
-        Bring(open[^1]);
+        motion.Bring(open[^1]);
     }
 
     private void CreateWindow()
@@ -87,11 +88,5 @@ internal sealed class TerminalController(TerminalServices services, PopupCoordin
         };
         window.Closed += (_, _) => open.Remove(window);
         window.Show();
-    }
-
-    private static void Bring(TerminalWindow window)
-    {
-        if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-        window.Activate();
     }
 }

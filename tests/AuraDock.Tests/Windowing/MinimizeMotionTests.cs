@@ -22,6 +22,18 @@ public sealed class MinimizeMotionTests
         Assert.Equal(Icon.Right, row.Right, 6);
     });
 
+    // A window that fades on the way looks like it never reached the dock.
+    [Fact]
+    public void ReachesTheIconBeforeItStartsToFade()
+    {
+        var progress = Enumerable.Range(0, 101).Select(step => step / 100.0).First(step => MinimizeMotion.GetOpacity(step) < 1);
+        var rows = MinimizeMotion.GetGenieRows(Window, Icon, MinimizeMotion.GetTravel(progress));
+
+        Assert.Equal(Icon.Top, rows[0].Y, 6);
+        Assert.Equal(Icon.Bottom, rows[^1].Y, 6);
+        Assert.Equal(0, MinimizeMotion.GetOpacity(1), 6);
+    }
+
     [Fact]
     public void IsNarrowerNearTheIcon()
     {

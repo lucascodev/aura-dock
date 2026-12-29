@@ -15,7 +15,5 @@ public sealed class OpenDockEntry(IWindowCatalog windows, IAppLauncher launcher)
         .Where(window => !window.IsOverlay && entry.BelongsTo(window))
         .ToList();
 
-    public void Activate(AppWindow window) => windows.Activate(window);
-
     public void OpenNew(DockEntry entry) => launcher.Launch(entry);
 }

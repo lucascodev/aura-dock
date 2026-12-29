@@ -531,13 +531,7 @@ internal sealed class ShellController : IDisposable
             return;
         }
 
-        if (openEntry.FindWindow(entry) is { IsMinimized: true } minimized)
-        {
-            Bring(minimized);
-            return;
-        }
-
-        if (openEntry.FindWindow(entry) is { } window) openEntry.Activate(window);
+        if (openEntry.FindWindow(entry) is { } window) Bring(window);
         // A window that closed in the meantime must not start its app again.
         else if (entry.Kind != DockEntryKind.MinimizedWindow) OpenApp(entry);
     }
@@ -631,11 +625,7 @@ internal sealed class ShellController : IDisposable
         return entry.Kind == DockEntryKind.Files ? open.Where(window => files.Handles.Contains(window.Handle)).ToList() : open;
     }
 
-    private void Bring(AppWindow window)
-    {
-        if (window.IsMinimized) windowMotion.Restore(window, () => openEntry.Activate(window));
-        else openEntry.Activate(window);
-    }
+    private void Bring(AppWindow window) => windowMotion.Bring(window);
 
     private void RunWindowCommand(AppWindow window, WindowCommand command)
     {

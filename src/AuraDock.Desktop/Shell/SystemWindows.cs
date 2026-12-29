@@ -9,6 +9,7 @@ using AuraDock.Desktop.Features.Preferences;
 using AuraDock.Desktop.Features.Tasks;
 using AuraDock.Desktop.Features.ThemeEditing;
 using AuraDock.Desktop.Features.Welcome;
+using AuraDock.Desktop.Features.Windowing.Motion;
 using AuraDock.Domain.Theming;
 using AuraDock.UseCases.Computer.Machine;
 using AuraDock.UseCases.Files.Trash;
@@ -25,7 +26,8 @@ internal sealed class SystemWindows(
     ITrash trash,
     IconLoader icons,
     PreferenceServices preferences,
-    WelcomeServices welcome)
+    WelcomeServices welcome,
+    WindowMotionController motion)
 {
     private readonly Dictionary<Type, Window> windows = [];
 
@@ -68,7 +70,6 @@ internal sealed class SystemWindows(
             window.Closed += (_, _) => windows.Remove(typeof(T));
             window.Show();
         }
-        if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-        window.Activate();
+        motion.Bring(window);
     }
 }

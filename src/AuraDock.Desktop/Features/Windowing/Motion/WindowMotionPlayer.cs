@@ -10,7 +10,7 @@ internal sealed class WindowMotionPlayer(IWindowThumbnails thumbnails, IScreenPi
 {
     private const double MaximumWaitMs = 400;
     private const double RepaintMs = 150;
-    // The bent copy needs to be on screen before the live one, which hides it, goes away.
+    // What the stage draws takes a moment to reach the screen, and only then can what is over or under it go away.
     private const int FramesToDraw = 3;
 
     private readonly Stopwatch clock = new();
@@ -18,11 +18,19 @@ internal sealed class WindowMotionPlayer(IWindowThumbnails thumbnails, IScreenPi
     private IWindowThumbnail? thumbnail;
     private WindowMotion? motion;
     private Phase phase;
+    private double scale = 1;
     private int frames;
 
     private enum Phase { Covering, Waiting, Moving, Repainting }
 
-    public void Prepare(double scale)
+    // The scale of the screen is only known after the first theme prepares the stage, and it can change later.
+    public void Fit(double screenScale)
+    {
+        scale = screenScale;
+        stage?.Fit(scale);
+    }
+
+    public void Prepare()
     {
         if (stage is not null) return;
         stage = new ThumbnailStage(scale);
@@ -52,11 +60,12 @@ internal sealed class WindowMotionPlayer(IWindowThumbnails thumbnails, IScreenPi
         }
 
         motion = next;
-        if (next.Picture is { } picture) stage.Genie.Open(picture.Picture, picture.GetRows(0));
+        if (next.Picture is { } picture) stage.Genie.Open(picture.Picture, picture.GetRows(0), next.GetOpacity(0));
         else thumbnail!.Place(next.GetBounds(0), next.GetOpacity(0));
         stage.Enter();
         frames = 0;
         Enter(Phase.Covering);
+        CompositionTarget.Rendering -= OnFrame;
         CompositionTarget.Rendering += OnFrame;
         return true;
     }
@@ -64,14 +73,19 @@ internal sealed class WindowMotionPlayer(IWindowThumbnails thumbnails, IScreenPi
     public void Dispose()
     {
         Finish();
+        Leave();
         stage?.Close();
         stage = null;
     }
 
     private void OnFrame(object? sender, EventArgs arguments)
     {
-        if (motion is null) return;
         frames++;
+        if (motion is null)
+        {
+            if (frames > FramesToDraw) Leave();
+            return;
+        }
         var elapsed = clock.Elapsed.TotalMilliseconds;
         switch (phase)
         {
@@ -121,12 +135,18 @@ internal sealed class WindowMotionPlayer(IWindowThumbnails thumbnails, IScreenPi
         thumbnail = null;
     }
 
+    // The stage keeps its last image while it is off screen and would show it again next time, so it is drawn empty before it leaves.
     private void Finish()
     {
-        CompositionTarget.Rendering -= OnFrame;
-        stage?.Leave();
         stage?.Genie.Clear();
         RemoveThumbnail();
         motion = null;
+        frames = 0;
+    }
+
+    private void Leave()
+    {
+        CompositionTarget.Rendering -= OnFrame;
+        stage?.Leave();
     }
 }

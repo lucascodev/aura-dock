@@ -10,6 +10,8 @@ public sealed class WindowCommands : IWindowCommands
     private const byte LeftArrow = 0x25;
     private const byte RightArrow = 0x27;
 
+    public void Bring(AppWindow window) => ForegroundWindow.Activate(window.Handle);
+
     public void Minimize(AppWindow window) => User32.ShowWindowAsync(window.Handle, User32.MinimizeCommand);
 
     public void ToggleMaximize(AppWindow window) =>

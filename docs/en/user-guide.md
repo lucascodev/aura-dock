@@ -296,6 +296,7 @@ Buttons with **Windows ↗** open the original page, because Microsoft does not 
 - Only the main screen has the dock and the bar.
 - The whole header is replaced only in apps with the standard title bar. In apps that draw their own, such as browsers and VS Code, only the buttons change. Apps that run as administrator stay as they are.
 - The minimize animation works on the main screen. When the window comes back by Alt+Tab, it appears directly.
+- A minimized window goes to its own thumbnail in the dock. With **Show minimized windows** turned off in **Customize theme**, it goes to the icon of its app.
 - The blur of the dock and menus uses the wallpaper, not the windows behind.
 - Notifications need the permission of Windows, in Privacy & security. The alerts that pop up are still the ones of Windows.
 - Installing updates, passwords, PIN and encryption stay in Windows.

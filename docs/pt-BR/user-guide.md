@@ -296,6 +296,7 @@ Botões com **Windows ↗** abrem a página original, porque a Microsoft não pe
 - Só o monitor principal tem o dock e a barra.
 - O header inteiro só é trocado nos apps com a barra de título padrão. Nos que desenham o próprio, como navegadores e VS Code, só os botões mudam. Apps abertos como administrador ficam como estão.
 - A animação de minimizar vale no monitor principal. Quando a janela volta por Alt+Tab, aparece direto.
+- A janela minimizada vai para a própria miniatura no dock. Com **Mostrar janelas minimizadas** desligado em **Personalizar tema**, ela vai para o ícone do app.
 - O desfoque do dock e dos menus usa o papel de parede, não as janelas atrás.
 - As notificações dependem da permissão do Windows, em Privacidade e segurança. Os avisos que surgem na tela continuam sendo os do Windows.
 - Instalar atualizações, senhas, PIN e criptografia continuam no Windows.
