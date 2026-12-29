@@ -47,6 +47,7 @@ Before a release, or after changing one of these:
 - [ ] End the process by force, open and close it again, and see the same
 - [ ] Minimize, restore, maximize and snap windows
 - [ ] Two screens, and a scale other than 100%
+- [ ] Change the scale of the screen with Aura Dock and a maximized window open: the bar, the dock and the letters stay sharp, and neither of them covers the window
 - [ ] A game or video in full screen hides the dock
 - [ ] Change to each style (macOS, GNOME and KDE) and back
 - [ ] In KDE, the bar stays over the panel, and both hide and come back together with **Hide automatically**
