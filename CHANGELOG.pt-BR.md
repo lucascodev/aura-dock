@@ -13,6 +13,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Com a escala acima de 100%, o menu da barra abria longe do ponteiro.
 - Com a escala da tela acima de 100%, a animação de minimizar ficava maior que a janela e terminava ao lado do ícone.
 - Com o ponteiro sobre o dock, a animação não acompanhava o ícone enquanto ele mudava de tamanho.
 - Quando uma janela voltava, o fim da animação anterior aparecia por um instante antes da nova.

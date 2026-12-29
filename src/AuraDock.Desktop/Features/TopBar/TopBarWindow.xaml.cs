@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using AuraDock.Desktop.Common.Controls;
 using AuraDock.Desktop.Common.Drawing;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Docking;
 using AuraDock.Desktop.Features.Tray;
 using AuraDock.Domain.Theming.TopBar;
@@ -56,7 +57,7 @@ public partial class TopBarWindow : Window
         MouseRightButtonUp += (_, arguments) =>
         {
             // The icons of the tray have their own menus.
-            if (!Tray.IsMouseOver) MenuRequested?.Invoke(Items, PointToScreen(arguments.GetPosition(this)));
+            if (!Tray.IsMouseOver) MenuRequested?.Invoke(Items, this.ToScreenUnits(arguments.GetPosition(this)));
         };
         CenterClockButton.MouseLeftButtonUp += (_, _) => CalendarRequested?.Invoke(CenterClockButton);
     }

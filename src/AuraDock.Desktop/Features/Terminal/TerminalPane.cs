@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AuraDock.Desktop.Common.Dialogs;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Terminal.Assistance;
 using AuraDock.Desktop.Features.Terminal.Painting;
@@ -216,7 +217,7 @@ internal sealed class TerminalPane : DockPanel
         }
         if (arguments.ChangedButton == MouseButton.Right)
         {
-            actions.ShowMenu(CreateMenu(), ToScreen(arguments));
+            actions.ShowMenu(CreateMenu(), this.ToScreenUnits(arguments.GetPosition(this)));
             return;
         }
         if (arguments.ChangedButton != MouseButton.Left) return;
@@ -673,12 +674,6 @@ internal sealed class TerminalPane : DockPanel
     private void SystemFlash()
     {
         if (Window.GetWindow(this) is { IsActive: true }) surface.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.55, 1, TimeSpan.FromMilliseconds(180)));
-    }
-
-    private Point ToScreen(MouseEventArgs arguments)
-    {
-        var point = PointToScreen(arguments.GetPosition(this));
-        return PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice.Transform(point) ?? point;
     }
 
     private TerminalFont CreateFont() => new(Settings.FontFamily, Settings.FontSize, VisualTreeHelper.GetDpi(this).PixelsPerDip);

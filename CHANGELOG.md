@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- With the scale above 100%, the menu of the bar opened away from the pointer.
 - With the scale of the screen above 100%, the minimize animation was larger than the window and ended beside the icon.
 - With the pointer over the dock, the animation did not follow the icon as it changed size.
 - When a window came back, the end of the last animation appeared for a moment before the new one.
